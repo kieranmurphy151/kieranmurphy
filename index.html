@@ -31,6 +31,7 @@
   --watch: #12202A; --watch-ink: #E7EDEF;
   --elem: #CEC3EE; --elem-ink: #1D1631;
   --swell: #2C6C8C; --swell-ink: #F1F6F7; --swell-hot: #F2894E;
+  --wine: #74213A; --wine-ink: #F7EEF1; --wine-pour: #E7A1B3;
   --accent: var(--ink);
   --shock: #D9480F; --shock-glow: rgba(217, 72, 15, .55);
   --font: "Bricolage Grotesque", "Segoe UI", system-ui, -apple-system, sans-serif;
@@ -65,7 +66,7 @@ a { color: inherit; }
 .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .sw { display: inline-block; width: .62em; height: .62em; border-radius: 2px; flex: none; }
 .sw-ph { background: var(--ph); } .sw-surf { background: var(--surf); } .sw-ux { background: var(--ink); }
-.sw-cpg { background: var(--cpg); } .sw-watch { background: var(--watch); outline: 1px solid var(--rule); } .sw-elem { background: var(--elem); } .sw-swell { background: var(--swell); }
+.sw-cpg { background: var(--cpg); } .sw-watch { background: var(--watch); outline: 1px solid var(--rule); } .sw-elem { background: var(--elem); } .sw-swell { background: var(--swell); } .sw-wine { background: var(--wine); }
 
 /* ---------- home: hero ---------- */
 .hero { display: grid; gap: clamp(.6rem, 1.5vw, 1rem); padding-bottom: clamp(1.75rem, 4vw, 3rem); }
@@ -140,6 +141,9 @@ a.tile:hover { transform: translateY(-3px); }
 .t-watch { --bg: var(--watch); --fg: var(--watch-ink); }
 .t-elem { --bg: var(--elem); --fg: var(--elem-ink); }
 .t-swell { --bg: var(--swell); --fg: var(--swell-ink); }
+.t-wine { --bg: var(--wine); --fg: var(--wine-ink); }
+.bento.apps .tile:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.bento.apps .tile:last-child:nth-child(odd) .art svg { max-height: 11rem; }
 .tile .meta .lockm { display: inline-flex; align-items: center; gap: .35rem; }
 .tile .meta .lockm svg { width: .95em; height: .95em; flex: none; }
 @media (max-width: 60rem) { .t-ph { min-height: 22rem; } }
@@ -171,6 +175,9 @@ a.tile:hover .draw, a.tile:focus-visible .draw { animation: draw 1.4s ease-out; 
 @keyframes swing { 0%, 100% { transform: rotate(-9deg); } 50% { transform: rotate(9deg); } }
 .hot { animation: hot 2.6s ease-in-out infinite; }
 @keyframes hot { 0%, 100% { opacity: 1; } 50% { opacity: .55; } }
+/* Cellar Notes: the wine in the glass sways */
+.slosh { animation: slosh 3.4s ease-in-out infinite alternate; }
+@keyframes slosh { from { transform: translateX(-18px); } to { transform: translateX(0); } }
 .soon-tag {
   display: inline-block; font-size: .8rem; font-weight: 700; line-height: 1; padding: .4em .6em .35em;
   border-radius: 3px; background: var(--elem-ink); color: var(--elem); white-space: nowrap;
@@ -182,7 +189,7 @@ a.tile:hover .draw, a.tile:focus-visible .draw { animation: draw 1.4s ease-out; 
   .abc { animation: none; opacity: 1; }
   .tick { animation: none; transform: none; }
   .orbit { animation: none; }
-  .swing, .hot { animation: none; }
+  .swing, .hot, .slosh { animation: none; }
 }
 
 /* ---------- inner pages ---------- */
@@ -452,7 +459,16 @@ document.addEventListener('error', function (e) {
   <g class="swing"><path d="M172 41 L196 26" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
     <path d="M196 26 l-9 1 l5 7 z" fill="currentColor"/></g>
   <text x="160" y="36" font-size="10" font-weight="700" text-anchor="end" fill="currentColor" fill-opacity=".85">SW 13s</text>
-</svg></div><div class="meta"><span><span class="lockm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.2" fill="currentColor" stroke="none"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg>Surf forecast<span class="vh">, password needed</span></span></span><span class="go">Open</span></div></a></div>
+</svg></div><div class="meta"><span><span class="lockm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.2" fill="currentColor" stroke="none"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg>Surf forecast<span class="vh">, password needed</span></span></span><span class="go">Open</span></div></a><a class="tile t-wine" href="wine/" data-trace="pour"><div class="tt"><h3>Cellar Notes</h3><span class="d">Log the wines you try and rate them</span></div><div class="art"><svg viewBox="0 0 220 130" role="img" aria-label="A bottle and a glass of red wine, rated four glasses out of five">
+  <defs><clipPath id="cn-bowl"><path d="M104 18 h48 c.6 27 -6.3 41.6 -24 44.2 c-17.7 -2.6 -24.6 -17.2 -24 -44.2 z"/></clipPath></defs>
+  <path d="M46 10 h12 v20 c0 7 13 11 13 26 v58 a5 5 0 0 1 -5 5 h-28 a5 5 0 0 1 -5 -5 v-58 c0 -15 13 -19 13 -26 z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>
+  <rect x="40" y="70" width="24" height="30" rx="2" fill="currentColor" fill-opacity=".9"/>
+  <path d="M45 78 h14 M45 84 h14 M45 90 h9" stroke="var(--wine)" stroke-width="2" stroke-linecap="round"/>
+  <g clip-path="url(#cn-bowl)"><path class="slosh" d="M86 38 q9 -5 18 0 t18 0 t18 0 t18 0 t18 0 v40 h-90 z" fill="var(--wine-pour)"/></g>
+  <path d="M104 18 h48 c.6 27 -6.3 41.6 -24 44.2 c-17.7 -2.6 -24.6 -17.2 -24 -44.2 z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>
+  <path d="M128 62.2 v42 M113 106 h30" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+  <g transform="translate(166 92)"><g transform="translate(0.0 0) scale(.5)"><path d="M3.55 6.6 h12.9 c-.35 5.1 -2.2 7.55 -6.45 8.2 c-4.25 -.65 -6.1 -3.1 -6.45 -8.2 z" fill="var(--wine-pour)"/><path d="M3 1.5 h14 c.2 8.2 -1.9 12.6 -7 13.4 c-5.1 -.8 -7.2 -5.2 -7 -13.4 z M10 14.9 v9.2 M5.6 25.6 h8.8" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(10.6 0) scale(.5)"><path d="M3.55 6.6 h12.9 c-.35 5.1 -2.2 7.55 -6.45 8.2 c-4.25 -.65 -6.1 -3.1 -6.45 -8.2 z" fill="var(--wine-pour)"/><path d="M3 1.5 h14 c.2 8.2 -1.9 12.6 -7 13.4 c-5.1 -.8 -7.2 -5.2 -7 -13.4 z M10 14.9 v9.2 M5.6 25.6 h8.8" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(21.2 0) scale(.5)"><path d="M3.55 6.6 h12.9 c-.35 5.1 -2.2 7.55 -6.45 8.2 c-4.25 -.65 -6.1 -3.1 -6.45 -8.2 z" fill="var(--wine-pour)"/><path d="M3 1.5 h14 c.2 8.2 -1.9 12.6 -7 13.4 c-5.1 -.8 -7.2 -5.2 -7 -13.4 z M10 14.9 v9.2 M5.6 25.6 h8.8" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(31.8 0) scale(.5)"><path d="M3.55 6.6 h12.9 c-.35 5.1 -2.2 7.55 -6.45 8.2 c-4.25 -.65 -6.1 -3.1 -6.45 -8.2 z" fill="var(--wine-pour)"/><path d="M3 1.5 h14 c.2 8.2 -1.9 12.6 -7 13.4 c-5.1 -.8 -7.2 -5.2 -7 -13.4 z M10 14.9 v9.2 M5.6 25.6 h8.8" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(42.4 0) scale(.5)"><path d="M3 1.5 h14 c.2 8.2 -1.9 12.6 -7 13.4 c-5.1 -.8 -7.2 -5.2 -7 -13.4 z M10 14.9 v9.2 M5.6 25.6 h8.8" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></g></g>
+</svg></div><div class="meta"><span><span class="lockm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.2" fill="currentColor" stroke="none"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg>Wine journal<span class="vh">, password needed</span></span></span><span class="go">Open</span></div></a></div>
   </section>
 </main>
 <footer class="foot">
