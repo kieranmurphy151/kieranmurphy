@@ -135,7 +135,8 @@ h1.title { margin: 18px 0 2px; font-size: clamp(44px, 12vw, 64px); font-variatio
 .slide input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 30px; height: 30px; margin-top: -11px; border-radius: 50%; background: var(--card); border: 2.5px solid var(--c); box-shadow: 0 2px 6px rgba(0,0,0,.22); }
 .slide input[type=range]::-moz-range-thumb { width: 26px; height: 26px; border-radius: 50%; background: var(--card); border: 2.5px solid var(--c); }
 .slide.unset input[type=range] { opacity: .45; }
-.slide .ends { display: flex; justify-content: space-between; color: var(--ink2); font-size: 12.5px; margin-top: -4px; }
+.slide .ends { display: flex; justify-content: space-between; gap: 12px; color: var(--ink2); font-size: 12.5px; margin-top: 2px; }
+.slide input[type=range]:focus-visible { outline-offset: 0; border-radius: 99px; }
 
 /* reading the label */
 .readst { display: flex; align-items: center; gap: 10px; margin-top: 10px; padding: 11px 14px; border-radius: 12px; background: var(--card); font-size: 14.5px; }
@@ -219,7 +220,9 @@ h1.title { margin: 18px 0 2px; font-size: clamp(44px, 12vw, 64px); font-variatio
 .photobtn svg { width: 30px; height: 30px; }
 .photoset { position: relative; border-radius: 16px; overflow: hidden; background: var(--fill); }
 .photoset img { display: block; width: 100%; height: min(34vh, 20rem); object-fit: contain; }
-.photoset .pbtns { position: absolute; right: 10px; bottom: 10px; display: flex; gap: 8px; }
+.photoset .pbtns { position: absolute; right: 10px; bottom: 10px; left: 10px; display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px; }
+.photoalt { display: flex; justify-content: center; margin-top: 4px; }
+.photoalt button { min-height: 44px; border: 0; background: none; padding: 0 12px; color: var(--ink2); font-weight: 650; font-size: 15px; text-decoration: underline; text-underline-offset: 3px; }
 .photoset .pbtns button { min-height: 40px; padding: 0 14px; border: 0; border-radius: 10px; background: rgba(20, 12, 15, .72); color: #fff; font-weight: 700; font-size: 14px; backdrop-filter: blur(6px); }
 .field { display: grid; gap: 6px; }
 .field > span, legend { font-size: 14.5px; font-weight: 700; padding: 0; }
@@ -284,6 +287,7 @@ dialog .dbtns { display: grid; gap: 8px; margin-top: 18px; }
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <dialog id="dlg"></dialog>
 <input type="file" id="photoIn" accept="image/*" hidden>
+<input type="file" id="camIn" accept="image/*" capture="environment" hidden>
 <input type="file" id="restoreIn" accept="application/json,.json" hidden>
 <datalist id="grapes"></datalist><datalist id="regions"></datalist><datalist id="countries"></datalist>
 
@@ -309,8 +313,8 @@ const GRAPES = ["Cabernet Sauvignon", "Merlot", "Pinot Noir", "Syrah / Shiraz", 
 const COUNTRIES = ["France", "Italy", "Spain", "Portugal", "Germany", "Austria", "Greece", "Hungary", "England", "Ireland",
   "USA", "Argentina", "Chile", "Australia", "New Zealand", "South Africa", "Lebanon", "Georgia"];
 const RATE_WORDS = ["Not rated yet", "Undrinkable", "Poor", "Not for me", "Meh", "It's okay", "Decent", "Good", "Very good", "Excellent", "Outstanding"];
-const DRUNK = ["Stone-cold sober", "Tipsy", "Merry", "Drunk", "Plastered"];
-const MOOD = ["Rough", "Low", "Fine", "Good", "Great"];
+const DRUNK = ["Stone-cold sober", "Tipsy", "Merry", "Drunk", "Scuttered", "Polluted", "Plastered", "Wankered", "Ossified"];
+const MOOD = ["Depressed as fuck", "Low", "Fine", "Good", "On top of the world"];
 const MODEL = "claude-sonnet-5-5";
 
 const $ = (s, el = document) => el.querySelector(s);
@@ -352,12 +356,15 @@ const DB = {
   all() { return [...this.mem.values()]; }
 };
 
-// wines saved before the 10-point scale were rated out of 5: double them once
+// older wines are brought up to date once: ratings out of 5 are doubled (v2),
+// and "Plastered" moves from the end of the old 5-step drunk scale to its place on the 9-step one (v3)
 function upgrade(w) {
-  if (w.v >= 2) return false;
-  w.rating = Math.min(10, (Number(w.rating) || 0) * 2); w.v = 2;
+  if (w.v >= 3) return false;
+  if (!(w.v >= 2)) w.rating = Math.min(10, (Number(w.rating) || 0) * 2);
   if (!("drunk" in w)) w.drunk = null;
   if (!("mood" in w)) w.mood = null;
+  if (w.drunk === 4) w.drunk = 6;
+  w.v = 3;
   return true;
 }
 
@@ -513,17 +520,17 @@ function showDetail(id) {
 
 /* ---------- add and edit ---------- */
 function slider(k, label, words, lo, hi, val, fillc) {
-  const set = val != null, v = set ? val : 2;
-  return `<div class="slide${set ? "" : " unset"}" id="s-${k}" style="--p:${v * 25}%">
+  const max = words.length - 1, set = val != null, v = set ? val : Math.floor(max / 2);
+  return `<div class="slide${set ? "" : " unset"}" id="s-${k}" style="--p:${v / max * 100}%">
     <div class="lab"><label for="r-${k}"><span>${label}</span></label><span><output id="o-${k}" for="r-${k}">${set ? words[v] : "Not set"}</output>${set ? `<button type="button" class="clear" data-clear="${k}">Clear</button>` : ""}</span></div>
-    <input type="range" id="r-${k}" min="0" max="4" step="1" value="${v}" style="--c:${fillc}" aria-valuetext="${set ? words[v] : "Not set"}">
-    <div class="ends" aria-hidden="true"><span>${words[0]}</span><span>${words[4]}</span></div></div>`;
+    <input type="range" id="r-${k}" min="0" max="${max}" step="1" value="${v}" style="--c:${fillc}" aria-valuetext="${set ? words[v] : "Not set"}">
+    <div class="ends" aria-hidden="true"><span>${words[0]}</span><span>${words[max]}</span></div></div>`;
 }
 function showForm(id) {
   const old = id ? DB.mem.get(id) : null;
   if (id && !old) { location.replace("#/"); return; }
   fab.hidden = true;
-  const w = old ? JSON.parse(JSON.stringify(old)) : { id: uid(), v: 2, name: "", producer: "", vintage: "", type: "red", grape: "", region: "", country: "", price: "",
+  const w = old ? JSON.parse(JSON.stringify(old)) : { id: uid(), v: 3, name: "", producer: "", vintage: "", type: "red", grape: "", region: "", country: "", price: "",
     where: "", date: today(), rating: 0, drunk: null, mood: null, body: 0, sweet: 0, acid: 0, tannin: 0, flavours: [], notes: "", food: "", again: "", photo: "", created: Date.now(), updated: Date.now() };
   let dirty = false, typeTouched = !!old, reading = 0;
   const title = old ? "Edit wine" : "New wine";
@@ -535,7 +542,7 @@ function showForm(id) {
     <label class="field" id="f-name"><span>Wine</span><input name="name" value="${esc(w.name)}" placeholder="Name on the label" autocomplete="off" autocapitalize="words" required aria-describedby="nameErr"><span class="err" id="nameErr" hidden>Add the wine's name to save it.</span></label>
     <fieldset id="rf"><legend>Your rating</legend>${rater(w.rating, w.type, "Your rating")}</fieldset>
     ${slider("drunk", "How plastered were you?", DRUNK, "Sober", "Plastered", w.drunk, "var(--wc, var(--red))")}
-    ${slider("mood", "Your mood", MOOD, "Rough", "Great", w.mood, "var(--act)")}
+    ${slider("mood", "Your mood", MOOD, MOOD[0], MOOD[4], w.mood, "var(--act)")}
     <label class="field"><span>Tasting notes</span><textarea name="notes" placeholder="What stood out? Nose, palate, finish">${esc(w.notes)}</textarea></label>
     <h2 class="formh">Details</h2>
     ${field("producer", "Producer", 'placeholder="Winery or estate" autocomplete="off" autocapitalize="words"')}
@@ -592,12 +599,18 @@ function showForm(id) {
     status("ok", filled.length ? "Filled in from the label. The highlighted boxes are worth a quick check." : "The label matched what's already filled in.");
   };
 
+  // phones get a button that opens the camera and one for the gallery; computers just choose a file
+  const touch = matchMedia("(pointer: coarse)").matches;
+  const CAM = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l1.6-2.4h6.8L17 8h3v11H4z"/><circle cx="12" cy="13.2" r="3.6"/></svg>';
   const paintPhoto = () => {
+    const hint = getKey() ? "<br><small>The details fill in from the label</small>" : "";
     $("#photo").innerHTML = w.photo
-      ? `<div class="photoset"><img src="${w.photo}" alt="Bottle photo"><div class="pbtns"><button type="button" id="pchg">Change photo</button><button type="button" id="prm">Remove</button></div></div>`
-      : `<button type="button" class="photobtn" id="padd"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l1.6-2.4h6.8L17 8h3v11H4z"/><circle cx="12" cy="13.2" r="3.6"/></svg>${getKey() ? "Take a photo of the bottle<br><small>The details fill in from the label</small>" : "Add a photo of the bottle"}</button>`;
-    const pick = () => {
-      const inp = $("#photoIn"); inp.value = "";
+      ? `<div class="photoset"><img src="${w.photo}" alt="Bottle photo"><div class="pbtns">${touch ? '<button type="button" id="pcam">Retake</button><button type="button" id="pgal">Gallery</button>' : '<button type="button" id="pgal">Change photo</button>'}<button type="button" id="prm">Remove</button></div></div>`
+      : touch
+        ? `<button type="button" class="photobtn" id="pcam">${CAM}Take a photo of the bottle${hint}</button><div class="photoalt"><button type="button" id="pgal">Choose from gallery</button></div>`
+        : `<button type="button" class="photobtn" id="pgal">${CAM}Choose a photo of the bottle${hint}</button>`;
+    const pick = (camera) => {
+      const inp = $(camera ? "#camIn" : "#photoIn"); inp.value = "";
       inp.onchange = async () => {
         const f = inp.files[0]; if (!f) return;
         try { w.photo = await shrink(f); } catch (e) { toast("That photo couldn't be opened. Try another."); return; }
@@ -606,8 +619,8 @@ function showForm(id) {
       };
       inp.click();
     };
-    if ($("#padd")) $("#padd").onclick = pick;
-    if ($("#pchg")) $("#pchg").onclick = pick;
+    if ($("#pcam")) $("#pcam").onclick = () => pick(true);
+    if ($("#pgal")) $("#pgal").onclick = () => pick(false);
     if ($("#prm")) $("#prm").onclick = () => { w.photo = ""; reading++; dirty = true; paintPhoto(); status(""); };
   };
   paintPhoto(); paintTaste();
@@ -617,8 +630,8 @@ function showForm(id) {
   const wireSlider = (k, words) => {
     const box = $("#s-" + k), inp = $("#r-" + k), out = $("#o-" + k);
     const paint = () => {
-      const set = w[k] != null, v = set ? w[k] : 2;
-      box.classList.toggle("unset", !set); box.style.setProperty("--p", v * 25 + "%"); inp.value = v;
+      const max = words.length - 1, set = w[k] != null, v = set ? w[k] : Math.floor(max / 2);
+      box.classList.toggle("unset", !set); box.style.setProperty("--p", v / max * 100 + "%"); inp.value = v;
       out.textContent = set ? words[v] : "Not set"; inp.setAttribute("aria-valuetext", out.textContent);
       let c = $(".clear", box);
       if (set && !c) { out.insertAdjacentHTML("afterend", `<button type="button" class="clear">Clear</button>`); c = $(".clear", box); c.onclick = () => { w[k] = null; dirty = true; paint(); }; }

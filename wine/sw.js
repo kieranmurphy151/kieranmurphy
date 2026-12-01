@@ -1,5 +1,5 @@
 /* Cellar Notes offline support: the page is fetched fresh when you're online and served from cache when you're not. */
-const CACHE = "cellar-v2";
+const CACHE = "cellar-v4";
 const CORE = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png", "./favicon-32.png", "../gate.js"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).catch(() => {}).then(() => self.skipWaiting())); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith("cellar-") && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
