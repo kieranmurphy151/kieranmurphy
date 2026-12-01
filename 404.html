@@ -179,6 +179,8 @@ a.tile:hover .draw, a.tile:focus-visible .draw { animation: draw 1.4s ease-out; 
 /* Cellar Notes: the wine in the glass sways */
 .slosh { animation: slosh 3.4s ease-in-out infinite alternate; }
 @keyframes slosh { from { transform: translateX(-18px); } to { transform: translateX(0); } }
+.rise { animation: rise 2.8s linear infinite; }
+@keyframes rise { from { transform: translateY(0); opacity: 1; } to { transform: translateY(-40px); opacity: 0; } }
 .soon-tag {
   display: inline-block; font-size: .8rem; font-weight: 700; line-height: 1; padding: .4em .6em .35em;
   border-radius: 3px; background: var(--elem-ink); color: var(--elem); white-space: nowrap;
@@ -190,7 +192,7 @@ a.tile:hover .draw, a.tile:focus-visible .draw { animation: draw 1.4s ease-out; 
   .abc { animation: none; opacity: 1; }
   .tick { animation: none; transform: none; }
   .orbit { animation: none; }
-  .swing, .hot, .slosh { animation: none; }
+  .swing, .hot, .slosh, .rise { animation: none; }
 }
 
 /* ---------- inner pages ---------- */

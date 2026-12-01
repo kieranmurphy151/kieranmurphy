@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Cellar Notes</title>
-<meta name="description" content="Cellar Notes, a wine journal by Kieran Murphy.">
+<meta name="description" content="Cellar Notes, a wine and beer journal by Kieran Murphy.">
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#EDEBEA" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#161113" media="(prefers-color-scheme: dark)">
@@ -260,11 +260,11 @@ dialog h2 { margin: 0 0 6px; font-size: 22px; font-weight: 750; font-variation-s
 dialog p { margin: 0 0 14px; color: var(--ink2); }
 dialog .dbtns { display: grid; gap: 8px; margin-top: 18px; }
 .toast {
-  position: fixed; left: 50%; bottom: calc(86px + env(safe-area-inset-bottom)); z-index: 20; transform: translate(-50%, 20px);
+  position: fixed; left: 16px; right: 16px; margin-inline: auto; width: fit-content; bottom: calc(86px + env(safe-area-inset-bottom)); z-index: 20; transform: translateY(20px);
   padding: 11px 18px; border-radius: 12px; background: var(--ink); color: var(--bg); font-weight: 650; font-size: 15px;
   opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; max-width: calc(100vw - 32px);
 }
-.toast.show { opacity: 1; transform: translate(-50%, 0); }
+.toast.show { opacity: 1; transform: translateY(0); }
 .notice { margin: 12px 0 0; padding: 12px 14px; border-radius: 12px; background: var(--act-soft); font-size: 14.5px; }
 .notice button { border: 0; background: none; padding: 0; font-weight: 700; text-decoration: underline; color: var(--act); }
 @media (prefers-color-scheme: dark) { .notice button { color: var(--ink); } }
@@ -279,98 +279,318 @@ dialog .dbtns { display: grid; gap: 8px; margin-top: 18px; }
   .spin { animation-duration: 2.4s; }
   .toast { transition: none; }
 }
+
+/* ---------- beer ---------- */
+:root {
+  --lager: #E3B23C; --pale: #E2A53F; --ipa: #D58B2B; --wheat: #ECCB74; --sour: #E07F73; --redale: #A6462A;
+  --porter: #4F2A1A; --stout: #261A16; --beerother: #C9923A; --foam: #FFF6E6;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --porter: #74412A; --stout: #4A3529; --foam: #F1E3CA; }
+}
+.glass .foam { fill: var(--foam); stroke: var(--ink2); stroke-width: .5; }
+.rate button.off .foam, .score.none .foam { fill: none; stroke: none; }
+.rate .foam { transform-box: fill-box; transform-origin: 50% 100%; }
+.rate.poured button.on .foam { animation: pour .42s cubic-bezier(.3,.7,.3,1) both; animation-delay: calc(var(--i) * 35ms + 140ms); }
+.three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.field .pct { position: relative; }
+.field .pct input { padding-right: 28px; }
+.field .pct::after { content: "%"; position: absolute; right: 12px; top: 50%; transform: translateY(-50%); color: var(--ink2); font-weight: 600; }
+.kindtoggle { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 14px; }
+.kindtoggle .chip { justify-content: center; min-height: 46px; font-size: 16px; }
+
+/* ---------- sections ---------- */
+.tabs { display: flex; gap: 4px; margin: 16px 0 2px; padding: 4px; border-radius: 14px; background: var(--fill); }
+.tabs a { flex: 1; display: grid; place-items: center; min-height: 40px; border-radius: 10px; font-size: 15px; font-weight: 700; color: var(--ink2); text-decoration: none; }
+.tabs a[aria-current="page"] { background: var(--card); color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+.sum { margin-top: 12px; }
+
+/* ---------- filters ---------- */
+.frow { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.fbtn {
+  display: inline-flex; align-items: center; gap: 7px; min-height: 40px; padding: 0 14px; border: 1.5px solid var(--line);
+  border-radius: 999px; background: transparent; font-size: 14px; font-weight: 700;
+}
+.fbtn svg { width: 16px; height: 16px; }
+.fbtn[aria-expanded="true"] { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+.badge { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 99px; background: var(--act); color: var(--act-ink); font-size: 12px; font-weight: 800; }
+.fpanel { display: grid; gap: 14px; padding: 16px; border-radius: var(--r); background: var(--card); }
+.fpanel[hidden] { display: none; }
+.fgroup { display: grid; gap: 7px; }
+.flab { font-size: 13.5px; font-weight: 700; color: var(--ink2); }
+.fsel { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.fsel label { display: grid; gap: 5px; font-size: 13.5px; font-weight: 700; color: var(--ink2); }
+.fsel select { width: 100%; min-height: 44px; padding: 0 10px; border: 1.5px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--ink); font-size: 15px; font-weight: 600; }
+.fpanel .chip { min-height: 34px; padding: 0 11px; font-size: 13.5px; }
+.fclear { justify-self: start; }
+.shown { margin: 2px 0 0; color: var(--ink2); font-size: 14px; }
+
+/* ---------- numbers ---------- */
+.tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.stat { padding: 12px 12px 11px; border-radius: var(--r); background: var(--card); min-width: 0; }
+.stat b { display: block; font-size: clamp(22px, 6.4vw, 30px); font-weight: 800; line-height: 1.05; font-variation-settings: "opsz" 48, "wdth" 85; letter-spacing: -.01em; }
+.stat span { display: block; margin-top: 4px; color: var(--ink2); font-size: 13px; font-weight: 600; line-height: 1.25; }
+.stat.wide { grid-column: span 3; }
+.sect { margin-top: 26px; }
+.sect > h2 { margin: 0 0 10px; font-size: 20px; font-weight: 760; font-variation-settings: "opsz" 36; }
+.sect > .sub { margin: -6px 0 12px; color: var(--ink2); font-size: 14px; }
+.guide { margin: 10px 0 0; color: var(--ink2); font-size: 13.5px; max-width: 60ch; }
+.chips.periods { flex-wrap: wrap; overflow: visible; margin: 18px 0 4px; padding: 0; }
+.meter2 { display: grid; gap: 8px; }
+.hrow { display: grid; grid-template-columns: minmax(6.5rem, 34%) minmax(0, 1fr) auto; align-items: center; gap: 10px; font-size: 14.5px; }
+.hrow .lab { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hrow .track { height: 14px; border-radius: 0 4px 4px 0; background: transparent; }
+.hrow .fill { height: 100%; min-width: 3px; border-radius: 0 4px 4px 0; background: var(--bc, var(--act)); }
+.hrow .val { font-weight: 750; font-variant-numeric: tabular-nums; min-width: 2.4em; text-align: right; }
+.insight { margin: 12px 0 0; padding: 12px 14px; border-radius: 12px; background: var(--act-soft); font-weight: 600; font-size: 15px; }
+.toplist { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; counter-reset: top; }
+.toplist a { display: grid; grid-template-columns: 1.6em minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px; background: var(--card); text-decoration: none; }
+.toplist a::before { counter-increment: top; content: counter(top); color: var(--ink2); font-weight: 800; }
+.toplist .nm { font-size: 18px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.toplist .score { margin: 0; }
+.tagn { color: var(--ink2); font-weight: 600; margin-left: 4px; }
+
+/* the weekly chart */
+.chart { position: relative; padding: 14px 12px 8px; border-radius: var(--r); background: var(--card); }
+.chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+.chart .bar { fill: var(--act); pointer-events: none; }
+.chart text { pointer-events: none; }
+.chart .bar.now { fill: color-mix(in srgb, var(--act) 60%, var(--card)); }
+.chart .hit { fill: transparent; cursor: pointer; }
+.chart .hit:focus { outline: none; }
+.chart .hit:focus-visible + .bar, .chart g:hover .bar { filter: brightness(1.15); }
+.chart .axis { stroke: var(--line); stroke-width: 1; }
+.chart .ref { stroke: var(--ink2); stroke-width: 1.2; stroke-dasharray: 4 4; }
+.chart text { fill: var(--ink2); font-size: 11px; font-family: var(--f); }
+.chart .reflab { font-weight: 700; }
+.tip {
+  position: absolute; z-index: 3; transform: translate(-50%, calc(-100% - 8px)); padding: 7px 10px; border-radius: 9px;
+  background: var(--ink); color: var(--bg); font-size: 13px; font-weight: 650; white-space: nowrap; pointer-events: none;
+}
+.tip[hidden] { display: none; }
+
+/* ---------- the drinks log ---------- */
+.day { margin-top: 22px; }
+.dayh { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 8px; }
+.dayh h2 { margin: 0; font-size: 18px; font-weight: 750; }
+.dayh span { color: var(--ink2); font-size: 13.5px; font-weight: 600; text-align: right; }
+.entries { list-style: none; margin: 0; padding: 0; border-radius: var(--r); overflow: hidden; background: var(--line); display: grid; gap: 1px; }
+.entry { display: grid; grid-template-columns: 3.2rem minmax(0, 1fr) auto 40px; align-items: center; gap: 8px; padding: 9px 4px 9px 12px; background: var(--card); }
+.entry .time { color: var(--ink2); font-size: 14px; font-variant-numeric: tabular-nums; }
+.entry .what { min-width: 0; }
+.entry .what b { display: block; font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.entry .what small { display: block; color: var(--ink2); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.entry .num { text-align: right; font-size: 13px; color: var(--ink2); line-height: 1.3; font-variant-numeric: tabular-nums; }
+.entry .num b { color: var(--ink); font-size: 14px; }
+.entry .x { width: 40px; height: 40px; border: 0; border-radius: 10px; background: none; color: var(--ink2); font-size: 22px; line-height: 1; }
+.entry .x:hover { background: var(--fill); color: var(--danger); }
+.entry .dot { display: inline-block; vertical-align: 1px; margin-right: 6px; }
+
+/* logging a drink */
+.serv .chip small { color: inherit; opacity: .7; font-weight: 600; }
+.picks { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; }
+.picks button {
+  display: grid; grid-template-columns: 32px minmax(0, 1fr); align-items: center; gap: 10px; width: 100%; padding: 8px 12px;
+  border: 1.5px solid transparent; border-radius: 12px; background: var(--card); text-align: left;
+}
+.picks button[aria-pressed="true"] { border-color: var(--act); background: var(--act-soft); }
+.picks .glass { width: 20px; height: 28px; color: var(--ink2); }
+.picks b { display: block; font-size: 15.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.picks small { display: block; color: var(--ink2); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.stepper { display: inline-grid; grid-template-columns: 48px 3rem 48px; align-items: center; border: 1.5px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--card); }
+.stepper button { height: 46px; border: 0; background: none; font-size: 22px; font-weight: 700; }
+.stepper output { text-align: center; font-weight: 800; font-size: 18px; }
+.preview { margin: 0; padding: 12px 14px; border-radius: 12px; background: var(--act-soft); font-weight: 650; }
+.toast.act { pointer-events: auto; display: flex; align-items: center; gap: 16px; max-width: min(28rem, calc(100vw - 32px)); }
+.toast.act span { flex: 1 1 auto; }
+.toast button { border: 0; background: none; padding: 4px 0; color: inherit; font-weight: 800; text-decoration: underline; }
+@media (prefers-reduced-motion: reduce) { .rate.poured button.on .foam { animation: none; } }
+@media (max-width: 22rem) { .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } .stat.wide { grid-column: span 2; } .fsel { grid-template-columns: 1fr; } }
+
+/* ---------- celebrations ---------- */
+#confetti { position: fixed; inset: 0; z-index: 30; width: 100%; height: 100%; pointer-events: none; }
+#confetti[hidden] { display: none; }
+#party { position: fixed; inset: 0; z-index: 29; display: grid; place-items: center; padding: 24px; background: rgba(20, 10, 14, .38); }
+#party[hidden] { display: none; }
+.party-card { max-width: 22rem; padding: 26px 24px; border-radius: 22px; background: var(--card); text-align: center; box-shadow: 0 30px 60px -20px rgba(0,0,0,.5); animation: pop .5s cubic-bezier(.2,1.4,.4,1) both; }
+.party-card b { display: block; font-size: clamp(30px, 9vw, 42px); font-weight: 800; line-height: 1; font-variation-settings: "opsz" 96, "wdth" 75; letter-spacing: -.02em; }
+.party-card span { display: block; margin-top: 10px; color: var(--ink2); font-size: 17px; font-weight: 600; }
+@keyframes pop { from { transform: scale(.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .party-card { animation: none; } }
 </style>
 </head>
 <body>
 <div class="wrap" id="view" tabindex="-1"></div>
-<a class="btn primary fab" id="fab" href="#/add" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add a wine</a>
+<a class="btn primary fab" id="fab" href="#/add" hidden></a>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div id="party" hidden></div>
+<canvas id="confetti" hidden aria-hidden="true"></canvas>
 <dialog id="dlg"></dialog>
 <input type="file" id="photoIn" accept="image/*" hidden>
 <input type="file" id="camIn" accept="image/*" capture="environment" hidden>
 <input type="file" id="restoreIn" accept="application/json,.json" hidden>
-<datalist id="grapes"></datalist><datalist id="regions"></datalist><datalist id="countries"></datalist>
+<datalist id="grapes"></datalist><datalist id="styles"></datalist><datalist id="regions"></datalist><datalist id="countries"></datalist>
 
 <script>
 "use strict";
-/* Cellar Notes: a wine journal. Everything is kept on this device (IndexedDB), with a backup file to save and restore. */
+/* Cellar Notes: the wines and beers you've tried and how you rated them, plus a log of what you drink.
+   Everything is kept on this device (IndexedDB), with a backup file to save and restore. */
 
+/* ---------- what can be logged ---------- */
+const KINDS = {
+  wine: { k: "wine", name: "Wine", one: "wine", many: "wines", producer: "Producer", producerPh: "Winery or estate", style: "Grape", stylePh: "e.g. Tempranillo",
+          styleList: "grapes", regionPh: "e.g. Rioja", countryPh: "e.g. Spain", vintage: true, format: false, what: "bottle", notesPh: "What stood out? Nose, palate, finish" },
+  beer: { k: "beer", name: "Beer", one: "beer", many: "beers", producer: "Brewery", producerPh: "Brewery", style: "Style", stylePh: "e.g. Hazy IPA",
+          styleList: "styles", regionPh: "e.g. Donegal", countryPh: "e.g. Ireland", vintage: false, format: true, what: "can or bottle", notesPh: "What stood out? Aroma, taste, finish" }
+};
+// abv is the usual strength; carbs and sugar are rough grams per 100ml, for the drinks log's estimates
 const TYPES = [
-  { k: "red", name: "Red" }, { k: "white", name: "White" }, { k: "rose", name: "Rosé" }, { k: "sparkling", name: "Sparkling" },
-  { k: "orange", name: "Orange" }, { k: "dessert", name: "Dessert" }, { k: "fortified", name: "Fortified" }
+  { k: "red", name: "Red", kind: "wine", abv: 13.5, carbs: 2.6, sugar: 0.6 },
+  { k: "white", name: "White", kind: "wine", abv: 12.5, carbs: 2.6, sugar: 1 },
+  { k: "rose", name: "Rosé", kind: "wine", abv: 12, carbs: 3.8, sugar: 2.5 },
+  { k: "sparkling", name: "Sparkling", kind: "wine", abv: 12, carbs: 1.5, sugar: 1.2 },
+  { k: "orange", name: "Orange", kind: "wine", abv: 12.5, carbs: 2.6, sugar: 0.8 },
+  { k: "dessert", name: "Dessert", kind: "wine", abv: 11, carbs: 14, sugar: 12 },
+  { k: "fortified", name: "Fortified", kind: "wine", abv: 19, carbs: 12, sugar: 10 },
+  { k: "lager", name: "Lager", kind: "beer", abv: 4.5, carbs: 3.2, sugar: 0.2 },
+  { k: "pale", name: "Pale ale", kind: "beer", abv: 5, carbs: 3.8, sugar: 0.3 },
+  { k: "ipa", name: "IPA", kind: "beer", abv: 6.5, carbs: 4.3, sugar: 0.4 },
+  { k: "wheat", name: "Wheat", kind: "beer", abv: 5, carbs: 3.8, sugar: 0.3 },
+  { k: "sour", name: "Sour", kind: "beer", abv: 4.5, carbs: 3, sugar: 1 },
+  { k: "redale", name: "Red ale", kind: "beer", abv: 4.5, carbs: 3.8, sugar: 0.4 },
+  { k: "porter", name: "Porter", kind: "beer", abv: 5, carbs: 4, sugar: 0.5 },
+  { k: "stout", name: "Stout", kind: "beer", abv: 4.2, carbs: 3.6, sugar: 0.4 },
+  { k: "beerother", name: "Other", kind: "beer", abv: 5, carbs: 3.5, sugar: 0.3 }
 ];
-const TASTE = [
-  { k: "body", name: "Body", lo: "Light", hi: "Full" },
-  { k: "sweet", name: "Sweetness", lo: "Dry", hi: "Sweet" },
-  { k: "acid", name: "Acidity", lo: "Soft", hi: "Crisp" },
-  { k: "tannin", name: "Tannin", lo: "Silky", hi: "Grippy" }
-];
-const FLAVOURS = ["Red fruit", "Dark fruit", "Citrus", "Apple and pear", "Stone fruit", "Tropical", "Floral", "Herbal",
-  "Pepper and spice", "Oak", "Vanilla", "Toast", "Butter", "Honey", "Earthy", "Mineral", "Smoke", "Chocolate", "Leather"];
+const DEFAULT_TYPE = { wine: "red", beer: "lager" };
+const TASTES = {
+  wine: [{ k: "body", name: "Body", lo: "Light", hi: "Full" }, { k: "sweet", name: "Sweetness", lo: "Dry", hi: "Sweet" },
+         { k: "acid", name: "Acidity", lo: "Soft", hi: "Crisp" }, { k: "tannin", name: "Tannin", lo: "Silky", hi: "Grippy" }],
+  beer: [{ k: "bitter", name: "Bitterness", lo: "Low", hi: "High" }, { k: "body", name: "Body", lo: "Light", hi: "Full" },
+         { k: "sweet", name: "Sweetness", lo: "Dry", hi: "Sweet" }, { k: "fizz", name: "Carbonation", lo: "Flat", hi: "Fizzy" }]
+};
+const FLAVOURS = {
+  wine: ["Red fruit", "Dark fruit", "Citrus", "Apple and pear", "Stone fruit", "Tropical", "Floral", "Herbal", "Pepper and spice", "Oak",
+         "Vanilla", "Toast", "Butter", "Honey", "Earthy", "Mineral", "Smoke", "Chocolate", "Leather"],
+  beer: ["Citrus", "Tropical", "Pine", "Stone fruit", "Berry", "Floral", "Grassy", "Biscuit", "Bread", "Caramel", "Toffee", "Coffee",
+         "Chocolate", "Roasty", "Smoke", "Banana", "Clove", "Sour", "Funky", "Spice"]
+};
 const GRAPES = ["Cabernet Sauvignon", "Merlot", "Pinot Noir", "Syrah / Shiraz", "Grenache", "Tempranillo", "Sangiovese", "Nebbiolo",
   "Malbec", "Zinfandel / Primitivo", "Gamay", "Cabernet Franc", "Chardonnay", "Sauvignon Blanc", "Riesling", "Pinot Grigio",
   "Chenin Blanc", "Albariño", "Viognier", "Grüner Veltliner", "Gewürztraminer", "Sémillon", "Moscato", "Blend"];
-const COUNTRIES = ["France", "Italy", "Spain", "Portugal", "Germany", "Austria", "Greece", "Hungary", "England", "Ireland",
-  "USA", "Argentina", "Chile", "Australia", "New Zealand", "South Africa", "Lebanon", "Georgia"];
+const STYLES = ["Lager", "Pilsner", "Helles", "Pale ale", "IPA", "Hazy IPA", "Double IPA", "Session IPA", "Wheat beer", "Witbier",
+  "Hefeweizen", "Sour", "Gose", "Saison", "Red ale", "Amber ale", "Brown ale", "Porter", "Dry Irish Stout", "Imperial stout", "Barley wine"];
+const COUNTRIES = ["France", "Italy", "Spain", "Portugal", "Germany", "Austria", "Belgium", "Czechia", "Greece", "Hungary", "England",
+  "Scotland", "Ireland", "USA", "Mexico", "Argentina", "Chile", "Australia", "New Zealand", "South Africa", "Japan", "Lebanon", "Georgia"];
+const FORMATS = [{ k: "draught", name: "Draught" }, { k: "bottle", name: "Bottle" }, { k: "can", name: "Can" }];
+const SERVINGS = {
+  wine: [{ name: "Small glass", ml: 125 }, { name: "Medium glass", ml: 175 }, { name: "Large glass", ml: 250 }, { name: "Half bottle", ml: 375 }, { name: "Bottle", ml: 750 }],
+  strong: [{ name: "Small glass", ml: 50 }, { name: "Glass", ml: 75 }, { name: "Large glass", ml: 125 }],
+  beer: [{ name: "Half pint", ml: 284 }, { name: "Pint", ml: 568 }, { name: "Bottle or can", ml: 330 }, { name: "Can", ml: 440 }, { name: "Big can", ml: 500 }]
+};
 const RATE_WORDS = ["Not rated yet", "Undrinkable", "Poor", "Not for me", "Meh", "It's okay", "Decent", "Good", "Very good", "Excellent", "Outstanding"];
 const DRUNK = ["Stone-cold sober", "Tipsy", "Merry", "Drunk", "Scuttered", "Polluted", "Plastered", "Wankered", "Ossified"];
 const MOOD = ["Depressed as fuck", "Low", "Fine", "Good", "On top of the world"];
 const MODEL = "claude-sonnet-5-5";
+const BIG_DAY = 15, BIG_WEEK = 30;   // standard drinks that earn confetti
 
+/* ---------- small helpers ---------- */
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const typeOf = k => TYPES.find(t => t.k === k);
+const typesOf = kind => TYPES.filter(t => t.kind === kind);
+const kindOf = w => KINDS[w && w.kind] ? w.kind : "wine";
 const wc = k => `var(--${typeOf(k) ? k : "red"})`;
-const today = () => { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
+const num = v => { const n = parseFloat(String(v ?? "").replace(/[€%,\s]/g, "")); return isFinite(n) ? n : null; };
+const pad = n => String(n).padStart(2, "0");
+const dayKey = t => { const d = new Date(t); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
+const today = () => dayKey(Date.now());
+const weekStart = t => { const d = new Date(t); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return d.getTime(); };
+const dateTs = s => { const d = new Date((s || "") + "T12:00:00"); return isNaN(d) ? 0 : d.getTime(); };
 const fmtDate = s => { if (!s) return ""; const d = new Date(s + "T12:00:00"); return isNaN(d) ? s : d.toLocaleDateString("en-IE", { day: "numeric", month: "short", year: "numeric" }); };
-const fmtPrice = p => { const n = Number(p); return p === "" || p == null || isNaN(n) ? "" : "€" + (Number.isInteger(n) ? n : n.toFixed(2)); };
+const fmtTime = t => new Date(t).toLocaleTimeString("en-IE", { hour: "2-digit", minute: "2-digit" });
+const fmtPrice = p => { const n = num(p); return n == null ? "" : "€" + (Number.isInteger(n) ? n : n.toFixed(2)); };
+const fmt1 = n => (Math.round(n * 10) / 10).toLocaleString("en-IE", { minimumFractionDigits: n > 0 && n < 100 ? 1 : 0, maximumFractionDigits: 1 });
+const fmt0 = n => Math.round(n).toLocaleString("en-IE");
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 const store = {
   get(k, d) { try { const v = localStorage.getItem("cellar-" + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem("cellar-" + k, JSON.stringify(v)); } catch (e) {} }
 };
 
+/* ---------- what's in a drink: standard drinks (10 g of alcohol), calories, sugar, carbs; all estimates ---------- */
+function nutrition(type, abv, ml) {
+  const t = typeOf(type) || TYPES[0], a = num(abv) > 0 ? num(abv) : t.abv, alc = ml * a / 100 * 0.789;
+  return { sd: alc / 10, kcal: alc * 7 + ml / 100 * t.carbs * 4, sugar: ml / 100 * t.sugar, carbs: ml / 100 * t.carbs };
+}
+function totals(entries) {
+  return entries.reduce((s, e) => {
+    const q = e.qty || 1, n = nutrition(e.type, e.abv, e.ml * q);
+    s.sd += n.sd; s.kcal += n.kcal; s.sugar += n.sugar; s.carbs += n.carbs; s.n += q; return s;
+  }, { sd: 0, kcal: 0, sugar: 0, carbs: 0, n: 0 });
+}
+const servingsFor = type => typeOf(type)?.kind === "beer" ? SERVINGS.beer : (type === "fortified" || type === "dessert") ? SERVINGS.strong : SERVINGS.wine;
+
 /* ---------- saving: IndexedDB, with everything also held in memory ---------- */
 const DB = {
-  db: null, ok: true, mem: new Map(),
+  db: null, ok: true, mem: new Map(), log: new Map(),
   async open() {
     try {
       this.db = await new Promise((res, rej) => {
-        const r = indexedDB.open("cellar-notes", 1);
-        r.onupgradeneeded = () => r.result.createObjectStore("wines", { keyPath: "id" });
+        const r = indexedDB.open("cellar-notes", 2);
+        r.onupgradeneeded = () => {
+          const d = r.result;
+          if (!d.objectStoreNames.contains("wines")) d.createObjectStore("wines", { keyPath: "id" });
+          if (!d.objectStoreNames.contains("log")) d.createObjectStore("log", { keyPath: "id" });
+        };
         r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); r.onblocked = () => rej(new Error("blocked"));
       });
-      const all = await this.tx("readonly", s => s.getAll());
-      for (const w of all || []) { this.mem.set(w.id, w); if (upgrade(w)) await this.tx("readwrite", s => s.put(w)); }
+      const all = await this.tx("wines", "readonly", s => s.getAll());
+      for (const w of all || []) { this.mem.set(w.id, w); if (upgrade(w)) await this.tx("wines", "readwrite", s => s.put(w)); }
+      const logs = await this.tx("log", "readonly", s => s.getAll());
+      for (const e of logs || []) this.log.set(e.id, e);
     } catch (e) { this.ok = false; }
   },
-  tx(mode, fn) {
+  tx(name, mode, fn) {
     return new Promise((res, rej) => {
-      const t = this.db.transaction("wines", mode), req = fn(t.objectStore("wines"));
+      const t = this.db.transaction(name, mode), req = fn(t.objectStore(name));
       t.oncomplete = () => res(req && req.result); t.onerror = () => rej(t.error); t.onabort = () => rej(t.error);
     });
   },
-  async put(w) { this.mem.set(w.id, w); if (this.ok) await this.tx("readwrite", s => s.put(w)); },
-  async del(id) { this.mem.delete(id); if (this.ok) await this.tx("readwrite", s => s.delete(id)); },
-  all() { return [...this.mem.values()]; }
+  async put(w) { this.mem.set(w.id, w); if (this.ok) await this.tx("wines", "readwrite", s => s.put(w)); },
+  async del(id) { this.mem.delete(id); if (this.ok) await this.tx("wines", "readwrite", s => s.delete(id)); },
+  async putLog(e) { this.log.set(e.id, e); if (this.ok) await this.tx("log", "readwrite", s => s.put(e)); },
+  async delLog(id) { this.log.delete(id); if (this.ok) await this.tx("log", "readwrite", s => s.delete(id)); },
+  all() { return [...this.mem.values()]; },
+  logs() { return [...this.log.values()].sort((a, b) => b.at - a.at); }
 };
 
-// older wines are brought up to date once: ratings out of 5 are doubled (v2),
-// and "Plastered" moves from the end of the old 5-step drunk scale to its place on the 9-step one (v3)
+// older entries are brought up to date once: ratings out of 5 are doubled (v2), "Plastered" moves to its place on
+// the 9-step scale (v3), and everything before beers arrived is a wine with no ABV or serving format (v4)
 function upgrade(w) {
-  if (w.v >= 3) return false;
+  if (w.v >= 4) return false;
   if (!(w.v >= 2)) w.rating = Math.min(10, (Number(w.rating) || 0) * 2);
   if (!("drunk" in w)) w.drunk = null;
   if (!("mood" in w)) w.mood = null;
-  if (w.drunk === 4) w.drunk = 6;
-  w.v = 3;
+  if (!(w.v >= 3) && w.drunk === 4) w.drunk = 6;
+  if (!KINDS[w.kind]) w.kind = "wine";
+  ["abv", "format"].forEach(k => { if (w[k] == null) w[k] = ""; });
+  ["bitter", "fizz", "body", "sweet", "acid", "tannin"].forEach(k => { if (w[k] == null) w[k] = 0; });
+  if (!Array.isArray(w.flavours)) w.flavours = [];
+  w.v = 4;
   return true;
 }
 
-/* ---------- the glass ---------- */
-function glass(cls = "", k) {
+/* ---------- glasses: wine glasses and pints, filled with the drink's colour ---------- */
+function glass(cls = "", k, kind) {
+  kind = kind || typeOf(k)?.kind || "wine";
   const style = k ? ` style="--wc:${wc(k)}"` : "";
+  if (kind === "beer") return `<svg class="glass pint ${cls}"${style} viewBox="0 0 20 28" aria-hidden="true">
+    <path class="wine" d="M4.35 8.2 h11.3 l-.95 15.9 a1.1 1.1 0 0 1 -1.1 1 h-7.2 a1.1 1.1 0 0 1 -1.1 -1 z"/>
+    <path class="foam" d="M4.2 8.4 v-2.5 c1.1 -1.4 2.6 -1.5 3.7 -.5 c1.2 -1.1 2.9 -1.1 4.1 0 c1.1 -.9 2.6 -.8 3.8 .5 v2.5 z"/>
+    <path class="bowl" d="M3.4 2 h13.2 l-1.25 22.3 a1.7 1.7 0 0 1 -1.7 1.6 h-7.3 a1.7 1.7 0 0 1 -1.7 -1.6 z"/></svg>`;
   const bubbles = k === "sparkling" ? '<circle cx="8" cy="10.5" r=".9" fill="currentColor" opacity=".55"/><circle cx="11.5" cy="8.6" r=".75" fill="currentColor" opacity=".55"/><circle cx="10" cy="12" r=".6" fill="currentColor" opacity=".55"/>' : "";
   return `<svg class="glass ${cls}"${style} viewBox="0 0 20 28" aria-hidden="true">
     <path class="wine" d="M3.55 6.6 h12.9 c-.35 5.1 -2.2 7.55 -6.45 8.2 c-4.25 -.65 -6.1 -3.1 -6.45 -8.2 z"/>${bubbles}
@@ -378,16 +598,16 @@ function glass(cls = "", k) {
     <path class="stem" d="M10 14.9 v9.2 M5.6 25.6 h8.8"/></svg>`;
 }
 function score(n, k) {
-  return n ? `<span class="score" style="--wc:${wc(k)}">${glass()}${n}<small>/10</small></span>`
-           : `<span class="score none">${glass()}Not rated</span>`;
+  return n ? `<span class="score" style="--wc:${wc(k)}">${glass("", k)}${n}<small>/10</small></span>`
+           : `<span class="score none">${glass("", k)}Not rated</span>`;
 }
-function rater(n, k, label) {
+function rater(n, k, label, kind) {
   let h = `<div class="rate" role="radiogroup" aria-label="${esc(label)}, out of 10" style="--wc:${wc(k)}">`;
-  for (let i = 1; i <= 10; i++) h += `<button type="button" role="radio" aria-checked="${i === n}" class="${i <= n ? "on" : "off"}" style="--i:${i}" data-v="${i}" aria-label="${i} out of 10, ${RATE_WORDS[i]}">${glass()}</button>`;
+  for (let i = 1; i <= 10; i++) h += `<button type="button" role="radio" aria-checked="${i === n}" class="${i <= n ? "on" : "off"}" style="--i:${i}" data-v="${i}" aria-label="${i} out of 10, ${RATE_WORDS[i]}">${glass("", null, kind)}</button>`;
   return h + `</div><p class="ratehint" aria-hidden="true">${hintText(n)}</p>`;
 }
 const hintText = n => n ? `<b>${n}</b>/10, ${RATE_WORDS[n].toLowerCase()}` : RATE_WORDS[0];
-// wire a rater: tap a glass to rate, tap the same one again to clear; arrow keys move
+// tap a glass to rate, tap the same one again to clear; arrow keys move
 function wireRater(root, get, set) {
   const box = $(".rate", root), hint = $(".ratehint", root);
   const paint = (animate) => {
@@ -407,10 +627,17 @@ function wireRater(root, get, set) {
   paint(false);
 }
 
-/* ---------- small pieces ---------- */
+/* ---------- page furniture ---------- */
 const view = $("#view"), fab = $("#fab"), dlg = $("#dlg");
 let toastT;
-function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("show"), 2200); }
+function toast(msg, action, fn) {
+  const t = $("#toast");
+  t.innerHTML = `<span>${esc(msg)}</span>${action ? `<button type="button">${esc(action)}</button>` : ""}`;
+  t.classList.toggle("act", !!action);
+  if (action) $("button", t).onclick = () => { t.classList.remove("show", "act"); fn(); };
+  t.classList.add("show"); clearTimeout(toastT);
+  toastT = setTimeout(() => t.classList.remove("show", "act"), action ? 5000 : 2200);
+}
 function ask(title, body, okLabel, danger) {
   return new Promise(res => {
     dlg.innerHTML = `<h2>${esc(title)}</h2><p>${esc(body)}</p><div class="dbtns"><button class="btn ${danger ? "danger" : "primary"}" value="ok">${esc(okLabel)}</button><button class="btn" value="no">Cancel</button></div>`;
@@ -421,91 +648,239 @@ function ask(title, body, okLabel, danger) {
   });
 }
 function fillLists() {
-  const ws = DB.all(), uniq = (base, key) => [...new Set([...ws.map(w => (w[key] || "").trim()).filter(Boolean), ...base])].sort((a, b) => a.localeCompare(b));
-  $("#grapes").innerHTML = uniq(GRAPES, "grape").map(g => `<option value="${esc(g)}">`).join("");
+  const ws = DB.all(), uniq = (base, key, kind) => [...new Set([...ws.filter(w => !kind || kindOf(w) === kind).map(w => (w[key] || "").trim()).filter(Boolean), ...base])].sort((a, b) => a.localeCompare(b));
+  $("#grapes").innerHTML = uniq(GRAPES, "grape", "wine").map(g => `<option value="${esc(g)}">`).join("");
+  $("#styles").innerHTML = uniq(STYLES, "grape", "beer").map(g => `<option value="${esc(g)}">`).join("");
   $("#regions").innerHTML = uniq([], "region").map(g => `<option value="${esc(g)}">`).join("");
   $("#countries").innerHTML = uniq(COUNTRIES, "country").map(g => `<option value="${esc(g)}">`).join("");
 }
+const TABS = [["#/", "Cellar", "cellar"], ["#/log", "Drinks log", "log"], ["#/stats", "Stats", "stats"]];
+function head(tab) {
+  return `<nav class="top"><a href="../">‹ kieranmurphy.ie</a><button class="txtbtn" type="button" id="setBtn">Settings</button></nav>
+    <h1 class="title">Cellar Notes</h1>
+    <nav class="tabs" aria-label="Sections">${TABS.map(([h, l, k]) => `<a href="${h}"${k === tab ? ' aria-current="page"' : ""}>${l}</a>`).join("")}</nav>`;
+}
+function wireHead() { $("#setBtn").onclick = () => settingsDialog(); }
+const PLUS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
+function setFab(label, href) { if (!label) { fab.hidden = true; return; } fab.innerHTML = PLUS + esc(label); fab.href = href; fab.hidden = false; }
 
-/* ---------- the list ---------- */
-let ui = { q: "", type: store.get("type", "all"), sort: store.get("sort", "latest") }, listY = 0;
-const SORTS = { latest: "Latest tasted", rating: "Highest rated", name: "Name", vintage: "Vintage" };
+/* ---------- celebrations ---------- */
+let celebrateT;
+function celebrate(big, small) {
+  const box = $("#party");
+  box.innerHTML = `<div class="party-card" role="status"><b>${esc(big)}</b>${small ? `<span>${esc(small)}</span>` : ""}</div>`;
+  box.hidden = false;
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (!reduce) confetti();
+  clearTimeout(celebrateT);
+  celebrateT = setTimeout(() => { box.hidden = true; }, reduce ? 3500 : 4200);
+  box.onclick = () => { box.hidden = true; };
+  return true;
+}
+function confetti() {
+  const c = $("#confetti"), ctx = c.getContext("2d"), dpr = Math.min(2, devicePixelRatio || 1);
+  c.width = innerWidth * dpr; c.height = innerHeight * dpr; c.hidden = false;
+  const cols = ["#7A1C33", "#DDBF55", "#EA97A2", "#E3B23C", "#D58B2B", "#E3D48E", "#B03F62", "#FFF6E6", "#4F2A1A"];
+  const bits = Array.from({ length: 150 }, () => ({
+    x: innerWidth / 2 + (Math.random() - .5) * innerWidth * .3, y: innerHeight * .45, vx: (Math.random() - .5) * 15, vy: -Math.random() * 15 - 5,
+    r: Math.random() * Math.PI, vr: (Math.random() - .5) * .35, w: 6 + Math.random() * 7, h: 9 + Math.random() * 9, c: cols[Math.floor(Math.random() * cols.length)]
+  }));
+  const t0 = performance.now();
+  (function frame(t) {
+    const life = (t - t0) / 1000;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, innerWidth, innerHeight);
+    bits.forEach(b => {
+      b.vy += .38; b.vx *= .99; b.x += b.vx; b.y += b.vy; b.r += b.vr;
+      ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(b.r); ctx.globalAlpha = Math.max(0, 1 - Math.max(0, life - 2.4)); ctx.fillStyle = b.c;
+      ctx.fillRect(-b.w / 2, -b.h / 2, b.w, b.h * Math.abs(Math.cos(b.r * 2))); ctx.restore();
+    });
+    if (life < 3.4) requestAnimationFrame(frame); else { ctx.clearRect(0, 0, innerWidth, innerHeight); c.hidden = true; }
+  })(t0);
+}
+// once per day or week, when a logged drink takes the total past the line
+function checkBigSession() {
+  const logs = DB.logs(), now = Date.now(), dk = today(), wk = weekStart(now);
+  const day = totals(logs.filter(e => dayKey(e.at) === dk)).sd, week = totals(logs.filter(e => e.at >= wk)).sd;
+  const done = store.get("parties", {});
+  if (day >= BIG_DAY && !done["d" + dk]) { done["d" + dk] = 1; store.set("parties", done); celebrate(`${fmt1(day)} standard drinks today`, "What a session!"); return true; }
+  if (week >= BIG_WEEK && !done["w" + wk]) { done["w" + wk] = 1; store.set("parties", done); celebrate(`${fmt1(week)} standard drinks this week`, "Legendary week!"); return true; }
+  return false;
+}
+// new things in the cellar
+function checkMilestones(w, wasNew, oldRating) {
+  const ws = DB.all(), others = ws.filter(x => x.id !== w.id), K = KINDS[kindOf(w)], t = typeOf(w.type);
+  if (wasNew) {
+    const n = ws.length;
+    if ([10, 25, 50, 75, 100].includes(n) || (n > 100 && n % 50 === 0)) return celebrate(`Drink number ${n} in the cellar`, `${w.name} makes it ${n}.`);
+    if (!others.some(x => kindOf(x) === kindOf(w))) return celebrate(`Your first ${K.one}`, `${w.name} starts the ${K.one} list.`);
+    if (t && !others.some(x => x.type === w.type)) return celebrate(`First ${t.name.toLowerCase()} in the cellar`, w.name);
+    const c = (w.country || "").trim().toLowerCase();
+    if (c && !others.some(x => (x.country || "").trim().toLowerCase() === c)) return celebrate(`New country: ${w.country.trim()}`, w.name);
+  }
+  if (w.rating === 10 && oldRating !== 10) return celebrate("10 out of 10", `${w.name} is outstanding.`);
+}
+
+/* ---------- the cellar: list, search and filters ---------- */
+const defaultFilters = () => ({ rating: 0, again: "", when: "", price: "", country: "", flavour: "", drunk: "", mood: "", format: "" });
+let ui = { q: "", kind: store.get("kind", "all"), type: store.get("type", "all"), sort: store.get("sort", "latest"), f: Object.assign(defaultFilters(), store.get("filters", {})), open: false }, listY = 0;
+const SORTS = { latest: "Latest tasted", rating: "Highest rated", name: "Name", vintage: "Vintage", price: "Price" };
+const WHEN = { week: "This week", month: "This month", "3m": "Last 3 months", year: "This year" };
+const PRICES = { u10: "Under €10", "10-20": "€10 to €20", "20-40": "€20 to €40", o40: "Over €40" };
+const activeFilters = () => Object.values(ui.f).filter(v => v !== "" && v !== 0).length;
+function inWhen(date, when) {
+  const t = dateTs(date); if (!t) return false;
+  const d = new Date(t), n = new Date();
+  if (when === "week") return t >= weekStart(Date.now());
+  if (when === "month") return d.getFullYear() === n.getFullYear() && d.getMonth() === n.getMonth();
+  if (when === "3m") return t >= Date.now() - 92 * 864e5;
+  if (when === "year") return d.getFullYear() === n.getFullYear();
+  return true;
+}
+function inPrice(p, r) {
+  const n = num(p); if (n == null) return false;
+  return r === "u10" ? n < 10 : r === "10-20" ? n >= 10 && n <= 20 : r === "20-40" ? n > 20 && n <= 40 : r === "o40" ? n > 40 : true;
+}
 function sorted(ws) {
   const by = {
     latest: (a, b) => (b.date || "").localeCompare(a.date || "") || b.created - a.created,
     rating: (a, b) => (b.rating || 0) - (a.rating || 0) || (b.date || "").localeCompare(a.date || ""),
     name: (a, b) => a.name.localeCompare(b.name, "en", { sensitivity: "base" }),
-    vintage: (a, b) => (parseInt(b.vintage) || 0) - (parseInt(a.vintage) || 0) || a.name.localeCompare(b.name)
+    vintage: (a, b) => (parseInt(b.vintage) || 0) - (parseInt(a.vintage) || 0) || a.name.localeCompare(b.name),
+    price: (a, b) => (num(b.price) ?? -1) - (num(a.price) ?? -1)
   }[ui.sort] || (() => 0);
   return ws.slice().sort(by);
 }
 function matches(w) {
+  const f = ui.f;
+  if (ui.kind !== "all" && kindOf(w) !== ui.kind) return false;
   if (ui.type !== "all" && w.type !== ui.type) return false;
+  if (f.rating && (w.rating || 0) < f.rating) return false;
+  if (f.again && w.again !== f.again) return false;
+  if (f.when && !inWhen(w.date, f.when)) return false;
+  if (f.price && !inPrice(w.price, f.price)) return false;
+  if (f.country && (w.country || "").trim().toLowerCase() !== f.country.toLowerCase()) return false;
+  if (f.flavour && !(w.flavours || []).includes(f.flavour)) return false;
+  if (f.drunk !== "" && w.drunk !== +f.drunk) return false;
+  if (f.mood !== "" && w.mood !== +f.mood) return false;
+  if (f.format && w.format !== f.format) return false;
   if (!ui.q) return true;
-  const hay = [w.name, w.producer, w.vintage, w.grape, w.region, w.country, w.where, w.notes, w.food, (w.flavours || []).join(" "), typeOf(w.type)?.name, w.drunk != null ? DRUNK[w.drunk] : "", w.mood != null ? MOOD[w.mood] : ""].join(" ").toLowerCase();
+  const hay = [w.name, w.producer, w.vintage, w.grape, w.region, w.country, w.where, w.notes, w.food, (w.flavours || []).join(" "), typeOf(w.type)?.name,
+    KINDS[kindOf(w)].name, w.drunk != null ? DRUNK[w.drunk] : "", w.mood != null ? MOOD[w.mood] : ""].join(" ").toLowerCase();
   return ui.q.toLowerCase().split(/\s+/).every(t => hay.includes(t));
 }
 function itemHTML(w) {
-  const by = [w.producer, w.vintage].filter(Boolean).join(", ");
+  const beer = kindOf(w) === "beer";
+  const by = [w.producer, beer ? (num(w.abv) ? num(w.abv) + "%" : "") : w.vintage].filter(Boolean).join(", ");
   const from = [w.grape, w.region || w.country].filter(Boolean).join(", ");
   const sub = [by, from].filter(Boolean).join(". ");
   return `<li><a class="item" href="#/wine/${encodeURIComponent(w.id)}">
     <span class="thumb">${w.photo ? `<img src="${w.photo}" alt="" loading="lazy" decoding="async">` : glass("", w.type)}</span>
     <span><b class="nm">${esc(w.name)}</b>${sub ? `<span class="by">${esc(sub)}</span>` : ""}${score(w.rating || 0, w.type)}</span></a></li>`;
 }
+function chipGroup(key, opts, cur) {
+  return `<div class="wrapchips" role="group" data-f="${key}">${opts.map(([v, l]) => `<button class="chip" type="button" data-v="${esc(v)}" aria-pressed="${String(cur) === String(v)}">${esc(l)}</button>`).join("")}</div>`;
+}
+function selectF(key, label, opts, cur) {
+  return `<label>${label}<select data-f="${key}"><option value="">Any</option>${opts.map(([v, l]) => `<option value="${esc(v)}"${String(cur) === String(v) ? " selected" : ""}>${esc(l)}</option>`).join("")}</select></label>`;
+}
 function showList() {
-  fab.hidden = false; document.title = "Cellar Notes";
+  setFab("Add a drink", "#/add"); document.title = "Cellar Notes";
   const ws = DB.all();
-  if (ui.type !== "all" && !ws.some(w => w.type === ui.type)) ui.type = "all";
-  const rated = ws.filter(w => w.rating > 0), avg = rated.length ? (rated.reduce((s, w) => s + w.rating, 0) / rated.length) : 0;
-  const sum = ws.length ? `${ws.length} wine${ws.length === 1 ? "" : "s"}${rated.length ? `, average rating ${avg.toFixed(1)} out of 10` : ""}` : "Your wine journal";
-  const present = TYPES.filter(t => ws.some(w => w.type === t.k));
+  const kinds = Object.keys(KINDS).filter(k => ws.some(w => kindOf(w) === k));
+  if (ui.kind !== "all" && !kinds.includes(ui.kind)) ui.kind = "all";
+  const pool = ui.kind === "all" ? ws : ws.filter(w => kindOf(w) === ui.kind);
+  if (ui.type !== "all" && !pool.some(w => w.type === ui.type)) ui.type = "all";
+  const present = TYPES.filter(t => pool.some(w => w.type === t.k));
+  const rated = ws.filter(w => w.rating > 0), avg = rated.length ? rated.reduce((s, w) => s + w.rating, 0) / rated.length : 0;
+  const counts = kinds.map(k => plural(ws.filter(w => kindOf(w) === k).length, KINDS[k].one, KINDS[k].many)).join(" and ");
+  const sum = ws.length ? counts + (rated.length ? `, average rating ${avg.toFixed(1)} out of 10` : "") : "The wines and beers you try, and what you thought";
   const last = store.get("lastBackup", 0), stale = ws.length >= 5 && Date.now() - last > 30 * 864e5;
-  view.innerHTML = `
-    <nav class="top"><a href="../">‹ kieranmurphy.ie</a><button class="txtbtn" type="button" id="setBtn">Settings</button></nav>
-    <h1 class="title">Cellar Notes</h1>
+  // filter options come from what's actually been logged
+  const countries = [...new Set(ws.map(w => (w.country || "").trim()).filter(Boolean))].sort();
+  const flavs = [...new Set(ws.flatMap(w => w.flavours || []))].sort();
+  const drunks = [...new Set(ws.map(w => w.drunk).filter(v => v != null))].sort((a, b) => a - b);
+  const moods = [...new Set(ws.map(w => w.mood).filter(v => v != null))].sort((a, b) => a - b);
+  const nf = activeFilters();
+  view.innerHTML = head("cellar") + `
     <p class="sum">${esc(sum)}</p>
-    ${!DB.ok ? `<p class="notice">This browser won't let Cellar Notes save, so wines will be lost when you close it. Try it outside a private window.</p>` : ""}
-    ${stale && DB.ok ? `<p class="notice">Your wines are only on this device. <button type="button" id="nudge">Save a backup</button> so you don't lose them.</p>` : ""}
+    ${!DB.ok ? `<p class="notice">This browser won't let Cellar Notes save, so anything you add will be lost when you close it. Try it outside a private window.</p>` : ""}
+    ${stale && DB.ok ? `<p class="notice">Your drinks are only on this device. <button type="button" id="nudge">Save a backup</button> so you don't lose them.</p>` : ""}
     ${ws.length ? `<div class="tools">
       <label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
-        <input type="search" id="q" placeholder="Search name, grape, region, notes" aria-label="Search wines" value="${esc(ui.q)}" enterkeyhint="search" autocomplete="off"></label>
-      <div class="row2">
-        ${present.length > 1 ? `<div class="chips" role="group" aria-label="Show"><button class="chip" type="button" data-t="all" aria-pressed="${ui.type === "all"}">All</button>${present.map(t => `<button class="chip" type="button" data-t="${t.k}" aria-pressed="${ui.type === t.k}"><span class="dot" style="--wc:${wc(t.k)}"></span>${t.name}</button>`).join("")}</div>` : ""}
+        <input type="search" id="q" placeholder="Search name, grape, style, notes" aria-label="Search" value="${esc(ui.q)}" enterkeyhint="search" autocomplete="off"></label>
+      ${kinds.length > 1 ? `<div class="chips" role="group" aria-label="Show" id="kindchips">${[["all", "All drinks"], ["wine", "Wines"], ["beer", "Beers"]].map(([k, l]) => `<button class="chip" type="button" data-k="${k}" aria-pressed="${ui.kind === k}">${l}</button>`).join("")}</div>` : ""}
+      ${present.length > 1 ? `<div class="chips" role="group" aria-label="Type" id="typechips"><button class="chip" type="button" data-t="all" aria-pressed="${ui.type === "all"}">All types</button>${present.map(t => `<button class="chip" type="button" data-t="${t.k}" aria-pressed="${ui.type === t.k}"><span class="dot" style="--wc:${wc(t.k)}"></span>${t.name}</button>`).join("")}</div>` : ""}
+      <div class="frow">
+        <button class="fbtn" type="button" id="fbtn" aria-expanded="${ui.open}" aria-controls="fpanel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>Filters${nf ? ` <span class="badge">${nf}</span>` : ""}</button>
         <label class="sort">Sort <select id="sort">${Object.entries(SORTS).map(([k, v]) => `<option value="${k}"${k === ui.sort ? " selected" : ""}>${v}</option>`).join("")}</select></label>
-      </div></div>
-      <ul class="list" id="list"></ul>` : `
-      <div class="empty">${glass()}<h2>No wines yet</h2><p>Add the one you're drinking now: take a photo of the bottle, rate it and add a few notes.</p>
-      <a class="btn primary" href="#/add">Add a wine</a></div>`}`;
-  $("#setBtn").onclick = () => settingsDialog();
+      </div>
+      <div class="fpanel" id="fpanel"${ui.open ? "" : " hidden"}>
+        <div class="fgroup"><span class="flab">Rating</span>${chipGroup("rating", [[0, "Any"], [5, "5 and up"], [7, "7 and up"], [9, "9 and up"]], ui.f.rating)}</div>
+        <div class="fgroup"><span class="flab">Buy again</span>${chipGroup("again", [["", "Any"], ["yes", "Yes"], ["no", "No"]], ui.f.again)}</div>
+        <div class="fgroup"><span class="flab">When</span>${chipGroup("when", [["", "Any time"], ...Object.entries(WHEN)], ui.f.when)}</div>
+        <div class="fgroup"><span class="flab">Price</span>${chipGroup("price", [["", "Any"], ...Object.entries(PRICES)], ui.f.price)}</div>
+        ${ws.some(w => kindOf(w) === "beer") ? `<div class="fgroup"><span class="flab">Served</span>${chipGroup("format", [["", "Any"], ...FORMATS.map(f => [f.k, f.name])], ui.f.format)}</div>` : ""}
+        <div class="fsel">
+          ${countries.length ? selectF("country", "Country", countries.map(c => [c, c]), ui.f.country) : ""}
+          ${flavs.length ? selectF("flavour", "Flavour", flavs.map(c => [c, c]), ui.f.flavour) : ""}
+          ${drunks.length ? selectF("drunk", "How plastered", drunks.map(v => [v, DRUNK[v]]), ui.f.drunk) : ""}
+          ${moods.length ? selectF("mood", "Mood", moods.map(v => [v, MOOD[v]]), ui.f.mood) : ""}
+        </div>
+        <button class="txtbtn fclear" type="button" id="fclear"${nf ? "" : " hidden"}>Clear filters</button>
+      </div>
+      <p class="shown" id="shown" aria-live="polite"></p>
+    </div>
+    <ul class="list" id="list"></ul>` : `
+    <div class="empty">${glass()}<h2>Nothing here yet</h2><p>Add the wine or beer you're having now: take a photo of it, rate it and add a few notes.</p>
+    <a class="btn primary" href="#/add">Add a drink</a></div>`}`;
+  wireHead();
   if ($("#nudge")) $("#nudge").onclick = () => settingsDialog();
   if (!ws.length) { fab.hidden = true; return; }
   const draw = () => {
-    const list = sorted(ws.filter(matches));
-    $("#list").innerHTML = list.length ? list.map(itemHTML).join("") : `<li class="empty"><h2>No matches</h2><p>Nothing matches “${esc(ui.q || typeOf(ui.type)?.name)}”. Try another word or show all.</p></li>`;
+    const list = sorted(ws.filter(matches)), n = activeFilters();
+    $("#list").innerHTML = list.length ? list.map(itemHTML).join("")
+      : `<li class="empty"><h2>No matches</h2><p>Nothing fits ${ui.q ? `“${esc(ui.q)}”` : "those filters"}. Try another word, or clear the filters.</p></li>`;
+    $("#shown").textContent = list.length === ws.length ? "" : `Showing ${list.length} of ${ws.length}`;
+    $("#fbtn").innerHTML = $("#fbtn").innerHTML.replace(/ <span class="badge">\d+<\/span>/, "") + (n ? ` <span class="badge">${n}</span>` : "");
+    $("#fclear").hidden = !n;
   };
+  const saveF = () => { store.set("filters", ui.f); draw(); };
   $("#q").oninput = e => { ui.q = e.target.value.trim(); draw(); };
-  $$(".chips .chip").forEach(b => b.onclick = () => { ui.type = b.dataset.t; store.set("type", ui.type); $$(".chips .chip").forEach(c => c.setAttribute("aria-pressed", String(c === b))); draw(); });
+  $$("#kindchips .chip").forEach(b => b.onclick = () => { ui.kind = b.dataset.k; ui.type = "all"; store.set("kind", ui.kind); store.set("type", "all"); showList(); });
+  $$("#typechips .chip").forEach(b => b.onclick = () => { ui.type = b.dataset.t; store.set("type", ui.type); $$("#typechips .chip").forEach(c => c.setAttribute("aria-pressed", String(c === b))); draw(); });
   $("#sort").onchange = e => { ui.sort = e.target.value; store.set("sort", ui.sort); draw(); };
+  $("#fbtn").onclick = () => { ui.open = !ui.open; $("#fpanel").hidden = !ui.open; $("#fbtn").setAttribute("aria-expanded", String(ui.open)); };
+  $$("#fpanel .wrapchips").forEach(g => g.addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return;
+    const k = g.dataset.f; ui.f[k] = k === "rating" ? +b.dataset.v : b.dataset.v;
+    $$("button", g).forEach(c => c.setAttribute("aria-pressed", String(c === b))); saveF();
+  }));
+  $$("#fpanel select").forEach(s => s.onchange = () => { ui.f[s.dataset.f] = s.value; saveF(); });
+  $("#fclear").onclick = () => { ui.f = defaultFilters(); store.set("filters", ui.f); showList(); };
   draw();
 }
 
-/* ---------- one wine ---------- */
+/* ---------- one drink ---------- */
 function showDetail(id) {
   const w = DB.mem.get(id);
   if (!w) { location.replace("#/"); return; }
-  fab.hidden = true; document.title = w.name + " - Cellar Notes";
-  const facts = [
-    ["Type", typeOf(w.type)?.name], ["Vintage", w.vintage], ["Grape", w.grape], ["Region", w.region], ["Country", w.country],
-    ["Price", fmtPrice(w.price)], ["Tasted on", fmtDate(w.date)], ["Where", w.where]
-  ].filter(f => f[1]);
-  const taste = TASTE.filter(t => w[t.k] > 0);
+  setFab(); document.title = w.name + " - Cellar Notes";
+  const kind = kindOf(w), K = KINDS[kind], abv = num(w.abv);
+  const facts = (kind === "beer"
+    ? [["Type", typeOf(w.type)?.name], ["Style", w.grape], ["ABV", abv ? abv + "%" : ""], ["Served", FORMATS.find(f => f.k === w.format)?.name]]
+    : [["Type", typeOf(w.type)?.name], ["Vintage", w.vintage], ["ABV", abv ? abv + "%" : ""], ["Grape", w.grape]])
+    .concat([["Region", w.region], ["Country", w.country], ["Price", fmtPrice(w.price)], ["Tasted on", fmtDate(w.date)], ["Where", w.where]])
+    .filter(f => f[1]);
+  const taste = TASTES[kind].filter(t => w[t.k] > 0);
+  const logged = DB.logs().filter(e => e.drinkId === w.id), lt = totals(logged);
   view.innerHTML = `<article class="detail" style="--wc:${wc(w.type)}">
-    <nav class="top"><a href="#/">‹ All wines</a><a href="#/edit/${encodeURIComponent(w.id)}">Edit</a></nav>
+    <nav class="top"><a href="#/">‹ Cellar</a><a href="#/edit/${encodeURIComponent(w.id)}">Edit</a></nav>
     ${w.photo ? `<figure class="hero"><img src="${w.photo}" alt="Label of ${esc(w.name)}"></figure>` : `<div class="hero noimg">${glass("", w.type)}</div>`}
     <h1 class="nm">${esc(w.name)}</h1>
     ${w.producer ? `<p class="by">${esc(w.producer)}</p>` : `<div style="height:12px"></div>`}
-    <div id="r">${rater(w.rating || 0, w.type, "Your rating")}</div>
+    <div id="r">${rater(w.rating || 0, w.type, "Your rating", kind)}</div>
+    <section class="block"><h2>Having one?</h2><div class="wrapchips serv" id="serv">${servingsFor(w.type).map(s => `<button class="chip" type="button" data-ml="${s.ml}" data-n="${esc(s.name)}">${esc(s.name)} <small>${s.ml}ml</small></button>`).join("")}</div>
+      <p class="hint" style="margin-top:8px">${logged.length ? `In your drinks log ${plural(lt.n, "time", "times")}.` : "Tap a size to add it to your drinks log."}</p></section>
     ${facts.length ? `<dl class="facts">${facts.map((f, i) => `<div${facts.length % 2 && i === facts.length - 1 ? ' class="full"' : ""}><dt>${f[0]}</dt><dd>${esc(f[1])}</dd></div>`).join("")}</dl>` : ""}
     ${taste.length ? `<section class="block"><h2>Taste</h2>${taste.map(t => `<div class="meter"><b>${t.name}</b><span class="bar" role="img" aria-label="${t.name} ${w[t.k]} of 5, from ${t.lo.toLowerCase()} to ${t.hi.toLowerCase()}">${[1, 2, 3, 4, 5].map(i => `<i class="${i <= w[t.k] ? "on" : ""}"></i>`).join("")}</span><span class="ends" aria-hidden="true"><span>${t.lo}</span><span>${t.hi}</span></span></div>`).join("")}</section>` : ""}
     ${w.drunk != null || w.mood != null ? `<section class="block"><h2>When you rated it</h2><dl class="facts" style="margin:0">${w.drunk != null ? `<div${w.mood == null ? ' class="full"' : ""}><dt>How plastered</dt><dd>${DRUNK[w.drunk]}</dd></div>` : ""}${w.mood != null ? `<div${w.drunk == null ? ' class="full"' : ""}><dt>Mood</dt><dd>${MOOD[w.mood]}</dd></div>` : ""}</dl></section>` : ""}
@@ -513,61 +888,298 @@ function showDetail(id) {
     ${w.notes ? `<section class="block"><h2>Notes</h2><p>${esc(w.notes)}</p></section>` : ""}
     ${w.food ? `<section class="block"><h2>Goes with</h2><p>${esc(w.food)}</p></section>` : ""}
     ${w.again ? `<p class="again">${w.again === "yes" ? "Would buy again" : "Wouldn't buy again"}</p>` : ""}
-    <div class="actions"><a class="btn" href="#/edit/${encodeURIComponent(w.id)}">Edit wine</a></div>
+    <div class="actions"><a class="btn" href="#/edit/${encodeURIComponent(w.id)}">Edit ${K.one}</a></div>
   </article>`;
-  wireRater($("#r"), () => w.rating || 0, async v => { w.rating = v; w.updated = Date.now(); await save(w); });
+  wireRater($("#r"), () => w.rating || 0, async v => { const was = w.rating; w.rating = v; w.updated = Date.now(); await save(w); if (v === 10 && was !== 10) checkMilestones(w, false, was); });
+  $$("#serv .chip").forEach(b => b.onclick = () => logDrink({ drinkId: w.id, name: w.name, kind, type: w.type, abv: num(w.abv), ml: +b.dataset.ml, serving: b.dataset.n, qty: 1, at: Date.now() }, () => showDetail(id)));
+}
+
+/* ---------- the drinks log ---------- */
+async function logDrink(e, after) {
+  e.id = uid(); e.created = Date.now();
+  await DB.putLog(e);
+  const n = nutrition(e.type, e.abv, e.ml * (e.qty || 1));
+  if (after) after();
+  if (!checkBigSession()) toast(`Cheers! ${e.qty > 1 ? e.qty + " × " + e.serving.toLowerCase() : e.serving} logged: ${fmt1(n.sd)} standard drinks`, "Undo", async () => { await DB.delLog(e.id); toast("Removed from your log"); route(); });
+}
+function dayLabel(k) {
+  const t = dateTs(k), d = Math.round((dateTs(today()) - t) / 864e5);
+  return d === 0 ? "Today" : d === 1 ? "Yesterday" : new Date(t).toLocaleDateString("en-IE", { weekday: "long", day: "numeric", month: "short" });
+}
+function statTile(big, label, cls = "") { return `<div class="stat ${cls}"><b>${big}</b><span>${label}</span></div>`; }
+function showLog() {
+  setFab("Log a drink", "#/log/new"); document.title = "Drinks log - Cellar Notes";
+  const logs = DB.logs(), dk = today(), wk = weekStart(Date.now());
+  const day = totals(logs.filter(e => dayKey(e.at) === dk)), week = totals(logs.filter(e => e.at >= wk));
+  const days = [];
+  logs.forEach(e => { const k = dayKey(e.at); let d = days.find(x => x.k === k); if (!d) days.push(d = { k, list: [] }); d.list.push(e); });
+  const shown = days.slice(0, 30);
+  view.innerHTML = head("log") + `
+    <section class="sect" style="margin-top:18px"><h2>Today</h2><div class="tiles">
+      ${statTile(fmt1(day.sd), "standard drinks")}${statTile(fmt0(day.kcal), "calories")}${statTile(fmt1(day.sugar) + " g", "sugar")}</div></section>
+    <section class="sect" style="margin-top:14px"><h2>This week</h2><div class="tiles">
+      ${statTile(fmt1(week.sd), "standard drinks")}${statTile(fmt0(week.kcal), "calories")}${statTile(fmt0(week.carbs) + " g", "carbs")}</div>
+      <p class="guide">Counted from Monday. A standard drink is 10 g of alcohol. Calories, sugar and carbs are estimates from each drink's type and strength.</p></section>
+    ${logs.length ? shown.map(d => { const t = totals(d.list); return `<section class="day"><div class="dayh"><h2>${dayLabel(d.k)}</h2><span>${fmt1(t.sd)} standard drinks, ${fmt0(t.kcal)} kcal</span></div>
+      <ul class="entries">${d.list.map(e => { const n = nutrition(e.type, e.abv, e.ml * (e.qty || 1)); return `<li class="entry"><span class="time">${fmtTime(e.at)}</span>
+        <span class="what"><b><span class="dot" style="--wc:${wc(e.type)}"></span>${e.qty > 1 ? e.qty + " × " : ""}${esc(e.serving)}</b><small>${esc(e.name || typeOf(e.type)?.name || "")}</small></span>
+        <span class="num"><b>${fmt1(n.sd)}</b> std<br>${fmt0(n.kcal)} kcal</span>
+        <button class="x" type="button" data-del="${esc(e.id)}" aria-label="Remove ${esc(e.serving)} of ${esc(e.name)} at ${fmtTime(e.at)}">×</button></li>`; }).join("")}</ul></section>`; }).join("")
+      + (days.length > shown.length ? `<p class="guide">Showing the last ${shown.length} days. Everything still counts in Stats.</p>` : "")
+    : `<div class="empty">${glass("", "stout")}<h2>Nothing logged yet</h2><p>Each time you have a drink, log it here: pick it from your cellar or just say what it is, then tap the size.</p><a class="btn primary" href="#/log/new">Log a drink</a></div>`}`;
+  wireHead();
+  if (!logs.length) fab.hidden = true;
+  $$("[data-del]").forEach(b => b.onclick = async () => {
+    const e = DB.log.get(b.dataset.del); if (!e) return;
+    await DB.delLog(e.id); showLog();
+    toast("Removed from your log", "Undo", async () => { await DB.putLog(e); showLog(); });
+  });
+}
+function showLogNew(preId) {
+  setFab(); document.title = "Log a drink - Cellar Notes";
+  const ws = DB.all(), logs = DB.logs();
+  const recentIds = [...new Set(logs.map(e => e.drinkId).filter(id => id && DB.mem.has(id)))];
+  const st = { drink: preId && DB.mem.get(preId) || null, mode: "cellar", kind: store.get("lastKind", "beer"), type: null, name: "", abv: "", ml: null, serving: "", qty: 1, when: "now", at: "" };
+  if (!ws.length) st.mode = "other";
+  st.type = DEFAULT_TYPE[st.kind];
+  const pickList = q => {
+    const ql = q.trim().toLowerCase();
+    const list = ql ? ws.filter(w => [w.name, w.producer, w.grape, typeOf(w.type)?.name].join(" ").toLowerCase().includes(ql))
+                    : [...recentIds.map(id => DB.mem.get(id)), ...sorted(ws).filter(w => !recentIds.includes(w.id))];
+    return list.slice(0, 8);
+  };
+  const cur = () => st.mode === "cellar" && st.drink ? { kind: kindOf(st.drink), type: st.drink.type, abv: num(st.drink.abv), name: st.drink.name } : { kind: st.kind, type: st.type, abv: num(st.abv), name: st.name.trim() || `${typeOf(st.type)?.name || ""} ${st.kind === "beer" && st.type !== "beerother" ? "" : st.kind}`.trim() };
+  view.innerHTML = `<div class="form">
+    <div class="formbar"><a class="txtbtn" href="#/log">Cancel</a><h1>Log a drink</h1><span></span></div>
+    ${ws.length ? `<div class="kindtoggle" role="radiogroup" aria-label="What are you drinking?" id="mode"><button class="chip" type="button" role="radio" data-m="cellar">From my cellar</button><button class="chip" type="button" role="radio" data-m="other">Something else</button></div>` : ""}
+    <div id="pick"></div>
+    <fieldset><legend>Size</legend><div class="wrapchips serv" id="sizes"></div></fieldset>
+    <fieldset><legend>How many</legend><div class="stepper"><button type="button" id="minus" aria-label="One fewer">−</button><output id="qty">1</output><button type="button" id="plus" aria-label="One more">+</button></div></fieldset>
+    <fieldset><legend>When</legend><div class="wrapchips" id="when"><button class="chip" type="button" data-w="now" aria-pressed="true">Just now</button><button class="chip" type="button" data-w="earlier" aria-pressed="false">Earlier</button></div>
+      <label class="field" id="atf" hidden style="margin-top:10px"><span>Date and time</span><input type="datetime-local" id="at"></label></fieldset>
+    <p class="preview" id="prev"></p>
+    <button class="btn primary wide" type="button" id="go">Log it</button>
+  </div>`;
+  const paintPick = () => {
+    $$("#mode .chip").forEach(c => c.setAttribute("aria-checked", String(c.dataset.m === st.mode)));
+    if (st.mode === "cellar") {
+      $("#pick").innerHTML = `<label class="search" style="margin-top:14px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input type="search" id="pq" placeholder="Search your cellar" aria-label="Search your cellar" autocomplete="off"></label><ul class="picks" id="picks"></ul>`;
+      const drawPicks = () => { $("#picks").innerHTML = pickList($("#pq").value).map(w => `<li><button type="button" data-id="${esc(w.id)}" aria-pressed="${st.drink && st.drink.id === w.id}">${glass("", w.type)}<span><b>${esc(w.name)}</b><small>${esc([typeOf(w.type)?.name, w.producer].filter(Boolean).join(", "))}</small></span></button></li>`).join("") || `<li class="guide">Nothing in your cellar matches. Try “Something else”.</li>`;
+        $$("#picks button").forEach(b => b.onclick = () => { st.drink = DB.mem.get(b.dataset.id); st.ml = null; drawPicks(); paintSizes(); }); };
+      $("#pq").oninput = drawPicks; drawPicks();
+    } else {
+      $("#pick").innerHTML = `<div class="kindtoggle" role="radiogroup" aria-label="Wine or beer" id="okind">${Object.values(KINDS).map(K => `<button class="chip" type="button" role="radio" data-k="${K.k}" aria-checked="${st.kind === K.k}">${K.name}</button>`).join("")}</div>
+        <fieldset style="margin-top:14px"><legend>Type</legend><div class="wrapchips" role="radiogroup" id="otypes">${typesOf(st.kind).map(t => `<button class="chip" type="button" role="radio" data-t="${t.k}" aria-checked="${st.type === t.k}"><span class="dot" style="--wc:${wc(t.k)}"></span>${t.name}</button>`).join("")}</div></fieldset>
+        <div class="two" style="margin-top:14px"><label class="field"><span>Name <small style="font-weight:500;color:var(--ink2)">(optional)</small></span><input id="oname" value="${esc(st.name)}" placeholder="${st.kind === "beer" ? "e.g. Guinness" : "e.g. House red"}" autocomplete="off" autocapitalize="words"></label>
+        <label class="field"><span>ABV</span><span class="pct"><input id="oabv" value="${esc(st.abv)}" placeholder="${typeOf(st.type)?.abv}" inputmode="decimal" autocomplete="off"></span></label></div>`;
+      $$("#okind .chip").forEach(b => b.onclick = () => { st.kind = b.dataset.k; st.type = DEFAULT_TYPE[st.kind]; st.ml = null; store.set("lastKind", st.kind); paintPick(); paintSizes(); });
+      $$("#otypes .chip").forEach(b => b.onclick = () => { st.type = b.dataset.t; st.ml = null; paintPick(); paintSizes(); });
+      $("#oname").oninput = e => { st.name = e.target.value; paintPrev(); };
+      $("#oabv").oninput = e => { st.abv = e.target.value; paintPrev(); };
+    }
+  };
+  const paintSizes = () => {
+    const c = cur(), sv = servingsFor(c.type);
+    if (!sv.some(s => s.ml === st.ml)) { const d = sv[1]; st.ml = d.ml; st.serving = d.name; }
+    $("#sizes").innerHTML = sv.map(s => `<button class="chip" type="button" data-ml="${s.ml}" data-n="${esc(s.name)}" aria-pressed="${s.ml === st.ml}">${esc(s.name)} <small>${s.ml}ml</small></button>`).join("");
+    $$("#sizes .chip").forEach(b => b.onclick = () => { st.ml = +b.dataset.ml; st.serving = b.dataset.n; paintSizes(); });
+    paintPrev();
+  };
+  const paintPrev = () => {
+    const c = cur();
+    if (st.mode === "cellar" && !st.drink) { $("#prev").textContent = "Pick a drink from your cellar, or switch to “Something else”."; $("#go").disabled = true; return; }
+    const n = nutrition(c.type, c.abv, st.ml * st.qty);
+    $("#prev").textContent = `${fmt1(n.sd)} standard drinks, about ${fmt0(n.kcal)} calories and ${fmt1(n.sugar)} g of sugar`;
+    $("#go").disabled = false;
+  };
+  if ($("#mode")) $$("#mode .chip").forEach(b => b.onclick = () => { st.mode = b.dataset.m; st.ml = null; paintPick(); paintSizes(); });
+  $("#minus").onclick = () => { st.qty = Math.max(1, st.qty - 1); $("#qty").textContent = st.qty; paintPrev(); };
+  $("#plus").onclick = () => { st.qty = Math.min(12, st.qty + 1); $("#qty").textContent = st.qty; paintPrev(); };
+  $$("#when .chip").forEach(b => b.onclick = () => {
+    st.when = b.dataset.w; $$("#when .chip").forEach(c => c.setAttribute("aria-pressed", String(c === b)));
+    $("#atf").hidden = st.when !== "earlier";
+    if (st.when === "earlier" && !$("#at").value) { const d = new Date(Date.now() - 3600e3); $("#at").value = `${dayKey(d)}T${pad(d.getHours())}:${pad(d.getMinutes())}`; }
+  });
+  $("#go").onclick = async () => {
+    const c = cur();
+    if (st.mode === "cellar" && !st.drink) return;
+    let at = Date.now();
+    if (st.when === "earlier") { const t = new Date($("#at").value).getTime(); if (isFinite(t)) at = Math.min(t, Date.now()); }
+    if (st.mode === "other") store.set("lastKind", st.kind);
+    await logDrink({ drinkId: st.mode === "cellar" ? st.drink.id : null, name: c.name, kind: c.kind, type: c.type, abv: c.abv, ml: st.ml, serving: st.serving, qty: st.qty, at }, () => { location.hash = "#/log"; });
+  };
+  paintPick(); paintSizes();
+}
+
+/* ---------- stats ---------- */
+const PERIODS = { week: "This week", month: "This month", year: "This year", all: "All time" };
+function periodStart(p) {
+  const n = new Date();
+  if (p === "week") return weekStart(Date.now());
+  if (p === "month") return new Date(n.getFullYear(), n.getMonth(), 1).getTime();
+  if (p === "year") return new Date(n.getFullYear(), 0, 1).getTime();
+  return 0;
+}
+function hbars(rows, max, fmt = v => v) {
+  return `<div class="meter2">${rows.map(r => `<div class="hrow" title="${esc(r.label)}: ${esc(fmt(r.v))}"><span class="lab">${r.dot ? `<span class="dot" style="--wc:${r.dot};margin-right:7px;display:inline-block;vertical-align:0"></span>` : ""}${esc(r.label)}</span>
+    <span class="track"><span class="fill" style="display:block;width:${Math.max(2, r.v / max * 100)}%;${r.dot ? `--bc:${r.dot}` : ""}"></span></span><span class="val">${esc(fmt(r.v))}</span></div>`).join("")}</div>`;
+}
+function weekChart(logs) {
+  const W = 8, now = Date.now(), wk = weekStart(now), weeks = [];
+  for (let i = W - 1; i >= 0; i--) { const s = new Date(wk); s.setDate(s.getDate() - 7 * i); const a = s.getTime(), e = new Date(s); e.setDate(e.getDate() + 7); weeks.push({ a, sd: totals(logs.filter(x => x.at >= a && x.at < e.getTime())).sd }); }
+  const max = Math.max(4, ...weeks.map(w => w.sd)), top = Math.ceil(max / 5) * 5;
+  const cw = 320, ch = 150, L = 26, B = 22, bw = (cw - L) / W, inner = bw - 10;
+  const y = v => ch - B - v / top * (ch - B - 8);
+  const grid = [0, top / 2, top].map(v => `<line class="axis" x1="${L}" x2="${cw}" y1="${y(v)}" y2="${y(v)}" ${v ? 'stroke-dasharray="2 4"' : ""}/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end">${fmt0(v)}</text>`).join("");
+  const bars = weeks.map((w, i) => {
+    const x = L + i * bw + 5, h = Math.max(0, ch - B - y(w.sd)), r = Math.min(4, h, inner / 2), yt = ch - B - h;
+    const path = h > 0 ? `M${x} ${ch - B} V${yt + r} Q${x} ${yt} ${x + r} ${yt} H${x + inner - r} Q${x + inner} ${yt} ${x + inner} ${yt + r} V${ch - B} Z` : "";
+    const lab = new Date(w.a).toLocaleDateString("en-IE", { day: "numeric", month: "short" });
+    return `<g><rect class="hit" x="${L + i * bw}" y="0" width="${bw}" height="${ch}" tabindex="0" data-tip="Week of ${lab}: ${fmt1(w.sd)} standard drinks" data-x="${x + inner / 2}" data-y="${yt}" aria-label="Week of ${lab}: ${fmt1(w.sd)} standard drinks"/>
+      ${path ? `<path class="bar${i === W - 1 ? " now" : ""}" d="${path}"/>` : ""}
+      ${i % 2 === 1 ? `<text x="${x + inner / 2}" y="${ch - 6}" text-anchor="middle">${i === W - 1 ? "This wk" : lab}</text>` : ""}</g>`;
+  }).join("");
+  const avg = weeks.reduce((s, w) => s + w.sd, 0) / W;
+  return `<div class="chart" id="wchart"><svg viewBox="0 0 ${cw} ${ch}" role="group" aria-label="Standard drinks per week, last 8 weeks">${grid}${bars}</svg><div class="tip" id="tip" hidden></div></div>
+    <p class="guide">Average ${fmt1(avg)} standard drinks a week over the last 8 weeks. Tap a bar for its total.</p>`;
+}
+function showStats() {
+  setFab(); document.title = "Stats - Cellar Notes";
+  const p = store.get("period", "month"), from = periodStart(p);
+  const allLogs = DB.logs(), logs = allLogs.filter(e => e.at >= from), T = totals(logs);
+  const drinks = DB.all().filter(w => !from || dateTs(w.date) >= from), rated = drinks.filter(w => w.rating > 0);
+  // alcohol-free days so far in the period
+  let dryDays = null;
+  if (from) { const days = new Set(logs.map(e => dayKey(e.at))); let n = 0; for (let t = from; t <= Date.now(); t += 864e5) if (!days.has(dayKey(t))) n++; dryDays = n; }
+  const span = Math.max(1, ((Date.now() - (from || (allLogs.length ? allLogs[allLogs.length - 1].at : Date.now()))) / 864e5) / 7);
+  const avg = rated.length ? rated.reduce((s, w) => s + w.rating, 0) / rated.length : 0;
+  const spent = drinks.reduce((s, w) => s + (num(w.price) || 0), 0);
+  const top = rated.slice().sort((a, b) => b.rating - a.rating || (b.date || "").localeCompare(a.date || "")).slice(0, 5);
+  const byType = TYPES.map(t => { const r = rated.filter(w => w.type === t.k); return { label: t.name, dot: wc(t.k), v: r.length ? r.reduce((s, w) => s + w.rating, 0) / r.length : 0, n: r.length }; }).filter(r => r.n).sort((a, b) => b.v - a.v);
+  const countries = Object.entries(drinks.reduce((m, w) => { const c = (w.country || "").trim(); if (c) m[c] = (m[c] || 0) + 1; return m; }, {})).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([label, v]) => ({ label, v }));
+  const flav = Object.entries(drinks.flatMap(w => w.flavours || []).reduce((m, f) => (m[f] = (m[f] || 0) + 1, m), {})).sort((a, b) => b[1] - a[1]).slice(0, 8);
+  const byLevel = (key, words) => words.map((label, i) => { const r = rated.filter(w => w[key] === i); return { label, i, v: r.length ? r.reduce((s, w) => s + w.rating, 0) / r.length : 0, n: r.length }; }).filter(r => r.n);
+  const dr = byLevel("drunk", DRUNK), md = byLevel("mood", MOOD);
+  const insight = (rows, what) => {
+    if (rows.length < 2) return "";
+    const a = rows[0], b = rows[rows.length - 1], d = b.v - a.v;
+    if (Math.abs(d) < .25) return `<p class="insight">Your ratings barely change between ${a.label.toLowerCase()} and ${b.label.toLowerCase()}.</p>`;
+    return `<p class="insight">You rate drinks ${fmt1(Math.abs(d))} points ${d > 0 ? "higher" : "lower"} when ${what} ${b.label.toLowerCase()} than ${a.label.toLowerCase()}.</p>`;
+  };
+  const kinds = Object.keys(KINDS).map(k => plural(drinks.filter(w => kindOf(w) === k).length, KINDS[k].one, KINDS[k].many)).join(", ");
+  view.innerHTML = head("stats") + `
+    <div class="chips periods" role="group" aria-label="Period" id="per">${Object.entries(PERIODS).map(([k, l]) => `<button class="chip" type="button" data-p="${k}" aria-pressed="${k === p}">${l}</button>`).join("")}</div>
+    <section class="sect"><h2>What you drank</h2>
+      ${logs.length ? `<div class="tiles">
+        ${statTile(fmt1(T.sd), "standard drinks")}${statTile(fmt0(T.kcal), "calories")}${statTile(fmt0(T.sugar) + " g", "sugar")}
+        ${statTile(fmt0(T.carbs) + " g", "carbs")}${statTile(fmt0(T.n), T.n === 1 ? "drink" : "drinks")}
+        ${dryDays != null ? statTile(fmt0(dryDays), dryDays === 1 ? "day off" : "days off") : statTile(fmt1(T.sd / span), "standard drinks a week")}</div>`
+      : `<p class="sub">Nothing in your drinks log ${p === "all" ? "yet" : PERIODS[p].toLowerCase()}. Log drinks to see standard drinks, calories and sugar here.</p>`}
+    </section>
+    ${allLogs.length ? `<section class="sect"><h2>Standard drinks by week</h2>${weekChart(allLogs)}</section>` : ""}
+    <section class="sect"><h2>Your ratings</h2>
+      ${drinks.length ? `<div class="tiles">${statTile(fmt0(drinks.length), esc(kinds))}${statTile(rated.length ? avg.toFixed(1) : "–", "average rating")}${statTile(spent ? "€" + fmt0(spent) : "–", "spent")}</div>` : `<p class="sub">Nothing added to your cellar ${p === "all" ? "yet" : PERIODS[p].toLowerCase()}.</p>`}
+    </section>
+    ${top.length ? `<section class="sect"><h2>Top rated</h2><ol class="toplist">${top.map(w => `<li><a href="#/wine/${encodeURIComponent(w.id)}"><b class="nm">${esc(w.name)}</b>${score(w.rating, w.type)}</a></li>`).join("")}</ol></section>` : ""}
+    ${byType.length ? `<section class="sect"><h2>Average rating by type</h2>${hbars(byType, 10, v => v.toFixed(1))}</section>` : ""}
+    ${dr.length ? `<section class="sect"><h2>Ratings by how plastered you were</h2><p class="sub">Average rating out of 10</p>${hbars(dr, 10, v => v.toFixed(1))}${insight(dr, "you're")}</section>` : ""}
+    ${md.length ? `<section class="sect"><h2>Ratings by mood</h2><p class="sub">Average rating out of 10</p>${hbars(md, 10, v => v.toFixed(1))}${insight(md, "you're feeling")}</section>` : ""}
+    ${countries.length ? `<section class="sect"><h2>Where they're from</h2>${hbars(countries, countries[0].v, v => v)}</section>` : ""}
+    ${flav.length ? `<section class="sect"><h2>Flavours you pick out most</h2><div class="tags">${flav.map(([f, n]) => `<span class="tag">${esc(f)}<span class="tagn">${n}</span></span>`).join("")}</div></section>` : ""}`;
+  wireHead();
+  $$("#per .chip").forEach(b => b.onclick = () => { store.set("period", b.dataset.p); showStats(); });
+  const ch = $("#wchart");
+  if (ch) {
+    const tip = $("#tip"), svg = $("svg", ch);
+    const show = el => { const r = svg.getBoundingClientRect(), s = r.width / svg.viewBox.baseVal.width; tip.textContent = el.dataset.tip; tip.hidden = false;
+      const cw = ch.clientWidth, half = tip.offsetWidth / 2, x = +el.dataset.x * s + (r.left - ch.getBoundingClientRect().left);
+      tip.style.left = Math.min(Math.max(x, half + 4), cw - half - 4) + "px"; tip.style.top = (+el.dataset.y * s + 14) + "px"; };
+    $$(".hit", ch).forEach(h => { h.addEventListener("pointerenter", () => show(h)); h.addEventListener("click", () => show(h)); h.addEventListener("focus", () => show(h)); h.addEventListener("blur", () => { tip.hidden = true; }); });
+    ch.addEventListener("pointerleave", () => { tip.hidden = true; });
+  }
 }
 
 /* ---------- add and edit ---------- */
-function slider(k, label, words, lo, hi, val, fillc) {
+function slider(k, label, words, val, fillc) {
   const max = words.length - 1, set = val != null, v = set ? val : Math.floor(max / 2);
   return `<div class="slide${set ? "" : " unset"}" id="s-${k}" style="--p:${v / max * 100}%">
-    <div class="lab"><label for="r-${k}"><span>${label}</span></label><span><output id="o-${k}" for="r-${k}">${set ? words[v] : "Not set"}</output>${set ? `<button type="button" class="clear" data-clear="${k}">Clear</button>` : ""}</span></div>
+    <div class="lab"><label for="r-${k}"><span>${label}</span></label><span><output id="o-${k}" for="r-${k}">${set ? words[v] : "Not set"}</output>${set ? `<button type="button" class="clear">Clear</button>` : ""}</span></div>
     <input type="range" id="r-${k}" min="0" max="${max}" step="1" value="${v}" style="--c:${fillc}" aria-valuetext="${set ? words[v] : "Not set"}">
     <div class="ends" aria-hidden="true"><span>${words[0]}</span><span>${words[max]}</span></div></div>`;
 }
 function showForm(id) {
   const old = id ? DB.mem.get(id) : null;
   if (id && !old) { location.replace("#/"); return; }
-  fab.hidden = true;
-  const w = old ? JSON.parse(JSON.stringify(old)) : { id: uid(), v: 3, name: "", producer: "", vintage: "", type: "red", grape: "", region: "", country: "", price: "",
-    where: "", date: today(), rating: 0, drunk: null, mood: null, body: 0, sweet: 0, acid: 0, tannin: 0, flavours: [], notes: "", food: "", again: "", photo: "", created: Date.now(), updated: Date.now() };
-  let dirty = false, typeTouched = !!old, reading = 0;
-  const title = old ? "Edit wine" : "New wine";
-  document.title = title + " - Cellar Notes";
+  setFab();
+  const startKind = store.get("lastKind", "wine");
+  const w = old ? JSON.parse(JSON.stringify(old)) : { id: uid(), v: 4, kind: startKind, name: "", producer: "", vintage: "", abv: "", type: DEFAULT_TYPE[startKind], grape: "", format: "",
+    region: "", country: "", price: "", where: "", date: today(), rating: 0, drunk: null, mood: null, body: 0, sweet: 0, acid: 0, tannin: 0, bitter: 0, fizz: 0,
+    flavours: [], notes: "", food: "", again: "", photo: "", created: Date.now(), updated: Date.now() };
+  let dirty = false, typeTouched = !!old, kindTouched = !!old, reading = 0;
+  const K = () => KINDS[w.kind];
   const field = (k, label, attrs = "", extra = "") => `<label class="field" id="f-${k}"><span>${label}</span>${extra ? `<span class="${extra}">` : ""}<input name="${k}" value="${esc(w[k])}" ${attrs}>${extra ? "</span>" : ""}</label>`;
   view.innerHTML = `<form class="form" id="form" novalidate>
-    <div class="formbar"><a class="txtbtn" href="${old ? "#/wine/" + encodeURIComponent(w.id) : "#/"}" id="cancel">Cancel</a><h1>${title}</h1><button class="txtbtn" type="submit">Save</button></div>
+    <div class="formbar"><a class="txtbtn" href="${old ? "#/wine/" + encodeURIComponent(w.id) : "#/"}" id="cancel">Cancel</a><h1 id="ftitle"></h1><button class="txtbtn" type="submit">Save</button></div>
+    <div class="kindtoggle" role="radiogroup" aria-label="Wine or beer" id="kinds">${Object.values(KINDS).map(k => `<button class="chip" type="button" role="radio" data-k="${k.k}">${k.name}</button>`).join("")}</div>
     <div class="photo"><div id="photo"></div><div id="readst"></div></div>
-    <label class="field" id="f-name"><span>Wine</span><input name="name" value="${esc(w.name)}" placeholder="Name on the label" autocomplete="off" autocapitalize="words" required aria-describedby="nameErr"><span class="err" id="nameErr" hidden>Add the wine's name to save it.</span></label>
-    <fieldset id="rf"><legend>Your rating</legend>${rater(w.rating, w.type, "Your rating")}</fieldset>
-    ${slider("drunk", "How plastered were you?", DRUNK, "Sober", "Plastered", w.drunk, "var(--wc, var(--red))")}
-    ${slider("mood", "Your mood", MOOD, MOOD[0], MOOD[4], w.mood, "var(--act)")}
-    <label class="field"><span>Tasting notes</span><textarea name="notes" placeholder="What stood out? Nose, palate, finish">${esc(w.notes)}</textarea></label>
+    <label class="field" id="f-name"><span id="nameLab"></span><input name="name" value="${esc(w.name)}" placeholder="Name on the label" autocomplete="off" autocapitalize="words" required aria-describedby="nameErr"><span class="err" id="nameErr" hidden>Add the name to save it.</span></label>
+    <fieldset id="rf"></fieldset>
+    ${slider("drunk", "How plastered were you?", DRUNK, w.drunk, "var(--wc, var(--red))")}
+    ${slider("mood", "Your mood", MOOD, w.mood, "var(--act)")}
+    <label class="field"><span>Tasting notes</span><textarea name="notes" id="notes">${esc(w.notes)}</textarea></label>
     <h2 class="formh">Details</h2>
-    ${field("producer", "Producer", 'placeholder="Winery or estate" autocomplete="off" autocapitalize="words"')}
-    <div class="two">${field("vintage", "Vintage", 'placeholder="2019, or NV" inputmode="numeric" autocomplete="off" maxlength="4"')}${field("price", "Price", 'placeholder="0.00" inputmode="decimal" autocomplete="off"', "money")}</div>
-    <fieldset><legend>Type</legend><div class="wrapchips" role="radiogroup" aria-label="Type" id="types">${TYPES.map(t => `<button class="chip" type="button" role="radio" aria-checked="${w.type === t.k}" data-t="${t.k}"><span class="dot" style="--wc:${wc(t.k)}"></span>${t.name}</button>`).join("")}</div></fieldset>
-    ${field("grape", "Grape", 'list="grapes" placeholder="e.g. Tempranillo" autocomplete="off" autocapitalize="words"')}
-    <div class="two">${field("region", "Region", 'list="regions" placeholder="e.g. Rioja" autocomplete="off" autocapitalize="words"')}${field("country", "Country", 'list="countries" placeholder="e.g. Spain" autocomplete="off" autocapitalize="words"')}</div>
-    <div class="two"><label class="field"><span>Tasted on</span><input type="date" name="date" value="${esc(w.date)}"></label>${field("where", "Where", 'placeholder="Shop or restaurant" autocomplete="off" autocapitalize="words"')}</div>
-    <fieldset><legend>Taste</legend><div class="taste" id="taste">${TASTE.map(t => `<div class="trow"><b id="tl-${t.k}">${t.name}</b><div class="steps" role="radiogroup" aria-labelledby="tl-${t.k}" data-k="${t.k}">${[1, 2, 3, 4, 5].map(i => `<button type="button" role="radio" aria-checked="${w[t.k] === i}" data-v="${i}" aria-label="${i} of 5${i === 1 ? ", " + t.lo.toLowerCase() : i === 5 ? ", " + t.hi.toLowerCase() : ""}"></button>`).join("")}</div><span class="ends" aria-hidden="true"><span>${t.lo}</span><span>${t.hi}</span></span></div>`).join("")}</div></fieldset>
-    <p class="hint">Tap a box again to clear it. Leave any you're not sure of.</p>
-    <fieldset><legend>Flavours</legend><div class="wrapchips" id="flav">${FLAVOURS.map(f => `<button class="chip" type="button" aria-pressed="${w.flavours.includes(f)}" data-f="${esc(f)}">${esc(f)}</button>`).join("")}</div></fieldset>
+    <div class="form" id="kindbox" style="padding:0"></div>
     ${field("food", "Goes with", 'placeholder="Food it suited" autocomplete="off"')}
     <fieldset><legend>Buy it again?</legend><div class="seg" role="radiogroup" aria-label="Buy it again?" id="again"><button class="chip" type="button" role="radio" aria-checked="${w.again === "yes"}" data-a="yes">Yes</button><button class="chip" type="button" role="radio" aria-checked="${w.again === "no"}" data-a="no">No</button></div></fieldset>
-    <button class="btn primary wide" type="submit">Save wine</button>
-    ${old ? `<button class="btn danger wide" type="button" id="del">Delete wine</button>` : ""}
+    <button class="btn primary wide" type="submit" id="saveBtn"></button>
+    ${old ? `<button class="btn danger wide" type="button" id="del"></button>` : ""}
   </form>`;
   const form = $("#form"), alive = () => document.body.contains(form);
-  form.style.setProperty("--wc", wc(w.type));
+  const sync = () => $$("input[name], textarea[name]", form).forEach(i => { w[i.name] = i.value; });
+  const relabel = () => {
+    const k = K(), title = (old ? "Edit " : "New ") + k.one;
+    $("#ftitle").textContent = title; document.title = title + " - Cellar Notes";
+    $("#nameLab").textContent = k.name; $("#notes").placeholder = k.notesPh;
+    $("#saveBtn").textContent = "Save " + k.one; if ($("#del")) $("#del").textContent = "Delete " + k.one;
+    $$("#kinds .chip").forEach(c => c.setAttribute("aria-checked", String(c.dataset.k === w.kind)));
+    form.style.setProperty("--wc", wc(w.type));
+  };
+  const renderRater = () => { $("#rf").innerHTML = `<legend>Your rating</legend>${rater(w.rating, w.type, "Your rating", w.kind)}`; wireRater($("#rf"), () => w.rating, v => { w.rating = v; dirty = true; }); };
   const paintTaste = () => $$("#taste .steps").forEach(s => { const k = s.dataset.k; s.style.setProperty("--wc", wc(w.type)); $$("button", s).forEach(b => { const on = +b.dataset.v <= w[k]; b.classList.toggle("on", on); b.setAttribute("aria-checked", String(+b.dataset.v === w[k])); }); });
   const paintType = () => {
     $$("#types .chip").forEach(c => c.setAttribute("aria-checked", String(c.dataset.t === w.type)));
-    form.style.setProperty("--wc", wc(w.type)); $(".rate", form).style.setProperty("--wc", wc(w.type)); paintTaste();
+    form.style.setProperty("--wc", wc(w.type)); const r = $(".rate", form); if (r) r.style.setProperty("--wc", wc(w.type)); paintTaste();
   };
+  const renderKind = () => {
+    const k = K(), beer = w.kind === "beer";
+    $("#kindbox").innerHTML = `
+      ${field("producer", k.producer, `placeholder="${k.producerPh}" autocomplete="off" autocapitalize="words"`)}
+      ${beer ? `<div class="two">${field("abv", "ABV", 'placeholder="4.5" inputmode="decimal" autocomplete="off"', "pct")}${field("price", "Price", 'placeholder="0.00" inputmode="decimal" autocomplete="off"', "money")}</div>`
+             : `<div class="three">${field("vintage", "Vintage", 'placeholder="2019" inputmode="numeric" autocomplete="off" maxlength="4"')}${field("abv", "ABV", 'placeholder="13.5" inputmode="decimal" autocomplete="off"', "pct")}${field("price", "Price", 'placeholder="0.00" inputmode="decimal" autocomplete="off"', "money")}</div>`}
+      <fieldset><legend>Type</legend><div class="wrapchips" role="radiogroup" aria-label="Type" id="types">${typesOf(w.kind).map(t => `<button class="chip" type="button" role="radio" aria-checked="${w.type === t.k}" data-t="${t.k}"><span class="dot" style="--wc:${wc(t.k)}"></span>${t.name}</button>`).join("")}</div></fieldset>
+      ${field("grape", k.style, `list="${k.styleList}" placeholder="${k.stylePh}" autocomplete="off" autocapitalize="words"`)}
+      ${beer ? `<fieldset><legend>Served</legend><div class="seg" role="radiogroup" aria-label="Served" id="formats">${FORMATS.map(f => `<button class="chip" type="button" role="radio" aria-checked="${w.format === f.k}" data-fm="${f.k}">${f.name}</button>`).join("")}</div></fieldset>` : ""}
+      <div class="two">${field("region", "Region", `list="regions" placeholder="${k.regionPh}" autocomplete="off" autocapitalize="words"`)}${field("country", "Country", `list="countries" placeholder="${k.countryPh}" autocomplete="off" autocapitalize="words"`)}</div>
+      <div class="two"><label class="field"><span>Tasted on</span><input type="date" name="date" value="${esc(w.date)}"></label>${field("where", "Where", 'placeholder="Pub, shop or restaurant" autocomplete="off" autocapitalize="words"')}</div>
+      <fieldset><legend>Taste</legend><div class="taste" id="taste">${TASTES[w.kind].map(t => `<div class="trow"><b id="tl-${t.k}">${t.name}</b><div class="steps" role="radiogroup" aria-labelledby="tl-${t.k}" data-k="${t.k}">${[1, 2, 3, 4, 5].map(i => `<button type="button" role="radio" aria-checked="${w[t.k] === i}" data-v="${i}" aria-label="${i} of 5${i === 1 ? ", " + t.lo.toLowerCase() : i === 5 ? ", " + t.hi.toLowerCase() : ""}"></button>`).join("")}</div><span class="ends" aria-hidden="true"><span>${t.lo}</span><span>${t.hi}</span></span></div>`).join("")}</div></fieldset>
+      <p class="hint">Tap a box again to clear it. Leave any you're not sure of.</p>
+      <fieldset><legend>Flavours</legend><div class="wrapchips" id="flav">${FLAVOURS[w.kind].map(f => `<button class="chip" type="button" aria-pressed="${w.flavours.includes(f)}" data-f="${esc(f)}">${esc(f)}</button>`).join("")}</div></fieldset>`;
+    $$("#types .chip").forEach(b => b.onclick = () => { w.type = b.dataset.t; typeTouched = true; dirty = true; paintType(); renderRater(); });
+    $$("#formats .chip").forEach(b => b.onclick = () => { w.format = w.format === b.dataset.fm ? "" : b.dataset.fm; $$("#formats .chip").forEach(c => c.setAttribute("aria-checked", String(c.dataset.fm === w.format))); dirty = true; });
+    $$("#taste .steps").forEach(s => s.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; const kk = s.dataset.k, v = +b.dataset.v; w[kk] = w[kk] === v ? 0 : v; dirty = true; paintTaste(); }));
+    $$("#flav .chip").forEach(b => b.onclick = () => { const f = b.dataset.f, on = !w.flavours.includes(f); w.flavours = on ? [...w.flavours, f] : w.flavours.filter(x => x !== f); b.setAttribute("aria-pressed", String(on)); dirty = true; });
+    paintTaste();
+  };
+  const switchKind = kind => {
+    if (kind === w.kind) return;
+    sync(); w.kind = kind; store.set("lastKind", kind);
+    if (typeOf(w.type)?.kind !== kind) { w.type = DEFAULT_TYPE[kind]; typeTouched = false; }
+    w.flavours = w.flavours.filter(f => FLAVOURS[kind].includes(f));
+    renderKind(); renderRater(); relabel(); paintPhoto(); paintType();
+  };
+  $$("#kinds .chip").forEach(b => b.onclick = () => { kindTouched = true; dirty = true; switchKind(b.dataset.k); });
 
-  // label reading status under the photo
+  // reading the label
   const status = (kind, html, btn) => {
     $("#readst").innerHTML = kind ? `<div class="readst ${kind}" role="status">${kind === "busy" ? '<span class="spin" aria-hidden="true"></span>' : ""}<span>${html}</span>${btn ? `<button type="button" id="rsBtn">${btn}</button>` : ""}</div>` : "";
   };
@@ -584,31 +1196,32 @@ function showForm(id) {
     try { r = await readLabel(w.photo); }
     catch (err) { if (mine !== reading || !alive()) return; status("bad", esc(err.message), "Try again"); $("#rsBtn").onclick = doRead; return; }
     if (mine !== reading || !alive()) return;
-    if (!r.is_wine || !r.name) { status("bad", "Couldn't find a wine label in that photo. Try a closer, straighter shot of the front label.", "Try again"); $("#rsBtn").onclick = doRead; return; }
+    if (!r.readable || !r.name) { status("bad", "Couldn't find a wine or beer label in that photo. Try a closer, straighter shot of the front label.", "Try again"); $("#rsBtn").onclick = doRead; return; }
+    if (!kindTouched && KINDS[r.kind] && r.kind !== w.kind) switchKind(r.kind);
     const filled = [];
-    ["name", "producer", "vintage", "grape", "region", "country", "food"].forEach(k => {
-      const v = String(r[k] || "").trim(), inp = $(`[name=${k}]`, form);
+    ["name", "producer", "vintage", "abv", "grape", "region", "country", "food"].forEach(k => {
+      let v = String(r[k] || "").trim(); const inp = $(`[name=${k}]`, form);
+      if (k === "abv") v = v.replace(/[%\s]/g, "");
       if (!v || !inp || inp.value.trim()) return;
-      inp.value = k === "vintage" ? v.slice(0, 4) : v; filled.push(k);
+      inp.value = k === "vintage" ? v.slice(0, 4) : v; w[k] = inp.value; filled.push(k);
       const f = inp.closest(".field"); f.classList.add("auto");
       inp.addEventListener("input", () => f.classList.remove("auto"), { once: true });
     });
-    if (!typeTouched && TYPES.some(t => t.k === r.type)) { w.type = r.type; paintType(); filled.push("type"); }
+    if (!typeTouched && typeOf(r.type)?.kind === w.kind) { w.type = r.type; paintType(); renderRater(); filled.push("type"); }
     $("#f-name").classList.remove("bad"); $("#nameErr").hidden = true;
     dirty = true;
     status("ok", filled.length ? "Filled in from the label. The highlighted boxes are worth a quick check." : "The label matched what's already filled in.");
   };
-
   // phones get a button that opens the camera and one for the gallery; computers just choose a file
   const touch = matchMedia("(pointer: coarse)").matches;
   const CAM = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l1.6-2.4h6.8L17 8h3v11H4z"/><circle cx="12" cy="13.2" r="3.6"/></svg>';
   const paintPhoto = () => {
-    const hint = getKey() ? "<br><small>The details fill in from the label</small>" : "";
+    const hint = getKey() ? "<br><small>The details fill in from the label</small>" : "", what = K().what;
     $("#photo").innerHTML = w.photo
-      ? `<div class="photoset"><img src="${w.photo}" alt="Bottle photo"><div class="pbtns">${touch ? '<button type="button" id="pcam">Retake</button><button type="button" id="pgal">Gallery</button>' : '<button type="button" id="pgal">Change photo</button>'}<button type="button" id="prm">Remove</button></div></div>`
+      ? `<div class="photoset"><img src="${w.photo}" alt="Photo of the ${what}"><div class="pbtns">${touch ? '<button type="button" id="pcam">Retake</button><button type="button" id="pgal">Gallery</button>' : '<button type="button" id="pgal">Change photo</button>'}<button type="button" id="prm">Remove</button></div></div>`
       : touch
-        ? `<button type="button" class="photobtn" id="pcam">${CAM}Take a photo of the bottle${hint}</button><div class="photoalt"><button type="button" id="pgal">Choose from gallery</button></div>`
-        : `<button type="button" class="photobtn" id="pgal">${CAM}Choose a photo of the bottle${hint}</button>`;
+        ? `<button type="button" class="photobtn" id="pcam">${CAM}Take a photo of the ${what}${hint}</button><div class="photoalt"><button type="button" id="pgal">Choose from gallery</button></div>`
+        : `<button type="button" class="photobtn" id="pgal">${CAM}Choose a photo of the ${what}${hint}</button>`;
     const pick = (camera) => {
       const inp = $(camera ? "#camIn" : "#photoIn"); inp.value = "";
       inp.onchange = async () => {
@@ -623,9 +1236,6 @@ function showForm(id) {
     if ($("#pgal")) $("#pgal").onclick = () => pick(false);
     if ($("#prm")) $("#prm").onclick = () => { w.photo = ""; reading++; dirty = true; paintPhoto(); status(""); };
   };
-  paintPhoto(); paintTaste();
-  wireRater($("#rf"), () => w.rating, v => { w.rating = v; dirty = true; });
-
   // sliders start "not set" until moved
   const wireSlider = (k, words) => {
     const box = $("#s-" + k), inp = $("#r-" + k), out = $("#o-" + k);
@@ -642,44 +1252,42 @@ function showForm(id) {
     const c = $(".clear", box); if (c) c.onclick = () => { w[k] = null; dirty = true; paint(); };
     paint();
   };
+  renderKind(); renderRater(); relabel(); paintPhoto();
   wireSlider("drunk", DRUNK); wireSlider("mood", MOOD);
-
   form.addEventListener("input", () => { dirty = true; });
-  $$("#types .chip").forEach(b => b.onclick = () => { w.type = b.dataset.t; typeTouched = true; dirty = true; paintType(); });
-  $$("#taste .steps").forEach(s => s.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; const k = s.dataset.k, v = +b.dataset.v; w[k] = w[k] === v ? 0 : v; dirty = true; paintTaste(); }));
-  $$("#flav .chip").forEach(b => b.onclick = () => { const f = b.dataset.f, on = !w.flavours.includes(f); w.flavours = on ? [...w.flavours, f] : w.flavours.filter(x => x !== f); b.setAttribute("aria-pressed", String(on)); dirty = true; });
   $$("#again .chip").forEach(b => b.onclick = () => { w.again = w.again === b.dataset.a ? "" : b.dataset.a; $$("#again .chip").forEach(c => c.setAttribute("aria-checked", String(c.dataset.a === w.again))); dirty = true; });
   $("#cancel").onclick = async e => {
     if (!dirty) return; e.preventDefault();
-    if (await ask("Discard changes?", old ? "Your changes to this wine won't be saved." : "This wine won't be saved.", "Discard", true)) { dirty = false; location.hash = $("#cancel").getAttribute("href"); }
+    if (await ask("Discard changes?", old ? `Your changes to this ${K().one} won't be saved.` : `This ${K().one} won't be saved.`, "Discard", true)) { dirty = false; location.hash = $("#cancel").getAttribute("href"); }
   };
   if ($("#del")) $("#del").onclick = async () => {
-    if (!(await ask("Delete this wine?", `${w.name || "This wine"} will be removed from Cellar Notes. This can't be undone.`, "Delete wine", true))) return;
-    await DB.del(w.id); dirty = false; toast("Wine deleted"); location.hash = "#/";
+    if (!(await ask(`Delete this ${K().one}?`, `${w.name || "It"} will be removed from Cellar Notes. Anything in your drinks log stays. This can't be undone.`, "Delete " + K().one, true))) return;
+    await DB.del(w.id); dirty = false; toast(K().name + " deleted"); location.hash = "#/";
   };
   form.onsubmit = async e => {
     e.preventDefault();
-    const data = new FormData(form);
-    ["name", "producer", "vintage", "price", "grape", "region", "country", "notes", "food", "date", "where"].forEach(k => { w[k] = String(data.get(k) ?? "").trim(); });
-    w.vintage = /^nv$/i.test(w.vintage) ? "NV" : w.vintage;
-    w.price = w.price.replace(/[€,\s]/g, "");
-    if (w.price && isNaN(Number(w.price))) w.price = "";
+    sync();
+    ["name", "producer", "vintage", "abv", "price", "grape", "region", "country", "notes", "food", "where"].forEach(k => { w[k] = String(w[k] ?? "").trim(); });
+    w.vintage = w.kind === "beer" ? "" : (/^nv$/i.test(w.vintage) ? "NV" : w.vintage);
+    if (w.kind !== "beer") w.format = "";
+    w.price = w.price ? (num(w.price) ?? "") + "" : ""; w.abv = w.abv ? (num(w.abv) ?? "") + "" : "";
     const nf = $("#f-name");
     if (!w.name) { nf.classList.add("bad"); $("#nameErr").hidden = false; nf.querySelector("input").focus(); return; }
     nf.classList.remove("bad"); $("#nameErr").hidden = true;
     w.updated = Date.now();
     try { await save(w); } catch (err) { toast("Couldn't save. Check your phone has free space."); return; }
-    dirty = false; reading++; toast(old ? "Changes saved" : "Wine saved");
+    dirty = false; reading++;
     location.replace("#/wine/" + encodeURIComponent(w.id));
+    if (!checkMilestones(w, !old, old ? old.rating : 0)) toast(old ? "Changes saved" : K().name + " saved");
   };
   addEventListener("beforeunload", function guard(ev) { if (!alive()) { removeEventListener("beforeunload", guard); return; } if (dirty) { ev.preventDefault(); ev.returnValue = ""; } });
-  $("input[name=name]", form).oninput = () => { $("#f-name").classList.remove("bad"); $("#nameErr").hidden = true; };
+  $("input[name=name]", form).addEventListener("input", () => { $("#f-name").classList.remove("bad"); $("#nameErr").hidden = true; });
 }
 async function save(w) {
   await DB.put(w); fillLists();
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 }
-// label photos are shrunk to 1100px on the long side so hundreds of wines still fit
+// photos are shrunk to 1100px on the long side so hundreds of drinks still fit
 function shrink(file) {
   return new Promise((res, rej) => {
     const url = URL.createObjectURL(file), img = new Image();
@@ -699,22 +1307,26 @@ function shrink(file) {
 const getKey = () => store.get("apiKey", "");
 const LABEL_SCHEMA = {
   type: "object", additionalProperties: false,
-  required: ["is_wine", "name", "producer", "vintage", "type", "grape", "region", "country", "food"],
+  required: ["readable", "kind", "name", "producer", "vintage", "abv", "type", "grape", "region", "country", "food"],
   properties: {
-    is_wine: { type: "boolean" }, name: { type: "string" }, producer: { type: "string" }, vintage: { type: "string" },
-    type: { type: "string", enum: ["red", "white", "rose", "sparkling", "orange", "dessert", "fortified", "unknown"] },
+    readable: { type: "boolean" }, kind: { type: "string", enum: ["wine", "beer", "other"] },
+    name: { type: "string" }, producer: { type: "string" }, vintage: { type: "string" }, abv: { type: "string" },
+    type: { type: "string", enum: [...TYPES.map(t => t.k), "unknown"] },
     grape: { type: "string" }, region: { type: "string" }, country: { type: "string" }, food: { type: "string" }
   }
 };
-const LABEL_PROMPT = `This photo should show a wine bottle or its label. Read the label and fill in each field, using what is printed wherever you can.
-- name: the wine's name as it appears (the cuvée or wine name). If the label only shows the producer with a grape or appellation, combine them, for example "Cloudy Bay Sauvignon Blanc".
-- producer: the winery, estate, château or house.
-- vintage: the four-digit year, "NV" for a non-vintage wine, or "" if no year is shown.
-- type: red, white, rose, sparkling, orange, dessert or fortified; "unknown" if you can't tell.
-- grape: the grape variety or varieties as printed. If none is printed but the appellation makes it certain (Chablis is Chardonnay, Sancerre is Sauvignon Blanc), give that. Otherwise "".
-- region: the region or appellation. country: the country, in English.
+const LABEL_PROMPT = `This photo should show a bottle or can of wine or beer, or its label. Read the label and fill in each field, using what is printed wherever you can.
+- readable: false if the photo doesn't show a wine or beer label.
+- kind: "wine" or "beer"; "other" for cider, spirits or anything else.
+- name: the drink's name as it appears. For wine, the cuvée or wine name; if the label only shows the producer with a grape or appellation, combine them, for example "Cloudy Bay Sauvignon Blanc". For beer, the beer's own name.
+- producer: the winery, estate, château or house for wine; the brewery for beer.
+- vintage: wine only, the four-digit year, "NV" for a non-vintage wine, or "". Always "" for beer.
+- abv: the alcohol percentage as a number without the % sign, for example "13.5", or "" if not shown.
+- type: for wine, red, white, rose, sparkling, orange, dessert or fortified. For beer, lager (including pilsner and helles), pale (pale ale), ipa (any IPA), wheat, sour (including gose), redale (red or amber ale), porter (porter or brown ale), stout, or beerother. "unknown" if you can't tell.
+- grape: for wine, the grape variety or varieties as printed; if none is printed but the appellation makes it certain (Chablis is Chardonnay, Sancerre is Sauvignon Blanc), give that, otherwise "". For beer, the style as printed, for example "Hazy IPA" or "Dry Irish Stout".
+- region: the region, appellation or town. country: the country, in English.
 - food: a food pairing only if one is printed on the label, otherwise "".
-Set is_wine to false if the photo doesn't show a wine label. Leave a field as "" rather than guess.`;
+Leave a field as "" rather than guess.`;
 async function readLabel(photo) {
   const key = getKey();
   if (!key) throw new Error("Label reading is off. Turn it on in Settings.");
@@ -745,20 +1357,21 @@ async function readLabel(photo) {
   }
   const data = await res.json();
   const text = (data.content || []).filter(b => b.type === "text").map(b => b.text).join("");
-  try { return JSON.parse(text); } catch (e) { throw new Error("The label reader sent back something unexpected. Try again."); }
+  try { const r = JSON.parse(text); if ("is_wine" in r && !("readable" in r)) r.readable = r.is_wine; return r; }
+  catch (e) { throw new Error("The label reader sent back something unexpected. Try again."); }
 }
 
 /* ---------- settings: label reading and backup ---------- */
 function settingsDialog(after) {
-  const n = DB.all().length, last = store.get("lastBackup", 0), key = getKey();
+  const n = DB.all().length + DB.log.size, last = store.get("lastBackup", 0), key = getKey();
   dlg.innerHTML = `<div class="set"><h2>Settings</h2>
     <h3>Read labels from photos${key ? '<span class="on">On</span>' : ""}</h3>
-    <p>Take a photo of a bottle and the name, producer, vintage, type, grape and region fill in for you. This uses Claude, Anthropic's AI, with your own API key. Each photo costs about a cent or less.</p>
+    <p>Take a photo of a bottle or can and the name, producer, type, strength and the rest fill in for you. This uses Claude, Anthropic's AI, with your own API key. Each photo costs about a cent or less.</p>
     <label class="field"><span>Anthropic API key</span><input type="password" id="keyIn" placeholder="${key ? "Saved. Paste a new one to replace it" : "sk-ant-…"}" autocomplete="off" autocapitalize="none" spellcheck="false"></label>
     <p class="small">Make one at <a href="https://platform.claude.com/" target="_blank" rel="noopener">platform.claude.com</a> under API keys, after adding some credit. It's saved on this device only, never on your website.</p>
     <div class="row"><button class="btn primary" id="kSave">Save key</button><button class="btn" id="kDel"${key ? "" : " disabled"}>Remove key</button></div>
     <h3>Backup</h3>
-    <p>Your wines are saved on this device only. Save a backup file now and then, so you can get them back on a new phone or if the browser clears its data. ${last ? "Last backup: " + fmtDate(new Date(last).toISOString().slice(0, 10)) + "." : "No backup saved yet."}</p>
+    <p>Your drinks and your drinks log are saved on this device only. Save a backup file now and then, so you can get them back on a new phone or if the browser clears its data. ${last ? "Last backup: " + fmtDate(dayKey(last)) + "." : "No backup saved yet."}</p>
     <div class="dbtns" style="margin-top:0"><button class="btn" id="bSave"${n ? "" : " disabled"}>Save backup file</button><button class="btn" id="bLoad">Restore from a backup file</button></div>
     <div class="dbtns"><button class="btn" id="bClose">Close</button></div></div>`;
   const close = () => { dlg.close(); if (after) after(); };
@@ -771,27 +1384,28 @@ function settingsDialog(after) {
   };
   $("#kDel").onclick = () => { store.set("apiKey", ""); toast("Key removed. Label reading is off"); close(); };
   $("#bSave").onclick = () => {
-    const blob = new Blob([JSON.stringify({ app: "cellar-notes", version: 2, saved: new Date().toISOString(), wines: DB.all() })], { type: "application/json" });
+    const blob = new Blob([JSON.stringify({ app: "cellar-notes", version: 4, saved: new Date().toISOString(), wines: DB.all(), log: DB.logs() })], { type: "application/json" });
     const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `cellar-notes-backup-${today()}.json`;
     document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
-    store.set("lastBackup", Date.now()); dlg.close(); toast("Backup saved to your downloads"); if (!location.hash || location.hash === "#/") showList();
+    store.set("lastBackup", Date.now()); dlg.close(); toast("Backup saved to your downloads"); route();
   };
   $("#bLoad").onclick = () => {
     const inp = $("#restoreIn"); inp.value = "";
     inp.onchange = async () => {
       const f = inp.files[0]; if (!f) return;
       let data; try { data = JSON.parse(await f.text()); } catch (e) { dlg.close(); toast("That file isn't a Cellar Notes backup."); return; }
-      const list = Array.isArray(data) ? data : data && data.wines;
+      const list = Array.isArray(data) ? data : data && data.wines, logs = data && Array.isArray(data.log) ? data.log : [];
       if (!Array.isArray(list)) { dlg.close(); toast("That file isn't a Cellar Notes backup."); return; }
-      let added = 0, updated = 0;
+      let added = 0, updated = 0, logged = 0;
       for (const w of list) {
         if (!w || typeof w !== "object" || !w.id || !w.name) continue;
         upgrade(w);
         const have = DB.mem.get(w.id);
         if (!have) { await DB.put(w); added++; } else if ((w.updated || 0) > (have.updated || 0)) { await DB.put(w); updated++; }
       }
+      for (const e of logs) if (e && e.id && e.ml && !DB.log.has(e.id)) { await DB.putLog(e); logged++; }
       fillLists(); dlg.close();
-      toast(added || updated ? `Restored: ${added} added${updated ? `, ${updated} updated` : ""}` : "Nothing new in that backup");
+      toast(added || updated || logged ? `Restored: ${added} added${updated ? `, ${updated} updated` : ""}${logged ? `, ${logged} log entries` : ""}` : "Nothing new in that backup");
       route();
     };
     inp.click();
@@ -802,12 +1416,15 @@ function settingsDialog(after) {
 /* ---------- routes ---------- */
 let lastRoute = "";
 function route() {
-  const h = location.hash.replace(/^#/, "") || "/", [, a, b] = h.split("/"), id = b ? decodeURIComponent(b) : "";
+  const h = location.hash.replace(/^#/, "") || "/", [, a, b, c] = h.split("/"), id = b ? decodeURIComponent(b) : "";
   if (lastRoute === "list") listY = scrollY;
   if (dlg.open) dlg.close();
   if (a === "wine" && id) { showDetail(id); lastRoute = "detail"; scrollTo(0, 0); }
   else if (a === "add") { showForm(); lastRoute = "form"; scrollTo(0, 0); }
   else if (a === "edit" && id) { showForm(id); lastRoute = "form"; scrollTo(0, 0); }
+  else if (a === "log" && b === "new") { showLogNew(c ? decodeURIComponent(c) : ""); lastRoute = "lognew"; scrollTo(0, 0); }
+  else if (a === "log") { showLog(); lastRoute = "log"; scrollTo(0, 0); }
+  else if (a === "stats") { showStats(); lastRoute = "stats"; scrollTo(0, 0); }
   else { showList(); const back = lastRoute === "detail"; lastRoute = "list"; scrollTo(0, back ? listY : 0); }
 }
 addEventListener("hashchange", route);

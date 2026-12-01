@@ -11,8 +11,8 @@ with this line at the top of its `<head>`. Keep that line if an app is replaced 
 
 It only keeps casual visitors out. The password is checked in the browser, so it isn't real security.
 
-Cellar Notes keeps its wines in the browser on each device (IndexedDB), not on GitHub. Use Backup inside
-the app to save a file of them now and then.
+Cellar Notes (wines, beers and a drinks log) keeps everything in the browser on each device (IndexedDB),
+not on GitHub. Use Backup in its Settings to save a file now and then.
 
 ## Publish it on GitHub Pages
 

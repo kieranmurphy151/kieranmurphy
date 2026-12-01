@@ -178,6 +178,8 @@ a.tile:hover .draw, a.tile:focus-visible .draw { animation: draw 1.4s ease-out; 
 /* Cellar Notes: the wine in the glass sways */
 .slosh { animation: slosh 3.4s ease-in-out infinite alternate; }
 @keyframes slosh { from { transform: translateX(-18px); } to { transform: translateX(0); } }
+.rise { animation: rise 2.8s linear infinite; }
+@keyframes rise { from { transform: translateY(0); opacity: 1; } to { transform: translateY(-40px); opacity: 0; } }
 .soon-tag {
   display: inline-block; font-size: .8rem; font-weight: 700; line-height: 1; padding: .4em .6em .35em;
   border-radius: 3px; background: var(--elem-ink); color: var(--elem); white-space: nowrap;
@@ -189,7 +191,7 @@ a.tile:hover .draw, a.tile:focus-visible .draw { animation: draw 1.4s ease-out; 
   .abc { animation: none; opacity: 1; }
   .tick { animation: none; transform: none; }
   .orbit { animation: none; }
-  .swing, .hot, .slosh { animation: none; }
+  .swing, .hot, .slosh, .rise { animation: none; }
 }
 
 /* ---------- inner pages ---------- */
@@ -459,16 +461,17 @@ document.addEventListener('error', function (e) {
   <g class="swing"><path d="M172 41 L196 26" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
     <path d="M196 26 l-9 1 l5 7 z" fill="currentColor"/></g>
   <text x="160" y="36" font-size="10" font-weight="700" text-anchor="end" fill="currentColor" fill-opacity=".85">SW 13s</text>
-</svg></div><div class="meta"><span><span class="lockm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.2" fill="currentColor" stroke="none"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg>Surf forecast<span class="vh">, password needed</span></span></span><span class="go">Open</span></div></a><a class="tile t-wine" href="wine/" data-trace="pour"><div class="tt"><h3>Cellar Notes</h3><span class="d">Log the wines you try and rate them</span></div><div class="art"><svg viewBox="0 0 220 130" role="img" aria-label="A bottle and a glass of red wine, rated eight out of ten">
+</svg></div><div class="meta"><span><span class="lockm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.2" fill="currentColor" stroke="none"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg>Surf forecast<span class="vh">, password needed</span></span></span><span class="go">Open</span></div></a><a class="tile t-wine" href="wine/" data-trace="pour"><div class="tt"><h3>Cellar Notes</h3><span class="d">The wines and beers you try, rated, and a log of what you drink</span></div><div class="art"><svg viewBox="0 0 220 130" role="img" aria-label="A pint of ale and a glass of red wine, rated eight out of ten">
   <defs><clipPath id="cn-bowl"><path d="M104 18 h48 c.6 27 -6.3 41.6 -24 44.2 c-17.7 -2.6 -24.6 -17.2 -24 -44.2 z"/></clipPath></defs>
-  <path d="M46 10 h12 v20 c0 7 13 11 13 26 v58 a5 5 0 0 1 -5 5 h-28 a5 5 0 0 1 -5 -5 v-58 c0 -15 13 -19 13 -26 z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>
-  <rect x="40" y="70" width="24" height="30" rx="2" fill="currentColor" fill-opacity=".9"/>
-  <path d="M45 78 h14 M45 84 h14 M45 90 h9" stroke="var(--wine)" stroke-width="2" stroke-linecap="round"/>
+  <path d="M31.4 45 h37.2 l-3.3 69.5 a3 3 0 0 1 -3 2.8 h-24.6 a3 3 0 0 1 -3 -2.8 z" fill="#E3A23C"/>
+  <g class="rise" fill="#FFF3DA" fill-opacity=".8"><circle cx="44" cy="100" r="1.6"/><circle cx="52" cy="88" r="1.3"/><circle cx="58" cy="104" r="1.5"/><circle cx="47" cy="76" r="1.1"/></g>
+  <path d="M30.6 46 v-12 c4 -5.5 9.5 -5.6 13.2 -1.4 c4 -4 10 -4 13.6 0 c3.8 -3.6 9 -3.2 12.9 1.6 v11.8 z" fill="#FFF3DA"/>
+  <path d="M29 22 h42 l-4.2 92.7 a4.5 4.5 0 0 1 -4.5 4.3 h-24.6 a4.5 4.5 0 0 1 -4.5 -4.3 z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>
   <g clip-path="url(#cn-bowl)"><path class="slosh" d="M86 38 q9 -5 18 0 t18 0 t18 0 t18 0 t18 0 v40 h-90 z" fill="var(--wine-pour)"/></g>
   <path d="M104 18 h48 c.6 27 -6.3 41.6 -24 44.2 c-17.7 -2.6 -24.6 -17.2 -24 -44.2 z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>
   <path d="M128 62.2 v42 M113 106 h30" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
   <g transform="translate(166 92)"><g transform="translate(0.0 0) scale(.5)"><path d="M3.55 6.6 h12.9 c-.35 5.1 -2.2 7.55 -6.45 8.2 c-4.25 -.65 -6.1 -3.1 -6.45 -8.2 z" fill="var(--wine-pour)"/><path d="M3 1.5 h14 c.2 8.2 -1.9 12.6 -7 13.4 c-5.1 -.8 -7.2 -5.2 -7 -13.4 z M10 14.9 v9.2 M5.6 25.6 h8.8" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(10.6 0) scale(.5)"><path d="M3.55 6.6 h12.9 c-.35 5.1 -2.2 7.55 -6.45 8.2 c-4.25 -.65 -6.1 -3.1 -6.45 -8.2 z" fill="var(--wine-pour)"/><path d="M3 1.5 h14 c.2 8.2 -1.9 12.6 -7 13.4 c-5.1 -.8 -7.2 -5.2 -7 -13.4 z M10 14.9 v9.2 M5.6 25.6 h8.8" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(21.2 0) scale(.5)"><path d="M3.55 6.6 h12.9 c-.35 5.1 -2.2 7.55 -6.45 8.2 c-4.25 -.65 -6.1 -3.1 -6.45 -8.2 z" fill="var(--wine-pour)"/><path d="M3 1.5 h14 c.2 8.2 -1.9 12.6 -7 13.4 c-5.1 -.8 -7.2 -5.2 -7 -13.4 z M10 14.9 v9.2 M5.6 25.6 h8.8" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(31.8 0) scale(.5)"><path d="M3.55 6.6 h12.9 c-.35 5.1 -2.2 7.55 -6.45 8.2 c-4.25 -.65 -6.1 -3.1 -6.45 -8.2 z" fill="var(--wine-pour)"/><path d="M3 1.5 h14 c.2 8.2 -1.9 12.6 -7 13.4 c-5.1 -.8 -7.2 -5.2 -7 -13.4 z M10 14.9 v9.2 M5.6 25.6 h8.8" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(42.4 0) scale(.5)"><path d="M3 1.5 h14 c.2 8.2 -1.9 12.6 -7 13.4 c-5.1 -.8 -7.2 -5.2 -7 -13.4 z M10 14.9 v9.2 M5.6 25.6 h8.8" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></g></g>
-</svg></div><div class="meta"><span><span class="lockm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.2" fill="currentColor" stroke="none"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg>Wine journal<span class="vh">, password needed</span></span></span><span class="go">Open</span></div></a></div>
+</svg></div><div class="meta"><span><span class="lockm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.2" fill="currentColor" stroke="none"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg>Drinks journal<span class="vh">, password needed</span></span></span><span class="go">Open</span></div></a></div>
   </section>
 </main>
 <footer class="foot">
