@@ -75,4 +75,5 @@ Drill to their home screen should add it again from the new address.
 
 - `cpg-drill`, `watchkeeping-drill`, `elemental`: the three revision apps
 - `images/cpd`, `images/surf`, `images/uxui`: photos and screenshots from the old site
+- `images/photos`: the Surf, Skate and Land and travel selections on the surf portfolio page, picked from Instagram
 - `files`: the PDFs from the Interaction Design project
