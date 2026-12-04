@@ -75,5 +75,15 @@ Drill to their home screen should add it again from the new address.
 
 - `cpg-drill`, `watchkeeping-drill`, `elemental`: the three revision apps
 - `images/cpd`, `images/surf`, `images/uxui`: photos and screenshots from the old site
+- `images/uxui/figma`: UX/UI page screens captured from the Figma prototypes
+- `images/uxui/fyp`, `images/uxui/oobe`, `images/uxui/visualisation`: college project images (final year project, out of box experience, design visualisation), taken from the PDFs
+- `images/uxui/thumbs`: the small pictures beside each project on the UX/UI page
+- `images/research`: the POCUS research poster (email removed) and teaching slides on the Pre-Hospital page
+- `files/*.pdf` (research proposal, final year project report, POCUS literature review, PHEA research report, and the hypothermia, research methods, antimicrobial stewardship and homelessness essays): web copies with student numbers, supervisor names, UCC cover sheets and file metadata removed
+- `vendor/pdfjs`: PDF.js 4.10.38 (Mozilla, Apache 2.0), used by the scrolling PDF readers on the Pre-Hospital and UX/UI pages
+- UX/UI page videos: only public YouTube videos are listed; thumbnails load from YouTube and each video plays on the page when clicked
+- `images/thumbs`: smaller copies of the photo-page images for the grids (the full size opens in the photo viewer)
+- `images/og`: the preview pictures shown when a page link is shared
+- `robots.txt`, `sitemap.xml`: for search engines. Cellar Notes (`wine/`) is hidden from the menus and kept out of search
 - `images/photos`: the Surf, Skate and Land and travel selections on the surf portfolio page, picked from Instagram
 - `files`: the PDFs from the Interaction Design project

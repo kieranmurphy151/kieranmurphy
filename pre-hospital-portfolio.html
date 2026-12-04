@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Pre-Hospital Portfolio - Kieran Murphy</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="description" content="Related to Bsc Paramedic Studies and Continued Professional Development">
+<meta name="description" content="Paramedic research, teaching and continuing professional development by Kieran Murphy, BSc Paramedic Studies.">
 <meta property="og:title" content="Pre-Hospital Portfolio - Kieran Murphy">
-<meta property="og:description" content="Related to Bsc Paramedic Studies and Continued Professional Development">
+<meta property="og:description" content="Paramedic research, teaching and continuing professional development by Kieran Murphy, BSc Paramedic Studies.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%231F5C47'/%3E%3Cpath d='M6 38h14l4-6 5 18 6-34 5 22h18' fill='none' stroke='%23E9E35A' stroke-width='4.5' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -376,6 +376,11 @@ dialog.lb button:hover { background: rgba(236, 238, 234, .26); }
 dialog.lb .close { top: calc(12px + env(safe-area-inset-top, 0px)); right: max(12px, env(safe-area-inset-right, 0px)); }
 dialog.lb .prev { bottom: calc(12px + env(safe-area-inset-bottom, 0px)); left: max(12px, env(safe-area-inset-left, 0px)); }
 dialog.lb .next { bottom: calc(12px + env(safe-area-inset-bottom, 0px)); right: max(12px, env(safe-area-inset-right, 0px)); }
+/* photo viewer: caption, counter and swiping */
+dialog.lb .stage { padding-bottom: 6.4rem; touch-action: pan-y pinch-zoom; }
+dialog.lb img { -webkit-user-drag: none; user-select: none; }
+dialog.lb .lb-cap { position: fixed; left: 16px; right: 16px; bottom: calc(64px + env(safe-area-inset-bottom, 0px)); margin: 0; text-align: center; color: #ECEEEA; font-size: .92rem; line-height: 1.35; pointer-events: none; }
+dialog.lb .lb-cap .lb-n { font-variant-numeric: tabular-nums; opacity: .75; margin-right: .5em; white-space: nowrap; }
 
 footer.foot {
   display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem 1.5rem;
@@ -384,6 +389,46 @@ footer.foot {
 footer.foot a { color: var(--ink); font-weight: 700; }
 </style><style>:root{--accent:var(--ph);--accent-ink:var(--ph-ink)}@media (prefers-color-scheme: dark){:root:not([data-theme=light]){--accent:#7FC4A4;--accent-ink:#0E1A15}}:root[data-theme=dark]{--accent:#7FC4A4;--accent-ink:#0E1A15}</style>
 <style>:root { padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }</style>
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Kieran Murphy">
+<meta property="og:url" content="https://kieranmurphy.ie/pre-hospital-portfolio.html">
+<meta property="og:image" content="https://kieranmurphy.ie/images/og/pre-hospital.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Pre-Hospital Portfolio: an ECG trace on green grid paper">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://kieranmurphy.ie/pre-hospital-portfolio.html">
+<style id="research-css">
+.research { margin-top: clamp(2.5rem, 6vw, 4rem); scroll-margin-top: 1rem; }
+.research-lede { margin: 0 0 1rem; color: var(--ink-2); max-width: 62ch; }
+.research .ebody > ul, .research .ebody > p { max-width: 66ch; }
+.gallery.pg.one { columns: 1; max-width: 30rem; }
+</style>
+<style id="pdfviewer-css">
+.pdfview { margin: .8rem 0 1.6rem; max-width: 52rem; border: 1px solid var(--rule); border-radius: 10px; overflow: hidden; background: var(--shade); }
+.pdfbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .4rem 1rem; padding: .5rem .6rem .5rem 1rem; background: var(--ground); border-bottom: 1px solid var(--rule); }
+.pdfname { font-weight: 700; font-size: .95rem; line-height: 1.3; }
+.pdfname span { display: block; font-weight: 500; font-size: .85rem; color: var(--ink-2); }
+.pdftools { display: flex; align-items: center; gap: .35rem; }
+.pdfpage { margin-right: .35rem; font-size: .9rem; color: var(--ink-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pdftools button {
+  width: 2.25rem; height: 2.25rem; border-radius: 50%; cursor: pointer;
+  border: 1.5px solid var(--rule); background: transparent; color: var(--ink); font: 600 1.15rem/1 var(--font);
+}
+.pdftools button:hover { border-color: var(--ink); }
+.pdftools button:disabled { opacity: .35; cursor: default; border-color: var(--rule); }
+.pdftools a { margin-left: .35rem; font-weight: 700; font-size: .92rem; white-space: nowrap; text-underline-offset: 4px; }
+.pdfscroll { position: relative; height: min(78vh, 56rem); overflow: auto; padding: 1rem; }
+.pdfscroll:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
+.pdfpg { margin: 0 auto 1rem; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .2); }
+.pdfpg canvas { display: block; width: 100%; height: 100%; }
+.pdfmsg { margin: 2.5rem 1rem; text-align: center; color: var(--ink-2); }
+@media (max-width: 40rem) {
+  .pdfscroll { height: 72vh; padding: .55rem; }
+  .pdfpg { margin-bottom: .55rem; }
+  .pdfbar { padding-left: .8rem; }
+}
+</style>
 </head>
 <body>
 <script>
@@ -397,14 +442,14 @@ document.addEventListener('error', function (e) {
   <a class="name" href="./">Kieran Murphy</a>
   <nav class="menus" aria-label="Site">
     <div class="navgroup"><a href="pre-hospital-portfolio.html" aria-current="page"><span class="sw sw-ph" aria-hidden="true"></span>Pre-Hospital</a><a href="surf-portfolio.html"><span class="sw sw-surf" aria-hidden="true"></span>Surf</a><a href="uxui-portfolio.html"><span class="sw sw-ux" aria-hidden="true"></span>UX/UI</a></div>
-    <div class="navgroup apps"><a href="cpg-drill/"><span class="sw sw-cpg" aria-hidden="true"></span>CPG Drill</a><a href="watchkeeping-drill/"><span class="sw sw-watch" aria-hidden="true"></span>Watchkeeping Drill</a><a href="elemental/"><span class="sw sw-elem" aria-hidden="true"></span>Elemental</a><a href="surf/"><span class="sw sw-swell" aria-hidden="true"></span>Swell Window</a><a href="wine/"><span class="sw sw-wine" aria-hidden="true"></span>Cellar Notes</a></div>
+    <div class="navgroup apps"><a href="cpg-drill/"><span class="sw sw-cpg" aria-hidden="true"></span>CPG Drill</a><a href="watchkeeping-drill/"><span class="sw sw-watch" aria-hidden="true"></span>Watchkeeping Drill</a><a href="elemental/"><span class="sw sw-elem" aria-hidden="true"></span>Elemental</a><a href="surf/"><span class="sw sw-swell" aria-hidden="true"></span>Swell Window</a></div>
   </nav>
 </header>
 <main>
 <header class="page-head">
   <h1>Pre-Hospital Portfolio</h1>
-  <p class="sub">Related to Bsc Paramedic Studies and Continued Professional Development</p>
-  <p class="status"><span class="sw sw-ph" aria-hidden="true"></span>Page is Work in Progress (last updated 7/10/2026)</p>
+  <p class="sub">Related to BSc Paramedic Studies and Continuing Professional Development</p>
+  <p class="status"><span class="sw sw-ph" aria-hidden="true"></span>Last updated October 2026</p>
 </header>
 <section class="intro prose">
   <h2>Learning Portfolio</h2>
@@ -412,11 +457,11 @@ document.addEventListener('error', function (e) {
 </section>
 <div class="summary">
   <div class="hours">125<small>hours logged across 38 entries</small></div>
-  <nav aria-label="Jump to year"><a href="#y2026">2026</a><a href="#y2025">2025</a><a href="#y2024">2024</a><a href="#smaller">Smaller courses</a></nav>
+  <nav aria-label="Jump to section"><a href="#y2026">2026</a><a href="#y2025">2025</a><a href="#y2024">2024</a><a href="#smaller">Smaller courses</a><a href="#research">Research and teaching</a></nav>
   <button class="toggle-all" id="toggle-all" type="button">Expand all</button>
 </div>
 <section class="year" id="y2026" aria-label="2026"><h2>2026</h2><details class="entry">
-  <summary><span class="rail"><b>October 2026</b><span>2 hrs</span></span><h3>Pre Hospital Care Programe - Academic Forum</h3><span class="chev" aria-hidden="true"></span></summary>
+  <summary><span class="rail"><b>Oct 2026</b><span>2 hrs</span></span><h3>Pre Hospital Care Programme - Academic Forum</h3><span class="chev" aria-hidden="true"></span></summary>
   <div class="ebody prose">
 <p>I tuned in online to a PCP academic forum :<br>Dr Christine Hymers - PHEM consultant LAA, LAS - discussed :</p>
 <ul>
@@ -424,31 +469,31 @@ document.addEventListener('error', function (e) {
 <li>The career route and advice for prospective PHEM applicants</li>
 <li>The important PHEM skills being resilience, teamwork, risk management, communications, primary survey with no advanced diagnostics all on top of being a base specialty expert</li>
 <li>Hardest parts being (breaking bad news, pediatric patients, ethics and uncertainty)</li>
-<li>You need an outlet that is separate to this to not completely burn out or become seriously pshcolgoically affected</li>
+<li>You need an outlet that is separate to this to not completely burn out or become seriously psychologically affected</li>
 <li>What makes a good fellow : Curiosity, kindness, humility, communication skills, resilience, learning from everything, get feedback and ask questions</li>
 </ul>
 <p>This talk less relevant to me, still some important points about patient care and what makes a good fellow also applies to paramedicine in those "soft" skills in my opinion</p>
 <p>Phil Hall - A tactical paramedic with LAS discussed human factors of pre hospital with case studies and covered cardiac arrest aetiology. I found some of the suggestions for optimising HF for a cardiac arrest interesting such as :</p>
 <ul>
-<li>360 acess</li>
-<li>working with bandwith and pre existing emotional stress</li>
+<li>360 access</li>
+<li>working with bandwidth and pre existing emotional stress</li>
 <li>Importance of communication</li>
 </ul>
-<p>He discussed the SEIP 101 , which I then did further research into.<br>I found the cardiac arrest case studies intresting and had never heard of manual decompression prior.</p>
+<p>He discussed the SEIP 101 , which I then did further research into.<br>I found the cardiac arrest case studies interesting and had never heard of manual decompression prior.</p>
 </div>
 </details><details class="entry">
-  <summary><span class="rail"><b>October 2026</b><span>8 hrs</span></span><h3>Medi-Connect Conference - Devon Air Ambulance</h3><span class="chev" aria-hidden="true"></span></summary>
+  <summary><span class="rail"><b>Oct 2026</b><span>8 hrs</span></span><h3>Medi-Connect Conference - Devon Air Ambulance</h3><span class="chev" aria-hidden="true"></span></summary>
   <div class="ebody prose">
 <p>I attended the Medi-Connect Conference 2026 hosted by Devon Air Ambulance in Exeter on the 1st of October 2026. The theme for this years conference was "Beyond Boundaries: partnerships in emergency response"  The first talk was a case study of an RTC from start to emergency call to bystander actions to the prehospital care to follow up. Some points I found interesting were as follows:</p>
 <p>Prof. Tim Nutbeam talked about some of the specific areas of care on this call and discussed some areas investigated by IMPACT:</p>
 <ul>
 <li>There has been a significant amount of guidelines centered around having TXA administered within 2hrs , however it has been shown to be more beneficial given earlier so it should be given ASAP. Projects looking at empowering bystanders to give IM TXA are underway.</li>
-<li>He mentioned nasal packs (which we use) and bite blocks for maxfax #'s in terms of an Airway intervention, I didn't know what the bite block's were so researched them after the conference to familirise myself.</li>
-<li>The current evidence based extrication per the EXIT project (an online course i'm attending at current) specifically he was asked several questions by attendees which were interesting. The first was what exactly do we mean by a 'rapid' extrication and how at present it is not clearly defined and each organisation fire vs ems or even individual clinicians will have differing mental models on what a rapid extrication is. Specifically the fire service may consider cutting the roof off and pulling patient up a hard board from a reclined seat a rapid extrication however when this was measured in practice it takes &gt; 30mins on the other side a 'snatch rescue' which we would consider for cardiac arrest where we break a window and pull the patient from the car. It was suggested that a rapid extrication would be somewhere between those 2. A means of extrication for a patient who is not physically trapped was one team member accesing the patients feet from the passenger side , removing the patients shoes and untangling feet from pedals, the fire service could push the driver door open past its stopper for 180 degree access to driver side and a teardrop barrier from the fire service could be slid under the patient and the patient lifted out on the teardrop onto a waiting board , minimising time patients are trapped and minimising cutting and in escence this is the mindset for any rtc patient, if they can step out they should and if they are unable to step out they need to be out ASAP, not dying in a car while we slowly extricate them. Another question was asked regards what level of monitoring is required for these patients , it was said that monitoring ads 7 mins and delays the fire service, it was suggested that any time critical interventions such as IM TXA or CABC interventions are done and then patient is extricated, it was asked what benefit will knowing the vitals know, especially considering if you determine the patient is crashing you are already extricating the patient as fast as possible but your monitoring is delaying said extrication. Another question was asked regards pelvic binder and it was suggested that in car based RTC's there is a low occurance of pelvic fractures that benefit from a pelvic binder however in the likes of horse riding or motorcycle incidents this is different and a high suspicion should be maintained</li>
+<li>He mentioned nasal packs (which we use) and bite blocks for maxfax #'s in terms of an Airway intervention, I didn't know what the bite block's were so researched them after the conference to familiarise myself.</li>
+<li>The current evidence based extrication per the EXIT project (an online course i'm attending at current) specifically he was asked several questions by attendees which were interesting. The first was what exactly do we mean by a 'rapid' extrication and how at present it is not clearly defined and each organisation fire vs ems or even individual clinicians will have differing mental models on what a rapid extrication is. Specifically the fire service may consider cutting the roof off and pulling patient up a hard board from a reclined seat a rapid extrication however when this was measured in practice it takes &gt; 30mins on the other side a 'snatch rescue' which we would consider for cardiac arrest where we break a window and pull the patient from the car. It was suggested that a rapid extrication would be somewhere between those 2. A means of extrication for a patient who is not physically trapped was one team member accessing the patients feet from the passenger side , removing the patients shoes and untangling feet from pedals, the fire service could push the driver door open past its stopper for 180 degree access to driver side and a teardrop barrier from the fire service could be slid under the patient and the patient lifted out on the teardrop onto a waiting board , minimising time patients are trapped and minimising cutting and in essence this is the mindset for any rtc patient, if they can step out they should and if they are unable to step out they need to be out ASAP, not dying in a car while we slowly extricate them. Another question was asked regards what level of monitoring is required for these patients , it was said that monitoring ads 7 mins and delays the fire service, it was suggested that any time critical interventions such as IM TXA or CABC interventions are done and then patient is extricated, it was asked what benefit will knowing the vitals know, especially considering if you determine the patient is crashing you are already extricating the patient as fast as possible but your monitoring is delaying said extrication. Another question was asked regards pelvic binder and it was suggested that in car based RTC's there is a low occurrence of pelvic fractures that benefit from a pelvic binder however in the likes of horse riding or motorcycle incidents this is different and a high suspicion should be maintained</li>
 </ul>
 <p>Dr David Potter discussed the patients journey in the hospital:</p>
 <ul>
-<li>specifically the importance of a good ATMIST with time to allow resus to get the pertinent specialties there with the equipment/ blood ready. With a emphasis on how resus should be a pitstop in patients care not a speedbump. He fielded some questions of direct to CT pathways and how sometimes total process optimisation (straight to CT or pre drawn drugs etc) can result in too much momentum being built and no time to review or think or question what is happening right now. Which I found perticulary interesting especially his emphasis on maintaining momentum pre hospitally and balancing interventions vs delaying acess to definitive care. Perfect is the enemy of good enough.</li>
+<li>specifically the importance of a good ATMIST with time to allow resus to get the pertinent specialties there with the equipment/ blood ready. With a emphasis on how resus should be a pitstop in patients care not a speedbump. He fielded some questions of direct to CT pathways and how sometimes total process optimisation (straight to CT or pre drawn drugs etc) can result in too much momentum being built and no time to review or think or question what is happening right now. Which I found particularly interesting especially his emphasis on maintaining momentum pre hospitally and balancing interventions vs delaying access to definitive care. Perfect is the enemy of good enough.</li>
 </ul>
 <p>Prof. Tim Nutbeam spoke again on some interesting points :</p>
 <ul>
@@ -467,61 +512,61 @@ document.addEventListener('error', function (e) {
 </ul>
 <p>Hamish Finlay a pilot for Devon Air Ambulance spoke on some of the challenges of HEMS flight :</p>
 <ul>
-<li>What is bad flying weather? , forecasting is majorily important to day to day operations, there are legal limits , fog, cloud and ice are more restrictive to flying than wind</li>
+<li>What is bad flying weather? , forecasting is majorly important to day to day operations, there are legal limits , fog, cloud and ice are more restrictive to flying than wind</li>
 <li>When requesting a heli consider weather at your location doesn't equate to good flying or weather the heli has to get through</li>
 <li>Landing - HEMS unique with landing in non controlled spaces , size of heli important, day time 2x helicopter lengths space 135 is 14m, at night 2d x 4d</li>
-<li>5s recce assesment :  size, shape, surround, slope, surface (wheels vs skids) // access for clinical recce , security</li>
-<li>Hazards - livestock (will kill chickens), people are eejits, wires, loose rubbish, crops, dust, vehicles, other aircraft, people again, tall things, roads have to be closed both directions,</li>
+<li>5s recce assessment :  size, shape, surround, slope, surface (wheels vs skids) // access for clinical recce , security</li>
+<li>Hazards - livestock (will kill chickens), people can be unpredictable, wires, loose rubbish, crops, dust, vehicles, other aircraft, people again, tall things, roads have to be closed both directions,</li>
 <li>Night flying , nvg , different weather limits and landing ( pre surveyed sites ) not absolutely needed, everything slower</li>
 <li>Can be done not equal to should be done</li>
 </ul>
 <div class="shots"><figure data-name="img20261001161941.jpg"><a class="zoom" href="images/cpd/img20261001161941.jpg"><img src="images/cpd/img20261001161941.jpg" alt="Photo from Medi-Connect Conference - Devon Air Ambulance" loading="lazy" decoding="async"></a></figure><figure data-name="img20261001155821.jpg"><a class="zoom" href="images/cpd/img20261001155821.jpg"><img src="images/cpd/img20261001155821.jpg" alt="Photo from Medi-Connect Conference - Devon Air Ambulance" loading="lazy" decoding="async"></a></figure></div></div>
 </details><details class="entry">
-  <summary><span class="rail"><b>September 2026</b><span>1 hr</span></span><h3>Cases in Out of Hospital Cardiac Arrest - EHAAT PCP - Dr Omar Hussain</h3><span class="chev" aria-hidden="true"></span></summary>
+  <summary><span class="rail"><b>Sep 2026</b><span>1 hr</span></span><h3>Cases in Out of Hospital Cardiac Arrest - EHAAT PCP - Dr Omar Hussain</h3><span class="chev" aria-hidden="true"></span></summary>
   <div class="ebody prose"><p>Lost my notes , trying to find them :(</p></div>
 </details><details class="entry">
-  <summary><span class="rail"><b>August 2026</b><span>1 hr</span></span><h3>Precision pathopysiology in out of hospital cardiac arrest - EHAAT PCP - Dr Pete Sherren</h3><span class="chev" aria-hidden="true"></span></summary>
+  <summary><span class="rail"><b>Aug 2026</b><span>1 hr</span></span><h3>Precision pathophysiology in out of hospital cardiac arrest - EHAAT PCP - Dr Pete Sherren</h3><span class="chev" aria-hidden="true"></span></summary>
   <div class="ebody prose">
 <p>I attended an online webinar hosted by the Essex and Hertz Air Ambulance in which Dr Pete Sherren discussed precision pathophysiology in out of hospital cardiac arrest. While some of the elements discussed regarding ultrasound and invasive access are well outside my scope, guiding high performance CPR with ETCo2 and Spo2 was very interesting. Overall some of the points I found interesting are as follows:</p>
 <ul>
 <li>Standard cardiac arrest care is one size fits all no nuance to care, specific medications to treat the cause of the arrest would be given minutes before the patient arrests but once they arrest, clinicians are encouraged to follow one size fits all cardiac arrest treatment</li>
 <li>ECPR saves lives</li>
 <li>Treating the cause of arrest electrical metabolic etc or the stage of that arrest</li>
-<li>Pad placement for maxium conduction across cardiac cells not through other tissue</li>
+<li>Pad placement for maximum conduction across cardiac cells not through other tissue</li>
 <li>First stage of CPR , just using a nrbr mask and concentrating on CPR and defib ? Patient will ventilate with CPR</li>
-<li>What drugs actually work? Epi (asthma arrest) , Bicarp?, Thrombylsis? (2 mins earlier the PE patient who was peri arrest would have gotten it , but once they y are in arrest we de-prioritise it??)</li>
+<li>What drugs actually work? Epi (asthma arrest) , Bicarb?, Thrombolysis? (2 mins earlier the PE patient who was peri arrest would have gotten it , but once they y are in arrest we de-prioritise it??)</li>
 <li>CCSV ?</li>
-<li>Cornonry Perfusion Pressure predicts outcome</li>
-<li>A lines for diagnostic use or monitoring CPR effeciancy</li>
-<li>"Pseodo PEA is rubbish" ?? need updated nomenclature</li>
+<li>Coronary Perfusion Pressure predicts outcome</li>
+<li>A lines for diagnostic use or monitoring CPR efficiency</li>
+<li>"Pseudo PEA is rubbish" ?? need updated nomenclature</li>
 <li>Using POCUS to ensure ventricles are being compressed and adjusting as needed, cannot interfere with CPR</li>
 </ul>
 </div>
 </details><details class="entry">
-  <summary><span class="rail"><b>August 2026</b><span>1 hr</span></span><h3>Trauma Primary Survey Revision - Self Directed</h3><span class="chev" aria-hidden="true"></span></summary>
+  <summary><span class="rail"><b>Aug 2026</b><span>1 hr</span></span><h3>Trauma Primary Survey Revision - Self Directed</h3><span class="chev" aria-hidden="true"></span></summary>
   <div class="ebody prose"><div class="shots"><figure data-name="img20260817162005.jpg"><a class="zoom" href="images/cpd/img20260817162005.jpg"><img src="images/cpd/img20260817162005.jpg" alt="Photo from Trauma Primary Survey Revision - Self Directed" loading="lazy" decoding="async"></a></figure></div>
 <p>I examined the trauma primary survey as a form of revision prompted by a recent call, first writing out the structure and elements and then running through several scenarios using the whiteboard as a guide to ensure I was including all the finer elements of each section in my scenarios with the aim of building / reinforcing my muscle memory for this critical assessment. I used a The Resus Room Podcast, a Trauma Victoria Early Trauma Care Guideline and notes from a previous course I attended as the source for the written element.</p>
 </div>
 </details><details class="entry">
-  <summary><span class="rail"><b>July 2026</b><span>1 hr</span></span><h3>Current and Future Challenges in Pre-Hospital Care - Dr Gareth Grier - EHAAT PCP</h3><span class="chev" aria-hidden="true"></span></summary>
+  <summary><span class="rail"><b>Jul 2026</b><span>1 hr</span></span><h3>Current and Future Challenges in Pre-Hospital Care - Dr Gareth Grier - EHAAT PCP</h3><span class="chev" aria-hidden="true"></span></summary>
   <div class="ebody prose">
 <p>This online webinar presented by Dr Gareth Grier from Essex and Herts Air Ambulance highlighted some of the current innovations and future areas in pre hospital care. I found some of the points interesting as follows.</p>
 <ul>
 <li>Impact brain apnea as a critical area of knowledge development for the treatment of head injuries - This is an area I need to do future research/learning.</li>
 <li>Patient and family liaison teams - is this a thing in Ireland ?</li>
 <li>Live video to control rooms to guide bystander CPR/AED / stop the bleed and or better dispatch for critical care resources - Is this a thing in Ireland?</li>
-<li>Attempting to reduce the subjectivity of certain assesments or create definitions ,such as pupilometry. When AI learns from patient care records terms need definitions and currently things like "tension pneumo", "bystander CPR" , "downtime" , "head injury" , "bleeding" are all poorly defined which creates challenge's for implementing AI in emergency/pre hospital medicine compared to fields like oncology/radiology</li>
+<li>Attempting to reduce the subjectivity of certain assessments or create definitions ,such as pupilometry. When AI learns from patient care records terms need definitions and currently things like "tension pneumo", "bystander CPR" , "downtime" , "head injury" , "bleeding" are all poorly defined which creates challenge's for implementing AI in emergency/pre hospital medicine compared to fields like oncology/radiology</li>
 <li>Pre hospital feedback to assist in practice. Not widely implemented in Ireland only specific hospitals.</li>
 <li>The importance of reflection on every call to develop practice</li>
-<li>That innovation should benefit the patient ultimately not just be innovation for the sake of innovation or to appear inovative.</li>
+<li>That innovation should benefit the patient ultimately not just be innovation for the sake of innovation or to appear innovative.</li>
 <li>Recent innovations such as simulation and innovations in including VR</li>
 <li>The importance of research and data collection to support this research</li>
 </ul>
 </div>
 </details><details class="entry">
-  <summary><span class="rail"><b>April - July 2026</b><span>3 hrs</span></span><h3>Impact - Extrication Course</h3><span class="chev" aria-hidden="true"></span></summary>
+  <summary><span class="rail"><b>Apr–Jul 2026</b><span>3 hrs</span></span><h3>Impact - Extrication Course</h3><span class="chev" aria-hidden="true"></span></summary>
   <div class="ebody prose">
-<p>I am in the process of completing the IMPACT Extrication course by the the Centre for Post-Collision Research, Innovation and Translation. The course highlighting evidence based recomdenations for the extrication of patients involved in RTC's.<br>The course covered the following</p>
+<p>I am in the process of completing the IMPACT Extrication course by the the Centre for Post-Collision Research, Innovation and Translation. The course highlighting evidence based recommendations for the extrication of patients involved in RTC's.<br>The course covered the following</p>
 <ul>
 <li>The impact of RTC's and the importance of the post collision phase - significant cause of death</li>
 <li>How we (broadly) used to leave dying patients sit in vehicles while slow extrication took place prioritising the reduction in movement with the aim of preventing spinal cord injury (which has a low prevalence) at the expense of delaying care for the injuries that actually killed patients</li>
@@ -530,33 +575,33 @@ document.addEventListener('error', function (e) {
 </ul>
 </div>
 </details><details class="entry">
-  <summary><span class="rail"><b>July 2026</b><span>1 hr</span></span><h3>Medical lessons from the Isle of Man TT racing - Gareth Davies</h3><span class="chev" aria-hidden="true"></span></summary>
+  <summary><span class="rail"><b>Jul 2026</b><span>1 hr</span></span><h3>Medical lessons from the Isle of Man TT racing - Gareth Davies</h3><span class="chev" aria-hidden="true"></span></summary>
   <div class="ebody prose">
-<p>I attended a live webinar hosted by Trauma Care in which Gareth Davies the medical director of the Isle of Man TT spoke on some of the challenges, solutions, resourcing and specific cases from the Isle of Man TT.<br>He highlighted the challenges presented to the Isle of Man healthcare system by the large event, from both major trauma to lower acuity presentations due to the large influx of visitors as well as how the nature of the race and closed public roads poses challenges to emergency service response outside of the race. Some of the measures taken to alleviate this are mutual aid, additional resourcing. He also highlighted that all police officers aswell as the fire service are trained to a level of pre hospital care and it would be plausible to arrive to a scene where the police are often the first responder and the patient being ventilated with an Igel as needed due to the training the police receive.<br>There were several points he made regarding clinical management that I found particularly interesting and are as follows</p>
+<p>I attended a live webinar hosted by Trauma Care in which Gareth Davies the medical director of the Isle of Man TT spoke on some of the challenges, solutions, resourcing and specific cases from the Isle of Man TT.<br>He highlighted the challenges presented to the Isle of Man healthcare system by the large event, from both major trauma to lower acuity presentations due to the large influx of visitors as well as how the nature of the race and closed public roads poses challenges to emergency service response outside of the race. Some of the measures taken to alleviate this are mutual aid, additional resourcing. He also highlighted that all police officers as well as the fire service are trained to a level of pre hospital care and it would be plausible to arrive to a scene where the police are often the first responder and the patient being ventilated with an Igel as needed due to the training the police receive.<br>There were several points he made regarding clinical management that I found particularly interesting and are as follows</p>
 <ul>
 <li>They experience increased levels of silver trauma due to visitors and due to the low thresholds of imaging in silver trauma due to the nature of silver trauma and likelihood of patients being anti-coagulated, there is a considerable amount of incidental findings such as previously undiagnosed cancers or lung nodules found in those presenting with trauma.</li>
 <li>Simulation plays a massive role in their preparedness in a variety of situations from trackside even to the helipad and the sim is repeated throughout the event</li>
-<li>Racers in the event experience significant physiological stress with HR of &gt;150 for 2 hours + and temperatures of 40 degrees celclciusus during racing</li>
+<li>Racers in the event experience significant physiological stress with HR of &gt;150 for 2 hours + and temperatures of 40 degrees Celsius during racing</li>
 <li>Due to the rapid response times many patients are found in the "hyper acute phase of trauma" , several video's where shown and we were asked to imagine the vitals of those patients , it was highlighted how the priority is to address the apnea or dysventilation and circulation.</li>
 <li>Impact brain apnea was mentioned and I had not previously learned about this so I will further research</li>
 <li>Trauma induced secondary cardiac damage was also mentioned and I found this interesting, that haemorrhage can lead to myocyte dysfunction and subsequently myocardial damage .</li>
 </ul>
 </div>
 </details><details class="entry">
-  <summary><span class="rail"><b>June 2026</b><span>2 hrs</span></span><h3>Cardiology and Vascular Medicine - Pocket Book - Compendium Medicine</h3><span class="chev" aria-hidden="true"></span></summary>
+  <summary><span class="rail"><b>Jun 2026</b><span>2 hrs</span></span><h3>Cardiology and Vascular Medicine - Pocket Book - Compendium Medicine</h3><span class="chev" aria-hidden="true"></span></summary>
   <div class="ebody prose">
-<p>Over several months Ive read through and referenced the Cardiology and Vascular Medicine handbook as a reference for conditions I encounter in practice, revision of conditions I am aware of and further learning of the cardiac system and related presentations as a form of CPD to support my practice.<br>Some key areas I found interesting were :</p>
+<p>Over several months I've read through and referenced the Cardiology and Vascular Medicine handbook as a reference for conditions I encounter in practice, revision of conditions I am aware of and further learning of the cardiac system and related presentations as a form of CPD to support my practice.<br>Some key areas I found interesting were :</p>
 <ul>
 <li>Revision of the anatomy and electrical system of the heart</li>
 <li>Revision of the indications, mechanisms and adverse effects of common cardiac medications. Knowledge of these assists in establishing medical history in some patients as well as guiding investigation into patients history, as well as being aware of potential side effects that could result in a call. Medications such as :
 <ul>
 <li>Analgesics (Paracetamol, NSAIDS, Opioids)</li>
-<li>Anticoagulants (Platelet agregate inhibitors, Vitamin K antagonists, Heparin, DOAC's)</li>
+<li>Anticoagulants (Platelet aggregate inhibitors, Vitamin K antagonists, Heparin, DOAC's)</li>
 <li>Diuretics (Loop diuretics, SGLT2 inhibitors)</li>
 <li>Beta Blockers (selective and non selective)</li>
 <li>Calcium Antagonists</li>
 <li>RAS inhibitors</li>
-<li>Antiarrythmics</li>
+<li>Antiarrhythmics</li>
 <li>Lipid Lowering Agents</li>
 </ul></li>
 <li>Revision of differential diagnosis or common complaints such as the different features of chest pain wether that be cardiac, GI, musculoskeletal in nature</li>
@@ -564,7 +609,7 @@ document.addEventListener('error', function (e) {
 </ul>
 </div>
 </details><details class="entry">
-  <summary><span class="rail"><b>May 2026</b><span>7 hrs</span></span><h3>UCD CEMS IHRB Imediate Care Trauma Course</h3><span class="chev" aria-hidden="true"></span></summary>
+  <summary><span class="rail"><b>May 2026</b><span>7 hrs</span></span><h3>UCD CEMS IHRB Immediate Care Trauma Course</h3><span class="chev" aria-hidden="true"></span></summary>
   <div class="ebody prose">
 <p>I attended a one day immediate trauma care course by the University College Dublin centre for emergency medical science in collaboration with the Irish Horse Racing Regulatory Board, the course covered topics such as airway management, detailed trauma primary survey, skills rotations and scenarios and updates on the IHRB concussion protocol alongside lectures in trauma care. I found this course incredibly interesting, it was great to practice airway skills and while some where outside my scope of practice (needle decompression) it allowed me a better understanding of these skills to aid me in assisting other clinicians. The scenarios and discussions were brilliant and was great to be able to hear some of the experiences of the IHRB doctors who were attending and see the training they have done so we will have a closer shared mental model when working in the future.</p>
 </div>
@@ -578,7 +623,7 @@ document.addEventListener('error', function (e) {
   <div class="ebody prose">
 <p>The Irish Paramedicine Education and Research Network human factors in paramedicine special interest group hosted an online event where 2 researchers Ivan McCann and Samuel Fournier presented different talks . These talks were very interesting, I have been reading a book "Under Pressure : Diving deeper with human factors" by Gareth Lock which examines human factors in scuba diving through several case studies, and seeing the same principles applied to paramedicine was very thought provoking. Some of the key concepts I found intriguing from the IPERN talk where as follows :</p>
 <ul>
-<li>Human factors (HF) is a vast area of study and has its own professionals who soley work/research in that area, a one day training in HF does not adequately train someone in HF as a whole</li>
+<li>Human factors (HF) is a vast area of study and has its own professionals who solely work/research in that area, a one day training in HF does not adequately train someone in HF as a whole</li>
 <li>HF (in medicine) is not only about patient safety, it encompasses a wide variety of systems</li>
 <li>HF  does not attempt to eliminate human error instead it focuses on designing resilient systems</li>
 <li>HF is made up of organisational factors, physical factors and cognitive factors</li>
@@ -601,17 +646,17 @@ document.addEventListener('error', function (e) {
 </details></section><section class="year" id="y2025" aria-label="2025"><h2>2025</h2><details class="entry">
   <summary><span class="rail"><b>Oct 2025</b><span>18 hrs</span></span><h3>British Association of Immediate Care - Pre Hospital Care Conference 2025</h3><span class="chev" aria-hidden="true"></span></summary>
   <div class="ebody prose">
-<p>I attended the BASICS Pre-Hospital Care Conference 2025, a 2 day conference held in Sketchley near Birmingham in October 2025. The conference run by the British Association of Immediate Care had some fantastic speakers, ranging from talks on ejection seat injuries, entonox as a greenhouse gas and the environmental concerns with its use, abdominal tourniquet for non compressible heamhorage, pediatric knife crime, IM Txa, healthcare as a target in conflict, resuscitative hysterotomy in TCA with injuries incompatible with life resulting in a positive outcome for the baby, prehospital thrombectomy LVO pathways using a phone line to neurologist and point of care D-dimer and GFAP testing, and thoracotomy decision making. I found the conference very interesting and learned a considerable amount - some elements less relevant to my practice, but definitely a net benefit.</p>
+<p>I attended the BASICS Pre-Hospital Care Conference 2025, a 2 day conference held in Sketchley near Birmingham in October 2025. The conference run by the British Association of Immediate Care had some fantastic speakers, ranging from talks on ejection seat injuries, entonox as a greenhouse gas and the environmental concerns with its use, abdominal tourniquet for non compressible haemorrhage, pediatric knife crime, IM Txa, healthcare as a target in conflict, resuscitative hysterotomy in TCA with injuries incompatible with life resulting in a positive outcome for the baby, prehospital thrombectomy LVO pathways using a phone line to neurologist and point of care D-dimer and GFAP testing, and thoracotomy decision making. I found the conference very interesting and learned a considerable amount - some elements less relevant to my practice, but definitely a net benefit.</p>
 </div>
 </details><details class="entry">
-  <summary><span class="rail"><b>Sept 2025</b><span>2 hrs</span></span><h3>Personal Training</h3><span class="chev" aria-hidden="true"></span></summary>
+  <summary><span class="rail"><b>Sep 2025</b><span>2 hrs</span></span><h3>Personal Training</h3><span class="chev" aria-hidden="true"></span></summary>
   <div class="ebody prose">
-<p>Following on from Respond 2025 I felt I needed to recap on the practical elements of certain presentations that I had either never seen and last trained on in college or has been some time since ive had the chance to practice, both of these were HALO presentations - I looked at Newborn resuscitation and a solo (or close to solo) response to a cardiac arrest.</p>
+<p>Following on from Respond 2025 I felt I needed to recap on the practical elements of certain presentations that I had either never seen and last trained on in college or has been some time since I've had the chance to practice, both of these were HALO presentations - I looked at Newborn resuscitation and a solo (or close to solo) response to a cardiac arrest.</p>
 <p>Newborn resuscitation - I drew a simplified version of the CPG for myself to follow and used an app to simulate the HR on a monitor - I then ran through the CPG several times using different variables in order to try develop some muscle memory and revise the CPG.</p>
-<p>Solo Cardiac Arrest - I used my CFR response bag set out bag and AED as per CPG , I then decided to make some changes to the layout of my bag to better support deployment of critical tools. I ran through an VF arrest - managing compressions , AED and basic airway management, my initial management was based on points from the Cardiac Arrest Masterclass I attended recently (and inline with CPG)  , I simulated help arriving and was able to train in deploying my SGA before continuing. Afterward I completed several minutes of CPR , AED and BVM using a manikan with feedback to ensure I was meeting the best level of CPR I could aswell as minimising hands off chest time (under 10 seconds).</p>
+<p>Solo Cardiac Arrest - I used my CFR response bag set out bag and AED as per CPG , I then decided to make some changes to the layout of my bag to better support deployment of critical tools. I ran through an VF arrest - managing compressions , AED and basic airway management, my initial management was based on points from the Cardiac Arrest Masterclass I attended recently (and inline with CPG)  , I simulated help arriving and was able to train in deploying my SGA before continuing. Afterward I completed several minutes of CPR , AED and BVM using a manikin with feedback to ensure I was meeting the best level of CPR I could as well as minimising hands off chest time (under 10 seconds).</p>
 <div class="shots"><figure data-name="img20250929164223.jpg"><a class="zoom" href="images/cpd/img20250929164223.jpg"><img src="images/cpd/img20250929164223.jpg" alt="Photo from Personal Training" loading="lazy" decoding="async"></a></figure><figure data-name="img20250929160320.jpg"><a class="zoom" href="images/cpd/img20250929160320.jpg"><img src="images/cpd/img20250929160320.jpg" alt="Photo from Personal Training" loading="lazy" decoding="async"></a></figure><figure data-name="img20250929135601.jpg"><a class="zoom" href="images/cpd/img20250929135601.jpg"><img src="images/cpd/img20250929135601.jpg" alt="Photo from Personal Training" loading="lazy" decoding="async"></a></figure><figure data-name="img20250929164252.jpg"><a class="zoom" href="images/cpd/img20250929164252.jpg"><img src="images/cpd/img20250929164252.jpg" alt="Photo from Personal Training" loading="lazy" decoding="async"></a></figure></div></div>
 </details><details class="entry">
-  <summary><span class="rail"><b>Sept 2025</b><span>8 hrs</span></span><h3>Respond 2025 - CFR Conference</h3><span class="chev" aria-hidden="true"></span></summary>
+  <summary><span class="rail"><b>Sep 2025</b><span>8 hrs</span></span><h3>Respond 2025 - CFR Conference</h3><span class="chev" aria-hidden="true"></span></summary>
   <div class="ebody prose">
 <p>I attend Respond 2025 , the national CFR conference , held in mullingar by CFR Ireland. This year the conference was awarding 8 CPD points for PHECC.</p>
 <p>I attended 4 workshops:</p>
@@ -623,7 +668,7 @@ document.addEventListener('error', function (e) {
 </details><details class="entry">
   <summary><span class="rail"><b>Aug 2025</b><span>1 hr</span></span><h3>Cases from the races</h3><span class="chev" aria-hidden="true"></span></summary>
   <div class="ebody prose">
-<p>I watched the Cases from the Races video on youtube a presentation given by the late Dr John Hinds, while a fantastic and insightful video in its own right I took away several things that I felt could supplement my practice. Firstly it was mentioned that a motorcyclist sliding feet first into an object has a very similar mechanism to a feet first fall from height - it is essential to consider high spinal injury or basilar skull fracture. The second relevant point was if you come across a motorcylcist who has lost their boot in a collision then it is essential to consider femur, foot and pelvic fracture due to the nature the leg has to move to allow the boot to be removed in a collision</p>
+<p>I watched the Cases from the Races video on youtube a presentation given by the late Dr John Hinds, while a fantastic and insightful video in its own right I took away several things that I felt could supplement my practice. Firstly it was mentioned that a motorcyclist sliding feet first into an object has a very similar mechanism to a feet first fall from height - it is essential to consider high spinal injury or basilar skull fracture. The second relevant point was if you come across a motorcyclist who has lost their boot in a collision then it is essential to consider femur, foot and pelvic fracture due to the nature the leg has to move to allow the boot to be removed in a collision</p>
 </div>
 </details><details class="entry">
   <summary><span class="rail"><b>Aug 2025</b><span>6 hrs</span></span><h3>Irish Horseracing Regulatory Board - Racecourse Training Course</h3><span class="chev" aria-hidden="true"></span></summary>
@@ -634,25 +679,25 @@ document.addEventListener('error', function (e) {
   <summary><span class="rail"><b>Aug 2025</b><span>2 hrs</span></span><h3>Traumatic Cardiac Arrest Masterclass</h3><span class="chev" aria-hidden="true"></span></summary>
   <div class="ebody prose">
 <p>Presented by Dave Irwin from ECG Hub, this live online class - looked at the traumatic cardiac arrest, the potential causes, treatment from the roadside to hospital and walked through each element of the PHECC CPG in detail.</p>
-<p>The main point that I found interesting, and I could see myself going down the same path prior to taking this class, was how the initial steps are so different to a medical arrest, and with how regularly we train for medical cardiac arrest, it would be easy to take the same initial steps when presented with a traumatic arrest, however as was explained and referenced to the CPG the initial arresting of catastrophic or suspected catastrophic bleeding is vital even at the expense of delaying BLS or ALS and while with medical cardiac arrests our standard treatment involves a "stay and play" aproach - it was emphasised how important rapid access to critcal care is (wether that be on the road or in ED). I will make sure to keep this in mind for my future practice that viable traumatic cardiac arrests are transported with urgency to a suitable facility, and the initial priority is addressing catastrophic bleeding.</p>
+<p>The main point that I found interesting, and I could see myself going down the same path prior to taking this class, was how the initial steps are so different to a medical arrest, and with how regularly we train for medical cardiac arrest, it would be easy to take the same initial steps when presented with a traumatic arrest, however as was explained and referenced to the CPG the initial arresting of catastrophic or suspected catastrophic bleeding is vital even at the expense of delaying BLS or ALS and while with medical cardiac arrests our standard treatment involves a "stay and play" approach - it was emphasised how important rapid access to critical care is (wether that be on the road or in ED). I will make sure to keep this in mind for my future practice that viable traumatic cardiac arrests are transported with urgency to a suitable facility, and the initial priority is addressing catastrophic bleeding.</p>
 </div>
 </details><details class="entry">
-  <summary><span class="rail"><b>June 2025</b><span>1 hr</span></span><h3>ERC Drowning Webinar</h3><span class="chev" aria-hidden="true"></span></summary>
+  <summary><span class="rail"><b>Jun 2025</b><span>1 hr</span></span><h3>ERC Drowning Webinar</h3><span class="chev" aria-hidden="true"></span></summary>
   <div class="ebody prose">
 <p>I attended a webinar from the European Resuscitation Council on Drowning, several clinicians and researchers presented different topics. The topics discussed were the physiology and pathophysiology of drowning, prehospital care in drowning and the drowning-associated cardiac arrest (DACA) score.</p>
 <p>I found this webinar very interesting, especially with my interest and experience in SAR, and lifesaving.<br>The key points that I made sure to note were :</p>
 <ol>
 <li>While ice cold drownings can survive long submersion times, patients with prolonged submersion greater than 25 minutes in UK or Irish waters are unlikely to have meaningful outcomes. The Dr explained that the UK uses this to guide rescue vs recovery against risk to the rescuer in SAR. My CPG's state that resuscitation should not be ceased on "cold water" drownings and all of our coastal waters would be considered cold - I wonder if this will be clarified in the future or amended, it is absolutely an area for me to further research. The presenter's opinion was that a patient who drowned in UK coastal waters who is in asystole from first assessment, is dead while running a resuscitation on scene is reasonable, transporting them to hospital <em>only</em> because they have been submersed is futile.</li>
-<li>The webinar also highlighted the pathophysiology behind why we ventilate a drowing cardiac arrest with 5 ventialitions prior to commencing standard BLS - this was explained as in a medical cardiac arrest - there is still a substantial amount of oxygen in the body to perfuse the systems wheras in a drowing due to the respiratory nature there is very little oxygen left, hence our inital priority is ventilation</li>
+<li>The webinar also highlighted the pathophysiology behind why we ventilate a drowning cardiac arrest with 5 ventilations prior to commencing standard BLS - this was explained as in a medical cardiac arrest - there is still a substantial amount of oxygen in the body to perfuse the systems whereas in a drowning due to the respiratory nature there is very little oxygen left, hence our initial priority is ventilation</li>
 </ol>
 </div>
 </details><details class="entry">
-  <summary><span class="rail"><b>June 2025</b><span>3 hrs</span></span><h3>ECG 1</h3><span class="chev" aria-hidden="true"></span></summary>
+  <summary><span class="rail"><b>Jun 2025</b><span>3 hrs</span></span><h3>ECG 1</h3><span class="chev" aria-hidden="true"></span></summary>
   <div class="ebody prose">
 <p>I am in the process of completing ECG 1 a course by ECG hub, which recaps the physiology of the heart, the electrical pathways, lead II rhythm identification and best practice for ECG acquisition. I will complete this section once I have finished the course. This course recaps on knowledge I already had from formal education/training.</p>
 </div>
 </details><details class="entry">
-  <summary><span class="rail"><b>June 2025</b><span>3 hrs</span></span><h3>Cardiac Arrest Masterclass</h3><span class="chev" aria-hidden="true"></span></summary>
+  <summary><span class="rail"><b>Jun 2025</b><span>3 hrs</span></span><h3>Cardiac Arrest Masterclass</h3><span class="chev" aria-hidden="true"></span></summary>
   <div class="ebody prose">
 <p>I watched a recording of this live class as I was unable to attend live , this class presented by the ECG hub looked at:</p>
 <blockquote><p>"With the release of the Draft 2025 ERC Resuscitation Guidelines , this recording of our Live zoom class on Cardiac Arrest Management discussed both the current standards and had an early look into the future with some changes that are likely going to be implemented at the 2025 ILCOR guidelines. We discussed management of both pre hospital and in hospital cardiac arrest management from a practical perspective and explored the difference and similarities in both spaces!"</p><cite>Text from the ECG Hub</cite></blockquote>
@@ -660,70 +705,110 @@ document.addEventListener('error', function (e) {
 <p>There was an additional point about expected changes based on the draft publication of the ERC 2025 guidelines, one of the potential changes to resus was a vector change after 3 unsuccessful shocks in vfib. This is interesting to me and I will look into the effects of vector change defibrillation on recurrent or refractory VF.</p>
 </div>
 </details><details class="entry">
-  <summary><span class="rail"><b>April 2025</b><span>8 hrs</span></span><h3>Difficult Airway</h3><span class="chev" aria-hidden="true"></span></summary>
+  <summary><span class="rail"><b>Apr 2025</b><span>8 hrs</span></span><h3>Difficult Airway</h3><span class="chev" aria-hidden="true"></span></summary>
   <div class="ebody prose">
 <p>I took The Difficult Airway by EMS a course taught by Dx2 , I took the one day version, which covered content more relevant to my clinical grade. The course covered how an airway can be difficult, techniques to tackle this like ramping, practice using et tubes and SGA on a difficult airway manikin and a high-fidelity simulation of using SALAD. This course not only increased my knowledge of how to anticipate and approach a difficult airway but also refreshed my basic airway management skills while also giving me a better context to be able to assist an ALS practitioner on scene.</p>
 </div>
 </details><details class="entry">
-  <summary><span class="rail"><b>March 2025</b><span>4 hrs</span></span><h3>UCC Critical Care Conference</h3><span class="chev" aria-hidden="true"></span></summary>
+  <summary><span class="rail"><b>Mar 2025</b><span>4 hrs</span></span><h3>UCC Critical Care Conference</h3><span class="chev" aria-hidden="true"></span></summary>
   <div class="ebody prose">
 <p>I attended the day 1 of the UCC Emergency Care Society Critical Care Conference in 2025, there was a variety of talks from HEMS and retrieval doctors alongside critical care paramedics and provided and interesting and informative evening.</p>
 </div>
 </details><details class="entry">
-  <summary><span class="rail"><b>March 2025</b><span>8 hrs</span></span><h3>Phlebotomy and IV Cannulation</h3><span class="chev" aria-hidden="true"></span></summary>
+  <summary><span class="rail"><b>Mar 2025</b><span>8 hrs</span></span><h3>Phlebotomy and IV Cannulation</h3><span class="chev" aria-hidden="true"></span></summary>
   <div class="ebody prose">
-<p>I attended a Phleblotomy and IV Cannulation course held by ER Training Solutions in UCC , the course was mainly targeted at those looking to work in hospitals or in GP surgeries. However after the day spent covering the physiology , finding an appropriate vein, solutions to tackle people you anticipate to be difficult and then the practical of how to take blood or how to cannulate. A large amount of the course was spent practicing on manikans or practicing finding veins on the other course participant's. Since I have not had the opportunity to put these skills into practice since completion the course and gaining experience, I would not feel comfortable using these skills however I did come away from the course with a greater appreciation for the difficulties and some practical experience that will benefit me in assisting advanced paramedics on the road.</p>
+<p>I attended a Phlebotomy and IV Cannulation course held by ER Training Solutions in UCC , the course was mainly targeted at those looking to work in hospitals or in GP surgeries. However after the day spent covering the physiology , finding an appropriate vein, solutions to tackle people you anticipate to be difficult and then the practical of how to take blood or how to cannulate. A large amount of the course was spent practicing on manikins or practicing finding veins on the other course participant's. Since I have not had the opportunity to put these skills into practice since completion the course and gaining experience, I would not feel comfortable using these skills however I did come away from the course with a greater appreciation for the difficulties and some practical experience that will benefit me in assisting advanced paramedics on the road.</p>
 </div>
 </details></section><section class="year" id="y2024" aria-label="2024"><h2>2024</h2><details class="entry">
-  <summary><span class="rail"><b>Sept 2024</b><span>8 hrs</span></span><h3>Rescue Organisation Ireland CPC day</h3><span class="chev" aria-hidden="true"></span></summary>
+  <summary><span class="rail"><b>Sep 2024</b><span>8 hrs</span></span><h3>Rescue Organisation Ireland CPC day</h3><span class="chev" aria-hidden="true"></span></summary>
   <div class="ebody prose">
 <p>I attended a Rescue Organisation Ireland CPC day in the Civil Defense Compound in the Phoenix Park. The day contained a variety of scenario's from properly doing the recovery position, to putting major emergency triage into practice, to learning how the fire service complete complicated extrications from heights or slopes and the ability to partake in a exercise in the bunker in the compound. The day started with case study from a DFB tutor that concentrated on significant injury at a major fire and looked at everything from dispatch to arrival at ED. Finally I participated in a multi practitioner scenario treating an electrical burns patient, that used real patients with realistic injury makeup. This experience of high fidelity simulation in scenarios was very interesting, my main takeaway was how important CRM and team management is in incidents with large numbers of practitioners present.</p>
 </div>
 </details><details class="entry">
-  <summary><span class="rail"><b>Sept 2024</b><span>8 hrs</span></span><h3>Respond 2024</h3><span class="chev" aria-hidden="true"></span></summary>
+  <summary><span class="rail"><b>Sep 2024</b><span>8 hrs</span></span><h3>Respond 2024</h3><span class="chev" aria-hidden="true"></span></summary>
   <div class="ebody prose">
-<p>I attended Respond 2024 a conference held by CFR Ireland, I thoroughly enjoyed the conference and found workshops on airway management and a workshop by a Garda on considerations hangings. However the keynote speaker Frank Chege a patient liason nurse with the London Air Ambulance was absolutely fantastic and made me rethink some of my practice. Frank highlighted the human side of those critical calls from how scary it is to be in a vaccum mattress or how that seriously injured patients phone thats ringing in the background as you work , while it mightnd be your priority, it might be the last opportunity for that persons loved ones to speak to that patient, perhaps the pt will be intubated and pass away in hospital soon after, that one chance to speak to their loved one can make the world of difference. It changed the way I thought about what previously where distractions to treating a critically ill patient.</p>
+<p>I attended Respond 2024 a conference held by CFR Ireland, I thoroughly enjoyed the conference and found workshops on airway management and a workshop by a Garda on considerations hangings. However the keynote speaker Frank Chege a patient liaison nurse with the London Air Ambulance was absolutely fantastic and made me rethink some of my practice. Frank highlighted the human side of those critical calls from how scary it is to be in a vacuum mattress or how that seriously injured patient's phone that's ringing in the background as you work , while it mightn't be your priority, it might be the last opportunity for that persons loved ones to speak to that patient, perhaps the pt will be intubated and pass away in hospital soon after, that one chance to speak to their loved one can make the world of difference. It changed the way I thought about what previously where distractions to treating a critically ill patient.</p>
 </div>
 </details><details class="entry">
-  <summary><span class="rail"><b>April 2024</b><span>4 hrs</span></span><h3>Pre Hosptial Grand Rounds Midlands - Brugada Syndrome</h3><span class="chev" aria-hidden="true"></span></summary>
+  <summary><span class="rail"><b>Apr 2024</b><span>4 hrs</span></span><h3>Pre Hospital Grand Rounds Midlands - Brugada Syndrome</h3><span class="chev" aria-hidden="true"></span></summary>
   <div class="ebody prose">
 <p>I attended a case review hosted by Pre-hospital Grand Rounds Midlands in NASC Tullamore - this case study focused on a sudden cardiac arrest due to Brugada syndrome and had presentations by the family of the patient, treating paramedics and the consultant cardiologist.</p>
 </div>
 </details></section>
 <section class="year" id="smaller" aria-label="Smaller Courses and CPD">
   <h2 class="section-h">Smaller Courses and CPD</h2>
-  <p class="note">Ive stopped updating this section - I listen to every new episode of The Resus Room and complete some small courses on HseLand or BMJ Learning</p>
+  <p class="note">I've stopped updating this section - I listen to every new episode of The Resus Room and complete some small courses on HseLand or BMJ Learning</p>
   <details class="entry small">
-  <summary><span class="rail"><b>01/2026</b><span>1 hr</span></span><h3>Breaking bad news: a how to do it guide<small>BMJ Learning (British Medical Journal)</small></h3><span class="chev" aria-hidden="true"></span></summary>
+  <summary><span class="rail"><b>Jan 2026</b><span>1 hr</span></span><h3>Breaking bad news: a how to do it guide<small>BMJ Learning (British Medical Journal)</small></h3><span class="chev" aria-hidden="true"></span></summary>
   <div class="ebody prose"><p>This peer-reviewed digital course from BMJ Learning gives practical advise and tools to use when breaking bad news in a healthcare setting. I found this informative and beneficial.</p></div>
 </details><details class="entry small">
-  <summary><span class="rail"><b>03/2025</b><span>1 hr</span></span><h3>Airways management: supraglottic airway devices<small>BMJ Learning (British Medical Journal)</small></h3><span class="chev" aria-hidden="true"></span></summary>
+  <summary><span class="rail"><b>Mar 2025</b><span>1 hr</span></span><h3>Airways management: supraglottic airway devices<small>BMJ Learning (British Medical Journal)</small></h3><span class="chev" aria-hidden="true"></span></summary>
   <div class="ebody prose"><p>Learn when to use a supraglottic airway device in relation to the resuscitation algorithm, and in an emergency situation.</p></div>
 </details><details class="entry small">
-  <summary><span class="rail"><b>03/2025</b><span>1 hr</span></span><h3>Step by step: how to diagnose pulmonary embolism<small>BMJ Learning (British Medical Journal)</small></h3><span class="chev" aria-hidden="true"></span></summary>
+  <summary><span class="rail"><b>Mar 2025</b><span>1 hr</span></span><h3>Step by step: how to diagnose pulmonary embolism<small>BMJ Learning (British Medical Journal)</small></h3><span class="chev" aria-hidden="true"></span></summary>
   <div class="ebody prose"><p>A practical guide for GPs on when to consider pulmonary embolism, how to assess and score a patient’s risk of pulmonary embolism, when to arrange a D-dimer test if available, and when to refer a patient for imaging to confirm the diagnosis.</p></div>
 </details><details class="entry small">
-  <summary><span class="rail"><b>03/2025</b><span>1 hr</span></span><h3>Anaphylaxis: a guide to management<small>BMJ Learning (British Medical Journal)</small></h3><span class="chev" aria-hidden="true"></span></summary>
+  <summary><span class="rail"><b>Mar 2025</b><span>1 hr</span></span><h3>Anaphylaxis: a guide to management<small>BMJ Learning (British Medical Journal)</small></h3><span class="chev" aria-hidden="true"></span></summary>
   <div class="ebody prose"><p>Anaphylaxis is acute and life-threatening. Know how to treat adults with anaphylaxis in hospital and which drugs to avoid.</p></div>
 </details><details class="entry small">
-  <summary><span class="rail"><b>03/2025</b><span>1 hr</span></span><h3>Step by step: A guide to diagnosing heart failure<small>BMJ Learning (British Medical Journal)</small></h3><span class="chev" aria-hidden="true"></span></summary>
+  <summary><span class="rail"><b>Mar 2025</b><span>1 hr</span></span><h3>Step by step: A guide to diagnosing heart failure<small>BMJ Learning (British Medical Journal)</small></h3><span class="chev" aria-hidden="true"></span></summary>
   <div class="ebody prose"><p>This module offers a practical, step by step guide for GPs on making a diagnosis of heart failure when a patient presents with suggestive symptoms in primary care. It covers how to spot the diagnosis, ruling out important differential diagnoses, what tests to request in primary care, and when to refer your patient for an echocardiogram and to a specialist team to confirm the diagnosis.</p></div>
 </details><details class="entry small">
-  <summary><span class="rail"><b>01/2025</b><span>1 hr</span></span><h3>Penthrox Certificate of Competencex<small>Penthrox</small></h3><span class="chev" aria-hidden="true"></span></summary>
+  <summary><span class="rail"><b>Jan 2025</b><span>1 hr</span></span><h3>Penthrox Certificate of Competence<small>Penthrox</small></h3><span class="chev" aria-hidden="true"></span></summary>
   <div class="ebody prose"><p>The Galen Penthrox University is an online hub which currently includes an administration course on how to safely and effectively administer Penthrox.</p></div>
 </details>
   <p class="note" style="margin-top:1.5rem">Some additional CPD listed below from the resus room, I have listened to several dozen episodes below is a non-exhaustive list of some CPD:</p>
   <details class="entry small">
-  <summary><span class="rail"><b>08/2025</b><span>1 hr</span></span><h3>August 2025; Papers of the Month<small>The Resus Room Podcast</small></h3><span class="chev" aria-hidden="true"></span></summary>
+  <summary><span class="rail"><b>Aug 2025</b><span>1 hr</span></span><h3>August 2025; Papers of the Month<small>The Resus Room Podcast</small></h3><span class="chev" aria-hidden="true"></span></summary>
   <div class="ebody prose"><p>First up a paper to challenge the way we think about rhythm recognition in cardiac arrest to start with, looking at the rate of VF identified on echo but not on the defibrillator. We have a huge amount of strategies to rule out acute coronary syndrome in the UK, our next paper looks at the clinical effectiveness of these, whilst also giving us some hugely important information about the incidence of ACS in those presenting to Eds. Finally we look at a paper quantifying the effect of hypertonic saline in those patients with a TBI.</p></div>
 </details><details class="entry small">
-  <summary><span class="rail"><b>07/2025</b><span>1 hr</span></span><h3>Advancing Cardiac Arrest Care, SPEAR; Roadside to Resus<small>The Resus Room Podcast</small></h3><span class="chev" aria-hidden="true"></span></summary>
+  <summary><span class="rail"><b>Jul 2025</b><span>1 hr</span></span><h3>Advancing Cardiac Arrest Care, SPEAR; Roadside to Resus<small>The Resus Room Podcast</small></h3><span class="chev" aria-hidden="true"></span></summary>
   <div class="ebody prose"><p>Ultimately in the episode we navigate through to the delivery of endovascular resuscitation both pre and in-hospital, building on the fundamentals of care and logistics which enable its delivery. We'll be covering; Blood pressure monitoring both invasive and non-invasive, the evidence and the cohort of patients we should be targeting with invasive blood pressure monitoring, Delivering complex medical interventions in unpredictable circumstances and environments , Balancing the benefits of interventions with time required and workflow, REBOA for medical arrests, the theory and the ERICA trial, Improving recognition of ROSC, The SPEAR course , How to prepare services and departments for upcoming advances in resuscitation</p></div>
 </details><details class="entry small">
-  <summary><span class="rail"><b>05/2025</b><span>1 hr</span></span><h3>GCS; Roadside to Resus<small>The Resus Room Podcast</small></h3><span class="chev" aria-hidden="true"></span></summary>
+  <summary><span class="rail"><b>May 2025</b><span>1 hr</span></span><h3>GCS; Roadside to Resus<small>The Resus Room Podcast</small></h3><span class="chev" aria-hidden="true"></span></summary>
   <div class="ebody prose"><p>The GCS has been a fundamental part of assessing patients with altered consciousness for over 50 years. You’ll find it in trauma scores, neurology exams and practically every prehospital and ED handover. But here's the thing, is it as reliable and useful as we think?<br>In this episode, we’ll explore the origins of the scale, what it was designed for and how it’s been used (and maybe misused...) since. We take a look at how reproducible it really is, particularly when different clinicians score the same patient. Spoiler alert: it’s not always as consistent as you might hope!<br>We’ll also unpack the individual components; eyes, voice, motor and ask if they all carry equal weight, or are some more prognostically useful than others? Because a GCS of 4 isn’t always the same GCS of 4, depending on how you get there…<br>We’ll be looking at real-world implications, how we make decisions around airway management, imaging, and referral, all based on that one number.<br>So whether you’re in prehospital care, the ED, or intensive care - stick with us as we try to answer the question: is the GCS still doing what we need it to, or is it time to move on?</p></div>
 </details>
 </section>
+<section class="research" id="research" aria-labelledby="research-h"><h2 class="section-h" id="research-h">Research and teaching</h2><p class="research-lede">Research and essays from my BSc in Paramedic Studies at University College Cork, my final year project at the University of Limerick, and sessions I’ve prepared for water safety and snorkelling courses.</p><div class="ux-list"><details class="entry" id="homelessness-health">
+  <summary><span class="rail"><b>Jul 2026</b><span>Essay</span></span><h3>Homelessness and health across the life stages<small>Essay, MD3021, BSc in Paramedic Studies, University College Cork</small></h3><span class="chev" aria-hidden="true"></span></summary>
+  <div class="ebody project"><p>How homelessness shapes health from before birth to the end of life, looked at through the WHO social determinants of health. In May 2026 there were 17,447 people in emergency homeless accommodation in Ireland, up from 5,715 in 2016, and that count leaves out people sleeping rough or staying with friends.</p><ul><li><b>Childhood.</b> Missed antenatal care, adverse childhood experiences, and cramped, noisy emergency accommodation holding back development.</li><li><b>Adolescence.</b> Frequent moves, unsteady schooling, and young people leaving care struggling to reach health services without a fixed address.</li><li><b>Adulthood.</b> A higher risk of repeated self-harm, more emergency department visits, more people leaving before being seen, and discharges to beds that are no longer there.</li><li><b>Older age.</b> Frailty that comes early, unmet care needs and little access to end-of-life care.</li></ul><p>The effects build up over a lifetime, which is why housing matters as much as any medical treatment.</p><h4>Read the essay</h4><div class="pdfview" data-src="files/homelessness-social-determinants-essay.pdf" data-name="Essay: homelessness and health"><div class="pdfbar"><span class="pdfname">Essay: homelessness and health<span>PDF, 9 pages, 80 KB</span></span><span class="pdftools"><span class="pdfpage">9 pages</span><button type="button" data-zoom="out" aria-label="Zoom out">&minus;</button><button type="button" data-zoom="in" aria-label="Zoom in">+</button><a href="files/homelessness-social-determinants-essay.pdf" target="_blank" rel="noopener">Open PDF</a></span></div><div class="pdfscroll" tabindex="0" role="region" aria-label="Essay: homelessness and health, scrollable"><p class="pdfmsg"><a href="files/homelessness-social-determinants-essay.pdf">Open the PDF</a></p></div></div></div>
+</details>
+<details class="entry" id="qualitative-quantitative">
+  <summary><span class="rail"><b>May 2026</b><span>Essay</span></span><h3>Qualitative and quantitative research in healthcare<small>Essay, Research in Paramedic Practice 2 (MD3008), University College Cork</small></h3><span class="chev" aria-hidden="true"></span></summary>
+  <div class="ebody project"><p>The strengths and limits of each method. Quantitative research shows whether treatments work and underpins evidence-based guidelines and drug approval, but it can lose the people behind the numbers. Qualitative research captures why patients and clinicians act as they do, but it is slow, small in scale and harder to generalise. Used together, the two often answer healthcare questions best.</p><h4>Read the essay</h4><div class="pdfview" data-src="files/qualitative-quantitative-research-essay.pdf" data-name="Essay: qualitative and quantitative research"><div class="pdfbar"><span class="pdfname">Essay: qualitative and quantitative research<span>PDF, 10 pages, 310 KB</span></span><span class="pdftools"><span class="pdfpage">10 pages</span><button type="button" data-zoom="out" aria-label="Zoom out">&minus;</button><button type="button" data-zoom="in" aria-label="Zoom in">+</button><a href="files/qualitative-quantitative-research-essay.pdf" target="_blank" rel="noopener">Open PDF</a></span></div><div class="pdfscroll" tabindex="0" role="region" aria-label="Essay: qualitative and quantitative research, scrollable"><p class="pdfmsg"><a href="files/qualitative-quantitative-research-essay.pdf">Open the PDF</a></p></div></div></div>
+</details>
+<details class="entry" id="pre-hospital-emergency-anaesthesia">
+  <summary><span class="rail"><b>Apr 2026</b><span>Research report</span></span><h3>Who benefits from pre-hospital emergency anaesthesia?<small>Research report, Research in Paramedic Practice 2 (MD3008), University College Cork</small></h3><span class="chev" aria-hidden="true"></span></summary>
+  <div class="ebody project"><p>A critical appraisal of Nelson et al. (2026), who used machine learning on data from 6,467 trauma patients at a UK major trauma centre to estimate the effect of pre-hospital emergency anaesthesia without a randomised trial.</p><ul><li><b>Finding.</b> In the high-risk group picked out by their Intub-8 model, 30-day mortality fell by an estimated 10.3%, which would mean about 170 more survivors a year across the UK.</li><li><b>Limits.</b> One centre, physician-paramedic teams only, no patients who died before reaching hospital, no neurological outcomes, and Intub-8 isn’t externally validated yet.</li><li><b>For Ireland.</b> No PHECC practitioner can give emergency anaesthesia, so the findings support wider critical care and HEMS cover, especially in rural areas, and dispatch that sends those teams to the patients who need them.</li></ul><h4>Read the report</h4><div class="pdfview" data-src="files/pre-hospital-emergency-anaesthesia-research-report.pdf" data-name="Research report: pre-hospital emergency anaesthesia"><div class="pdfbar"><span class="pdfname">Research report: pre-hospital emergency anaesthesia<span>PDF, 9 pages, 360 KB</span></span><span class="pdftools"><span class="pdfpage">9 pages</span><button type="button" data-zoom="out" aria-label="Zoom out">&minus;</button><button type="button" data-zoom="in" aria-label="Zoom in">+</button><a href="files/pre-hospital-emergency-anaesthesia-research-report.pdf" target="_blank" rel="noopener">Open PDF</a></span></div><div class="pdfscroll" tabindex="0" role="region" aria-label="Research report: pre-hospital emergency anaesthesia, scrollable"><p class="pdfmsg"><a href="files/pre-hospital-emergency-anaesthesia-research-report.pdf">Open the PDF</a></p></div></div></div>
+</details>
+<details class="entry" id="pocus-cardiac-arrest">
+  <summary><span class="rail"><b>Apr 2026</b><span>Literature review</span></span><h3>Pre-hospital POCUS in cardiac arrest<small>Thematic review and poster, Research in Paramedic Practice 2 (MD3008), University College Cork</small></h3><span class="chev" aria-hidden="true"></span></summary>
+  <div class="ebody project"><p>A thematic review of whether point-of-care ultrasound (POCUS) is useful during cardiac arrest before hospital, under three themes: accuracy, feasibility and implementation. I searched Google Scholar and the UCC Library for recent, peer-reviewed, English-language studies, mostly from the pre-hospital setting.</p><h4>What I found</h4><ul><li>POCUS can be accurate in the pre-hospital setting, and it can be used during cardiac arrest.</li><li>Its use can be managed under structured training and governance.</li><li>Ultrasound during the arrest can predict when return of spontaneous circulation (ROSC) won’t happen, but the specifics need more research.</li><li>Most of the evidence was observational, with no large randomised controlled trial, and no study looked at patient-centred outcomes such as survival to discharge.</li><li>The biggest concern, that POCUS lengthens pauses in CPR, wasn’t adequately addressed in the literature.</li></ul><h4>Read the literature review</h4><div class="pdfview" data-src="files/pocus-cardiac-arrest-literature-review.pdf" data-name="Literature review: POCUS in cardiac arrest"><div class="pdfbar"><span class="pdfname">Literature review: POCUS in cardiac arrest<span>PDF, 10 pages, 310 KB</span></span><span class="pdftools"><span class="pdfpage">10 pages</span><button type="button" data-zoom="out" aria-label="Zoom out">&minus;</button><button type="button" data-zoom="in" aria-label="Zoom in">+</button><a href="files/pocus-cardiac-arrest-literature-review.pdf" target="_blank" rel="noopener">Open PDF</a></span></div><div class="pdfscroll" tabindex="0" role="region" aria-label="Literature review: POCUS in cardiac arrest, scrollable"><p class="pdfmsg"><a href="files/pocus-cardiac-arrest-literature-review.pdf">Open the PDF</a></p></div></div><h4>Research poster</h4><div class="gallery pg one"><figure data-name="pocus-poster.webp"><a class="zoom" href="images/research/pocus-poster.webp"><img src="images/research/pocus-poster.webp" alt="Research poster: thematic review of the utility of pre-hospital POCUS during the clinical management of cardiac arrest" width="1400" height="1981" loading="lazy" decoding="async"></a></figure></div></div>
+</details>
+<details class="entry" id="antimicrobial-stewardship">
+  <summary><span class="rail"><b>Apr 2026</b><span>Essay</span></span><h3>Antimicrobial stewardship and multidrug-resistant organisms<small>Essay, Health Protection II (MD3007), University College Cork</small></h3><span class="chev" aria-hidden="true"></span></summary>
+  <div class="ebody project"><p>With few new antimicrobials being developed, keeping the ones we have working depends on stewardship: the right drug, dose and duration, every time.</p><ul><li>Stewardship works best as a multidisciplinary programme built on current guidelines, education and feedback on prescribing, and it saves more than it costs to run.</li><li>Public campaigns can ease the pressure on prescribers from patients who expect antibiotics.</li><li>To control multidrug-resistant organisms, hand hygiene is the most effective single measure, alongside contact precautions, screening, surveillance and stewardship in nursing homes.</li></ul><h4>Read the essay</h4><div class="pdfview" data-src="files/antimicrobial-stewardship-mdros-essay.pdf" data-name="Essay: antimicrobial stewardship and MDROs"><div class="pdfbar"><span class="pdfname">Essay: antimicrobial stewardship and MDROs<span>PDF, 7 pages, 120 KB</span></span><span class="pdftools"><span class="pdfpage">7 pages</span><button type="button" data-zoom="out" aria-label="Zoom out">&minus;</button><button type="button" data-zoom="in" aria-label="Zoom in">+</button><a href="files/antimicrobial-stewardship-mdros-essay.pdf" target="_blank" rel="noopener">Open PDF</a></span></div><div class="pdfscroll" tabindex="0" role="region" aria-label="Essay: antimicrobial stewardship and MDROs, scrollable"><p class="pdfmsg"><a href="files/antimicrobial-stewardship-mdros-essay.pdf">Open the PDF</a></p></div></div></div>
+</details>
+<details class="entry" id="rescue-2-briefing">
+  <summary><span class="rail"><b>2026</b><span>Teaching</span></span><h3>Rescue 2: information for students<small>Briefing for the Water Safety Ireland Rescue 2 award</small></h3><span class="chev" aria-hidden="true"></span></summary>
+  <div class="ebody project"><p>A briefing for students starting Water Safety Ireland’s Rescue 2 award, based on the 2026 master syllabus and the rescue skills manual. The award introduces releases, to reduce the risk in contact rescues.</p><ul><li><b>Before you start.</b> Aged 13 or over on the day, Rescue 1, and a continuous 600 m swim using rescue strokes.</li><li><b>Theory.</b> Telling a drowning non-swimmer from a tired or weak swimmer, contact and non-contact rescues, systematic search patterns, and basic life support covering ROSC, AEDs, handover and the recovery position.</li><li><b>In the water.</b> A timed 50 m swim and tow, a double drowning, releases from front and rear holds and wrist grabs, a 25 m approach to a submerged manikin, and a 25 m carry with a struggling subject.</li></ul><div class="gallery pg"><figure data-name="rescue2-cover.webp"><a class="zoom" href="images/research/rescue2-cover.webp"><img src="images/research/rescue2-cover.webp" alt="Rescue 2: information for students, title slide" width="1200" height="675" loading="lazy" decoding="async"></a></figure><figure data-name="rescue2-theory.webp"><a class="zoom" href="images/research/rescue2-theory.webp"><img src="images/research/rescue2-theory.webp" alt="Rescue 2 theory and basic life support requirements" width="1200" height="675" loading="lazy" decoding="async"></a></figure><figure data-name="rescue2-water-work.webp"><a class="zoom" href="images/research/rescue2-water-work.webp"><img src="images/research/rescue2-water-work.webp" alt="Rescue 2 water work requirements" width="1200" height="675" loading="lazy" decoding="async"></a></figure></div></div>
+</details>
+<details class="entry" id="hypothermia">
+  <summary><span class="rail"><b>Oct 2025</b><span>Essay</span></span><h3>Pre-hospital management of hypothermia<small>Essay, Academic Writing, Information Technology and Evidence-based Practice (MD2003), University College Cork</small></h3><span class="chev" aria-hidden="true"></span></summary>
+  <div class="ebody project"><p>What the recent evidence says about treating hypothermia before hospital, especially after immersion in water, where heat is lost much faster.</p><ul><li>Preventing further heat loss comes first; active rewarming helps, especially once a patient has stopped shivering.</li><li>Rewarming too fast risks afterdrop, when cold blood from the limbs reaches the heart and can cause ventricular fibrillation.</li><li>Practice varies widely: in one UK survey only 47% of search and rescue teams removed wet clothing, and there’s no agreement yet on the best equipment.</li></ul><h4>Read the essay</h4><div class="pdfview" data-src="files/hypothermia-prehospital-management-essay.pdf" data-name="Essay: hypothermia"><div class="pdfbar"><span class="pdfname">Essay: hypothermia<span>PDF, 7 pages, 210 KB</span></span><span class="pdftools"><span class="pdfpage">7 pages</span><button type="button" data-zoom="out" aria-label="Zoom out">&minus;</button><button type="button" data-zoom="in" aria-label="Zoom in">+</button><a href="files/hypothermia-prehospital-management-essay.pdf" target="_blank" rel="noopener">Open PDF</a></span></div><div class="pdfscroll" tabindex="0" role="region" aria-label="Essay: hypothermia, scrollable"><p class="pdfmsg"><a href="files/hypothermia-prehospital-management-essay.pdf">Open the PDF</a></p></div></div></div>
+</details>
+<details class="entry" id="dcs-bypass-protocol">
+  <summary><span class="rail"><b>May 2025</b><span>Research proposal</span></span><h3>A bypass protocol for decompression sickness<small>Research proposal, BSc in Paramedic Studies, University College Cork</small></h3><span class="chev" aria-hidden="true"></span></summary>
+  <div class="ebody project"><p>Decompression sickness (DCS) needs treatment in a hyperbaric chamber, and Ireland’s only public chamber is in Galway. At present, ambulance crews bring patients with suspected DCS to the nearest emergency department. My proposal looks at what stands in the way of a bypass protocol that would take suitable patients straight to a hospital with a chamber.</p><h4>Literature review</h4><ul><li>Faster recompression means better outcomes. BMJ guidance gives a 95% chance of relief when treatment starts within 30 minutes, falling to 77% when it’s delayed beyond 6 hours.</li><li>Advice from dive and hyperbaric physicians plays a key part in deciding where these patients go; an air ambulance service in the Swiss Alps found specialist advice essential.</li><li>The symptoms are diverse and nonspecific, which makes DCS hard to recognise before hospital.</li><li>Expert recommendations support bypass for patients who meet set criteria, but Irish guidelines don’t yet, and without imaging before hospital a pneumothorax can’t be ruled out.</li><li>There is very little pre-hospital research on this in Ireland, which is a gap in itself.</li></ul><h4>Proposed study</h4><p>A mixed-methods survey of everyone involved in these patients’ care: paramedics and advanced paramedics, emergency department and hyperbaric teams, diving and rescue organisations, and the National Ambulance Service. Mostly yes or no and rating-scale questions, with space for comments, piloted with a small group first. It would also ask which patients should be excluded from bypass.</p><p>My hypothesis is that Ireland would benefit from a DCS bypass protocol, and that only patients with life-threatening injuries should go to a closer emergency department instead.</p><h4>Read the proposal</h4><div class="pdfview" data-src="files/dcs-bypass-research-proposal.pdf" data-name="Research proposal: DCS bypass protocol"><div class="pdfbar"><span class="pdfname">Research proposal: DCS bypass protocol<span>PDF, 21 pages, 460 KB</span></span><span class="pdftools"><span class="pdfpage">21 pages</span><button type="button" data-zoom="out" aria-label="Zoom out">&minus;</button><button type="button" data-zoom="in" aria-label="Zoom in">+</button><a href="files/dcs-bypass-research-proposal.pdf" target="_blank" rel="noopener">Open PDF</a></span></div><div class="pdfscroll" tabindex="0" role="region" aria-label="Research proposal: DCS bypass protocol, scrollable"><p class="pdfmsg"><a href="files/dcs-bypass-research-proposal.pdf">Open the PDF</a></p></div></div></div>
+</details>
+<details class="entry" id="shallow-water-blackout">
+  <summary><span class="rail"><b>Feb 2024</b><span>Teaching</span></span><h3>Shallow water blackout<small>Session for an advanced snorkel skills course</small></h3><span class="chev" aria-hidden="true"></span></summary>
+  <div class="ebody project"><p>A session I put together on shallow water blackout for an advanced snorkel skills course, building on the Diving Ireland course material.</p><ul><li><b>What it is.</b> How the body responds to a breath-hold, and why low oxygen can cause a blackout in shallow water or near the surface.</li><li><b>What raises the risk.</b> Hyperventilating, exercise, pushing your limits, and pressure changes with depth.</li><li><b>How to avoid it.</b> Breathe normally, snorkel relaxed, take the snorkel out before a breath-hold, come up when you feel the urge to breathe, and always dive in a buddy pair.</li><li><b>What to do.</b> Rescue if it’s safe, get help, check breathing, give rescue breaths in the water only if you’re far from shore, start CPR on land or a boat, and get the person to hospital.</li></ul><div class="gallery pg"><figure data-name="swb-cover.webp"><a class="zoom" href="images/research/swb-cover.webp"><img src="images/research/swb-cover.webp" alt="Shallow water blackout, title slide" width="1200" height="675" loading="lazy" decoding="async"></a></figure><figure data-name="swb-avoid.webp"><a class="zoom" href="images/research/swb-avoid.webp"><img src="images/research/swb-avoid.webp" alt="How to avoid shallow water blackout" width="1200" height="675" loading="lazy" decoding="async"></a></figure><figure data-name="swb-what-to-do.webp"><a class="zoom" href="images/research/swb-what-to-do.webp"><img src="images/research/swb-what-to-do.webp" alt="What to do if someone blacks out" width="1200" height="675" loading="lazy" decoding="async"></a></figure></div></div>
+</details>
+<details class="entry" id="final-year-project">
+  <summary><span class="rail"><b>Apr 2023</b><span>Final year project</span></span><h3>An app for water safety and drowning prevention<small>Final year project, BSc in Digital Media Design, University of Limerick</small></h3><span class="chev" aria-hidden="true"></span></summary>
+  <div class="ebody project"><p>My final year project at the University of Limerick looked at how a mobile app could help prevent drowning. I researched drowning prevention and safety education, wrote personas, journey maps and scenarios for swimmers, walkers and surfers, and designed and prototyped a beach safety app in Figma.</p><p>The design work, with the screens, wireframes and storyboard, is on my <a href="uxui-portfolio.html#beach-safety-app">UX/UI page</a>.</p><h4>Read the report</h4><div class="pdfview" data-src="files/beach-safety-app-final-year-project.pdf" data-name="Final year project report"><div class="pdfbar"><span class="pdfname">Final year project report<span>PDF, 39 pages, 5.5 MB</span></span><span class="pdftools"><span class="pdfpage">39 pages</span><button type="button" data-zoom="out" aria-label="Zoom out">&minus;</button><button type="button" data-zoom="in" aria-label="Zoom in">+</button><a href="files/beach-safety-app-final-year-project.pdf" target="_blank" rel="noopener">Open PDF</a></span></div><div class="pdfscroll" tabindex="0" role="region" aria-label="Final year project report, scrollable"><p class="pdfmsg"><a href="files/beach-safety-app-final-year-project.pdf">Open the PDF</a></p></div></div></div>
+</details></div></section>
 </main>
 <footer class="foot">
   <a href="https://linkedin.com/in/kieranmurphy151">LinkedIn</a>
@@ -731,18 +816,32 @@ document.addEventListener('error', function (e) {
 </footer>
 </div>
 <dialog class="lb" id="lb" aria-label="Photo viewer">
-  <div class="stage"><img id="lb-img" alt=""></div>
+  <div class="stage" id="lb-stage"><img id="lb-img" alt=""></div>
+  <p class="lb-cap" aria-live="polite"><span class="lb-n" id="lb-n"></span><span id="lb-alt"></span></p>
   <button class="close" id="lb-close" type="button">Close</button>
   <button class="prev" id="lb-prev" type="button">Previous</button>
   <button class="next" id="lb-next" type="button">Next</button>
 </dialog>
 <script>
 (function () {
-  var dlg = document.getElementById('lb'), img = document.getElementById('lb-img');
+  var dlg = document.getElementById('lb'), img = document.getElementById('lb-img'), stage = document.getElementById('lb-stage');
+  var num = document.getElementById('lb-n'), cap = document.getElementById('lb-alt');
   if (!dlg || !dlg.showModal) return;
-  var links = [], i = 0;
-  function list() { return Array.prototype.filter.call(document.querySelectorAll('a.zoom'), function (a) { return !a.closest('figure.missing'); }); }
-  function show(n) { links = list(); if (!links.length) return; i = (n + links.length) % links.length; img.src = links[i].href; img.alt = links[i].querySelector('img').alt || ''; }
+  var links = [], i = 0, plain = /^(Surf photograph|.+, image \d+$)/;
+  // photos in open sections only, in the order they are listed
+  function list() {
+    return Array.prototype.filter.call(document.querySelectorAll('a.zoom'), function (a) {
+      return !a.closest('figure.missing') && !a.closest('details:not([open])');
+    }).sort(function (a, b) { return (+a.parentNode.dataset.i || 0) - (+b.parentNode.dataset.i || 0); });
+  }
+  function show(n) {
+    if (!links.length) return;
+    i = (n + links.length) % links.length;
+    var a = links[i], alt = (a.querySelector('img') || {}).alt || '';
+    img.src = a.href; img.alt = alt;
+    num.textContent = (i + 1) + ' of ' + links.length;
+    cap.textContent = plain.test(alt) ? '' : alt;
+  }
   document.addEventListener('click', function (e) {
     var a = e.target.closest && e.target.closest('a.zoom'); if (!a) return;
     e.preventDefault(); links = list(); show(links.indexOf(a)); dlg.showModal();
@@ -750,7 +849,20 @@ document.addEventListener('error', function (e) {
   document.getElementById('lb-close').onclick = function () { dlg.close(); };
   document.getElementById('lb-prev').onclick = function () { show(i - 1); };
   document.getElementById('lb-next').onclick = function () { show(i + 1); };
-  dlg.addEventListener('click', function (e) { if (e.target === dlg || e.target.classList.contains('stage')) dlg.close(); });
+  // swipe left or right to move between photos
+  var x0 = null, y0 = 0, swiped = false;
+  stage.addEventListener('pointerdown', function (e) { x0 = e.clientX; y0 = e.clientY; swiped = false; });
+  stage.addEventListener('pointerup', function (e) {
+    if (x0 === null) return;
+    var dx = e.clientX - x0, dy = e.clientY - y0; x0 = null;
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.2) { swiped = true; show(i + (dx < 0 ? 1 : -1)); }
+  });
+  stage.addEventListener('pointercancel', function () { x0 = null; });
+  stage.addEventListener('dragstart', function (e) { e.preventDefault(); });
+  dlg.addEventListener('click', function (e) {
+    if (swiped) { swiped = false; return; }
+    if (e.target === dlg || e.target === stage) dlg.close();
+  });
   document.addEventListener('keydown', function (e) {
     if (!dlg.open) return;
     if (e.key === 'ArrowLeft') show(i - 1);
@@ -778,6 +890,117 @@ document.addEventListener('error', function (e) {
     if (t && t.tagName === 'DETAILS') { t.open = true; t.scrollIntoView(); }
   }
   openHash(); window.addEventListener('hashchange', openHash);
+})();
+</script>
+<script id="pdfviewer-js">
+(function () {
+  var views = document.querySelectorAll('.pdfview');
+  if (!views.length || !('IntersectionObserver' in window)) return;
+  var lib = null;
+  function load() {
+    // the site's own copy first; the same release from jsdelivr only if that copy can't be loaded
+    var here = new URL('vendor/pdfjs/', document.baseURI).href;
+    var cdn = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/legacy/build/';
+    if (!lib) lib = import(here + 'pdf.min.js').then(function (m) { return [m, here + 'pdf.worker.min.js']; }, function () {
+      return import(cdn + 'pdf.min.mjs').then(function (m) { return [m, cdn + 'pdf.worker.min.mjs']; });
+    }).then(function (r) { r[0].GlobalWorkerOptions.workerSrc = r[1]; return r[0]; });
+    return lib;
+  }
+  var ZOOMS = [1, 1.25, 1.5, 2, 2.5, 3];
+  function setup(v) {
+    var box = v.querySelector('.pdfscroll'), label = v.querySelector('.pdfpage');
+    var zin = v.querySelector('[data-zoom="in"]'), zout = v.querySelector('[data-zoom="out"]');
+    var z = 0, gen = 0, pages = [], io = null, total = 0;
+    box.innerHTML = '<p class="pdfmsg">Loading the PDF…</p>';
+    function fail() {
+      box.innerHTML = '<p class="pdfmsg">The PDF couldn’t be shown here. <a href="' + v.dataset.src + '">Open it instead</a>.</p>';
+    }
+    function width() {
+      var cs = getComputedStyle(box);
+      return box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    }
+    function layout() {
+      var w = Math.max(120, width()) * ZOOMS[z];
+      pages.forEach(function (p) { p.cssW = w; p.el.style.width = w + 'px'; p.el.style.height = (w * p.h / p.w) + 'px'; });
+    }
+    function drop(p) {
+      if (p.task) { p.task.cancel(); p.task = null; }
+      if (p.canvas) { p.canvas.width = p.canvas.height = 0; p.canvas.remove(); p.canvas = null; }
+      p.gen = -1;
+    }
+    function render(p) {
+      if (p.gen === gen || p.task) return;
+      var g = gen, dpr = Math.min(window.devicePixelRatio || 1, 2);
+      var scale = p.cssW / p.w * dpr;
+      var px = p.w * p.h * scale * scale;
+      if (px > 12e6) scale *= Math.sqrt(12e6 / px);   // keep each canvas within phone memory limits
+      var vp = p.page.getViewport({ scale: scale });
+      var c = document.createElement('canvas');
+      c.width = Math.floor(vp.width); c.height = Math.floor(vp.height);
+      p.task = p.page.render({ canvasContext: c.getContext('2d'), viewport: vp });
+      p.task.promise.then(function () {
+        p.task = null;
+        if (g !== gen || !p.vis) { c.width = c.height = 0; if (p.vis) render(p); return; }
+        if (p.canvas) { p.canvas.width = p.canvas.height = 0; p.canvas.remove(); }
+        p.canvas = c; p.el.appendChild(c); p.gen = g;
+      }, function () { p.task = null; });
+    }
+    function current() {
+      var mid = box.scrollTop + box.clientHeight * 0.12, n = 1;
+      for (var i = 0; i < pages.length; i++) { if (pages[i].el.offsetTop <= mid) n = i + 1; else break; }
+      label.textContent = 'Page ' + n + ' of ' + total;
+    }
+    function zoomTo(nz) {
+      nz = Math.max(0, Math.min(ZOOMS.length - 1, nz)); if (nz === z) return;
+      var ry = box.scrollTop / box.scrollHeight, rx = box.scrollWidth > box.clientWidth ? box.scrollLeft / box.scrollWidth : 0.5;
+      z = nz; gen++; layout();
+      box.scrollTop = ry * box.scrollHeight;
+      box.scrollLeft = Math.max(0, rx * box.scrollWidth - (z ? box.clientWidth / 2 : 0));
+      pages.forEach(function (p) { if (p.vis) render(p); });
+      zout.disabled = z === 0; zin.disabled = z === ZOOMS.length - 1;
+      current();
+    }
+    zin.addEventListener('click', function () { zoomTo(z + 1); });
+    zout.addEventListener('click', function () { zoomTo(z - 1); });
+    zout.disabled = true;
+    var tick = 0;
+    box.addEventListener('scroll', function () { if (!tick) tick = requestAnimationFrame(function () { tick = 0; current(); }); }, { passive: true });
+    var lastW = 0;
+    window.addEventListener('resize', function () {
+      var w = width(); if (!pages.length || Math.abs(w - lastW) < 2) return; lastW = w;
+      gen++; layout(); pages.forEach(function (p) { if (p.vis) render(p); });
+    });
+    load().then(function (pdfjs) {
+      return pdfjs.getDocument({ url: v.dataset.src, isEvalSupported: false }).promise;
+    }).then(function (doc) {
+      total = doc.numPages;
+      var got = [];
+      for (var i = 1; i <= total; i++) got.push(doc.getPage(i));
+      return Promise.all(got);
+    }).then(function (list) {
+      box.innerHTML = '';
+      list.forEach(function (pg, i) {
+        var vp = pg.getViewport({ scale: 1 }), el = document.createElement('div');
+        el.className = 'pdfpg'; el.setAttribute('role', 'img'); el.setAttribute('aria-label', 'Page ' + (i + 1) + ' of ' + total);
+        box.appendChild(el);
+        pages.push({ page: pg, el: el, w: vp.width, h: vp.height, gen: -1, vis: false });
+      });
+      lastW = width(); layout(); current();
+      io = new IntersectionObserver(function (es) {
+        es.forEach(function (e) {
+          var p = pages[Array.prototype.indexOf.call(box.children, e.target)];
+          if (!p) return;
+          p.vis = e.isIntersecting;
+          if (p.vis) render(p); else drop(p);
+        });
+      }, { root: box, rootMargin: '120% 0px' });
+      pages.forEach(function (p) { io.observe(p.el); });
+    }).catch(fail);
+  }
+  var start = new IntersectionObserver(function (es) {
+    es.forEach(function (e) { if (e.isIntersecting) { start.unobserve(e.target); setup(e.target); } });
+  }, { rootMargin: '300px 0px' });
+  Array.prototype.forEach.call(views, function (v) { start.observe(v); });
 })();
 </script>
 </body>
