@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="en-IE">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Shotline – Wrecks around Ireland for divers</title>
+<meta name="description" content="A map of charted wrecks around Ireland, filtered by depth for diving: how deep each one is, what it was, how it sank and where it lies.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Kieran Murphy">
+<meta property="og:title" content="Shotline – Wrecks around Ireland for divers">
+<meta property="og:description" content="Charted wrecks around Ireland, filtered by depth for diving.">
+<meta property="og:url" content="https://kieranmurphy.ie/wrecks/">
+<meta property="og:image" content="https://kieranmurphy.ie/images/og/shotline.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Shotline: a shot line running down to a wreck on the seabed">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://kieranmurphy.ie/wrecks/">
+<meta name="theme-color" content="#EAF0EF" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0C1720" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Shotline">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2311243A'/%3E%3Ccircle cx='16' cy='7' r='3.2' fill='%23E06A3B'/%3E%3Cpath d='M16 10v12' stroke='%23EAF0EF' stroke-width='1.8'/%3E%3Cpath d='M6 26h20l-3-4H10z' fill='%23EAF0EF'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=Saira+Condensed:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="../vendor/leaflet/leaflet.css">
+<style>
+/* Shotline: the chart-room look of Swell Window (paper, navy ink, Saira Condensed over Public Sans),
+   with one job: find a wreck you can dive. Map first; a panel beside it on wide screens, a sheet over it on phones.
+   Wreck marks run sand to deep red with depth to the top of the wreck, so the shallow ones read first. */
+:root {
+  --paper: #EAF0EF; --surface: #F7FAF9; --surface-2: #DFE8E8; --ink: #11243A; --ink-2: #4B5E6E; --rule: #C6D3D5;
+  --sea: #2C6C8C; --sea-soft: #D2E4EB; --signal: #B8492A; --signal-soft: #F4DED4;
+  --d1: #F6D77A; --d2: #F2A448; --d3: #E26A36; --d4: #BC3A2C; --d5: #6F1D2B; --du: #9AA6AD; --mark-edge: #0E1E2C;
+  --display: 'Saira Condensed', 'Arial Narrow', 'Roboto Condensed', Arial, sans-serif;
+  --body: 'Public Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  --bar-h: 56px;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #0C1720; --surface: #13222D; --surface-2: #1B2F3C; --ink: #E1E9ED; --ink-2: #93A7B4; --rule: #25394A;
+    --sea: #6DB2D3; --sea-soft: #173544; --signal: #F08A5D; --signal-soft: #3A2419; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #0C1720; --surface: #13222D; --surface-2: #1B2F3C; --ink: #E1E9ED; --ink-2: #93A7B4; --rule: #25394A;
+  --sea: #6DB2D3; --sea-soft: #173544; --signal: #F08A5D; --signal-soft: #3A2419; color-scheme: dark;
+}
+* { box-sizing: border-box; min-width: 0; }
+html, body { height: 100%; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 15px/1.5 var(--body); -webkit-font-smoothing: antialiased; overflow: hidden; }
+[hidden] { display: none !important; }
+a { color: var(--sea); }
+button, input, select { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--sea); outline-offset: 2px; }
+.num { font-variant-numeric: tabular-nums; }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+/* top bar */
+.bar { position: relative; z-index: 1200; height: calc(var(--bar-h) + env(safe-area-inset-top, 0px)); padding: env(safe-area-inset-top, 0px) max(12px, env(safe-area-inset-right, 0px)) 0 max(12px, env(safe-area-inset-left, 0px));
+  display: flex; align-items: center; gap: 10px; background: var(--paper); border-bottom: 1px solid var(--rule); }
+.brand { display: flex; align-items: center; gap: 8px; flex: none; color: var(--ink); text-decoration: none; font: 700 22px/1 var(--display); letter-spacing: .06em; text-transform: uppercase; }
+.brand svg { width: 28px; height: 28px; flex: none; }
+.brand small { font: 500 13px/1 var(--body); letter-spacing: 0; text-transform: none; color: var(--ink-2); margin-left: 4px; }
+.search { position: relative; flex: 1 1 auto; max-width: 420px; margin-left: auto; }
+.search svg { position: absolute; left: 11px; top: 50%; width: 17px; height: 17px; transform: translateY(-50%); color: var(--ink-2); pointer-events: none; }
+.search input { width: 100%; height: 40px; padding: 0 12px 0 36px; border: 1px solid var(--rule); border-radius: 8px; background: var(--surface); font-size: 16px; }
+.search input::placeholder { color: var(--ink-2); }
+.icon-btn { flex: none; display: inline-grid; place-items: center; width: 40px; height: 40px; border: 1px solid var(--rule); border-radius: 8px; background: var(--surface); cursor: pointer; color: var(--ink); text-decoration: none; }
+.icon-btn svg { width: 19px; height: 19px; }
+.icon-btn[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.site-back { flex: none; display: inline-flex; align-items: center; gap: 2px; height: 40px; padding: 0 10px 0 4px; margin-right: 4px; border-right: 1px solid var(--rule);
+  color: var(--ink-2); font-weight: 600; font-size: 14px; text-decoration: none; white-space: nowrap; }
+.site-back svg { width: 20px; height: 20px; flex: none; }
+.site-back:hover { color: var(--ink); }
+.site-back:hover span { text-decoration: underline; }
+@media (max-width: 899px) { .brand small, .site-back span { display: none; } .site-back { padding: 0 6px 0 0; margin-right: 0; } .brand { font-size: 20px; } }
+@media (max-width: 420px) { .brand span { display: none; } }
+</style>
+</head>
+<body>
+<header class="bar">
+  <a class="site-back" href="../" aria-label="Back to kieranmurphy.ie"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>kieranmurphy.ie</span></a>
+  <a class="brand" href="./" aria-label="Shotline, start again">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#11243A"/><circle cx="16" cy="7" r="3.2" fill="#E06A3B"/><path d="M16 10v12" stroke="#EAF0EF" stroke-width="1.8"/><path d="M6 26h20l-3-4H10z" fill="#EAF0EF"/></svg>
+    <span>Shotline</span><small>Wrecks around Ireland</small>
+  </a>
+  <label class="search"><span class="vh">Search wrecks by name</span>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>
+    <input id="q" type="search" placeholder="Search by name" autocomplete="off" enterkeyhint="search">
+  </label>
+  <button class="icon-btn" id="locate" type="button" aria-label="Show wrecks near me" title="Near me">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.4" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
+  </button>
+  <button class="icon-btn" id="about-btn" type="button" aria-label="About the data" title="About the data">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><circle cx="12" cy="7.6" r="1.2" fill="currentColor" stroke="none"/></svg>
+  </button>
+</header>
+
+<style>
+/* layout: filters and panel on the left, map on the right; on phones the map fills the screen */
+.app { position: relative; height: calc(100% - var(--bar-h) - env(safe-area-inset-top, 0px)); height: calc(100dvh - var(--bar-h) - env(safe-area-inset-top, 0px)); display: grid;
+  grid-template-columns: 390px minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); grid-template-areas: "filters map" "panel map"; }
+#filters { grid-area: filters; }
+#panel { grid-area: panel; }
+.mapbox { grid-area: map; position: relative; }
+#map { position: absolute; inset: 0; background: #A9CBDB; }
+@media (max-width: 899px) {
+  .app { display: block; }
+  .mapbox { position: absolute; inset: 0; }
+}
+
+/* filters */
+#filters { padding: 14px 16px 12px; border-right: 1px solid var(--rule); border-bottom: 1px solid var(--rule); background: var(--paper); display: grid; gap: 10px; }
+.f-label { font-size: 12px; font-weight: 700; color: var(--ink-2); margin: 0 0 6px; }
+.seg { display: flex; border: 1px solid var(--rule); border-radius: 9px; background: var(--surface); padding: 3px; gap: 2px; }
+.seg button { flex: 1 1 0; height: 36px; border: 0; border-radius: 6px; background: transparent; font-weight: 600; font-size: 14px; cursor: pointer; white-space: nowrap; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.seg button[aria-checked="true"] { background: var(--ink); color: var(--paper); }
+.toggles { display: flex; flex-wrap: wrap; gap: 6px 16px; }
+.tg { display: inline-flex; align-items: center; gap: 8px; min-height: 32px; font-size: 14px; cursor: pointer; }
+.tg input { width: 18px; height: 18px; margin: 0; accent-color: var(--ink); }
+.tg .n { color: var(--ink-2); font-size: 13px; }
+@media (max-width: 899px) {
+  #filters { position: absolute; z-index: 900; left: 0; right: 0; top: 0; border: 0; padding: 10px max(10px, env(safe-area-inset-left, 0px)) 0; background: transparent; pointer-events: none; display: block; }
+  #filters .f-label { display: none; }
+  #filters .seg { pointer-events: auto; box-shadow: 0 1px 4px rgb(10 25 40 / .18); }
+  #filters .toggles { display: none; }
+}
+</style>
+<main class="app" id="app">
+  <section id="filters" aria-label="Filters">
+    <div>
+      <p class="f-label" id="depth-l">Depth to the top of the wreck</p>
+      <div class="seg" role="radiogroup" aria-labelledby="depth-l" id="depth">
+        <button type="button" role="radio" data-max="20" aria-checked="false">≤20 m</button>
+        <button type="button" role="radio" data-max="30" aria-checked="false">≤30 m</button>
+        <button type="button" role="radio" data-max="40" aria-checked="false">≤40 m</button>
+        <button type="button" role="radio" data-max="60" aria-checked="false">≤60 m</button>
+        <button type="button" role="radio" data-max="999" aria-checked="true">Any</button>
+      </div>
+    </div>
+    <div class="toggles" id="toggles">
+      <label class="tg"><input type="checkbox" id="t-unfound"> Wrecks not yet found <span class="n" id="n-unfound"></span></label>
+      <label class="tg"><input type="checkbox" id="t-snags"> Fishermen's snags <span class="n" id="n-snags"></span></label>
+    </div>
+  </section>
+
+<style>
+/* panel: list, then a wreck's details in the same place */
+#panel { position: relative; display: flex; flex-direction: column; min-height: 0; background: var(--paper); border-right: 1px solid var(--rule); }
+.handle { display: none; }
+.rhead { display: flex; align-items: center; gap: 10px; padding: 10px 16px; border-bottom: 1px solid var(--rule); }
+.rhead h2 { margin: 0; font: 700 20px/1.1 var(--display); letter-spacing: .01em; flex: 1; }
+.rhead h2 .num { font-size: 22px; }
+.rhead select { height: 36px; border: 1px solid var(--rule); border-radius: 8px; background: var(--surface); padding: 0 8px; font-size: 14px; max-width: 46%; }
+.scroller { flex: 1; overflow: auto; overscroll-behavior: contain; }
+#list { list-style: none; margin: 0; padding: 0; }
+#list li { border-bottom: 1px solid var(--rule); content-visibility: auto; contain-intrinsic-size: auto 62px; }
+#list button { width: 100%; display: grid; grid-template-columns: 14px minmax(0, 1fr) auto; column-gap: 12px; align-items: center; padding: 10px 16px; min-height: 60px; border: 0; background: transparent; text-align: left; cursor: pointer; }
+#list button:hover { background: var(--surface); }
+#list .mk { width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid var(--mark-edge); grid-row: 1 / span 2; }
+#list .mk.u { background: #fff !important; border-style: dashed; border-width: 2px; }
+#list .mk.s { width: 8px; height: 8px; justify-self: center; background: #5E6E79; border: 0; }
+#list .nm { font-weight: 600; font-size: 15px; line-height: 1.25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#list .mt { grid-column: 2; font-size: 13px; color: var(--ink-2); line-height: 1.3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#list .dp { grid-column: 3; grid-row: 1 / span 2; text-align: right; font: 600 19px/1 var(--display); font-variant-numeric: tabular-nums; white-space: nowrap; }
+#list .dp small { display: block; font: 500 12px/1.3 var(--body); color: var(--ink-2); }
+.empty { padding: 22px 16px; color: var(--ink-2); }
+.empty button { margin-top: 10px; }
+.more { display: block; width: calc(100% - 32px); margin: 12px 16px 20px; height: 42px; border: 1px solid var(--rule); border-radius: 8px; background: var(--surface); font-weight: 600; cursor: pointer; }
+.pfoot { padding: 14px 16px 22px; font-size: 12.5px; color: var(--ink-2); border-top: 1px solid var(--rule); }
+.pfoot a { color: inherit; }
+@media (max-width: 899px) {
+  #panel { position: absolute; z-index: 1000; left: 0; right: 0; bottom: 0; height: var(--sheet, 104px); border: 0; border-radius: 14px 14px 0 0;
+    box-shadow: 0 -4px 18px rgb(10 25 40 / .2); transition: height .25s ease; padding-bottom: env(safe-area-inset-bottom, 0px); }
+  #panel.dragging { transition: none; }
+  .handle { display: block; width: 100%; height: 26px; border: 0; background: transparent; cursor: grab; touch-action: none; flex: none; position: relative; }
+  .handle::after { content: ""; position: absolute; left: 50%; top: 10px; width: 40px; height: 5px; border-radius: 3px; background: var(--rule); transform: translateX(-50%); }
+  .rhead { padding-top: 0; }
+}
+</style>
+  <section id="panel" aria-label="Wrecks">
+    <button class="handle" id="handle" type="button" aria-label="Show more of the list"></button>
+    <div id="listview" class="lv" style="display:flex;flex-direction:column;min-height:0;flex:1">
+      <div class="rhead">
+        <h2 id="rtitle" aria-live="polite">Loading wrecks…</h2>
+        <label class="vh" for="sort">Sort</label>
+        <select id="sort">
+          <option value="depth">Shallowest first</option>
+          <option value="near">Nearest</option>
+          <option value="year">Oldest first</option>
+          <option value="name">A to Z</option>
+        </select>
+      </div>
+      <div class="scroller" id="lscroll">
+        <ul id="list"></ul>
+        <button class="more" id="more" type="button" hidden>Show more</button>
+        <p class="pfoot">Wreck data: UK Hydrographic Office, Open Government Licence. Seabed: EMODnet Bathymetry. Not for navigation. <a href="#" id="about-link">About the data</a></p>
+      </div>
+    </div>
+
+<style>
+/* detail */
+#detail { flex: 1; overflow: auto; overscroll-behavior: contain; padding: 0 0 28px; }
+.dtop { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; background: var(--paper); border-bottom: 1px solid var(--rule); }
+.back { display: inline-flex; align-items: center; gap: 4px; height: 38px; padding: 0 10px 0 6px; border: 0; border-radius: 8px; background: transparent; font-weight: 600; cursor: pointer; color: var(--ink); }
+.back svg { width: 18px; height: 18px; }
+.dbody { padding: 14px 16px 0; }
+.dbody h1 { margin: 0; font: 700 30px/1.02 var(--display); letter-spacing: .01em; text-wrap: balance; }
+.dsub { margin: 4px 0 0; color: var(--ink-2); }
+.flags { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 0; }
+.flag { font-size: 12.5px; font-weight: 600; padding: 3px 8px; border-radius: 6px; background: var(--surface-2); }
+.flag.warn { background: var(--signal-soft); color: var(--signal); }
+.depths { display: grid; grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); gap: 1px; margin: 16px 0 0; background: var(--rule); border: 1px solid var(--rule); border-radius: 10px; overflow: hidden; }
+.depths div { background: var(--surface); padding: 10px 12px; }
+.depths b { display: block; font: 700 30px/1 var(--display); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.depths span { font-size: 12.5px; color: var(--ink-2); }
+.profile { margin: 10px 0 0; }
+.profile svg { display: block; width: 100%; height: 54px; }
+.note { margin: 16px 0 0; }
+.facts { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 16px; margin: 16px 0 0; padding: 14px 0 0; border-top: 1px solid var(--rule); }
+.facts dt { color: var(--ink-2); font-size: 14px; }
+.facts dd { margin: 0; font-size: 14.5px; }
+.pos { margin: 16px 0 0; padding: 12px 14px; border-radius: 10px; background: var(--surface); border: 1px solid var(--rule); }
+.pos .ddm { font: 600 19px/1.25 var(--display); letter-spacing: .02em; font-variant-numeric: tabular-nums; }
+.pos .dec { font: 13px/1.3 var(--mono); color: var(--ink-2); margin-top: 2px; }
+.pos .rng { font-size: 13.5px; margin-top: 6px; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.btn { display: inline-flex; align-items: center; justify-content: center; height: 40px; padding: 0 14px; border-radius: 8px; border: 1px solid var(--rule); background: var(--paper); font-weight: 600; font-size: 14px; cursor: pointer; text-decoration: none; color: var(--ink); }
+.btn.primary { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+details.rec { margin: 18px 0 0; border-top: 1px solid var(--rule); }
+details.rec summary { cursor: pointer; padding: 12px 0; font-weight: 700; list-style-position: inside; }
+.rec h3 { margin: 6px 0 4px; font-size: 12.5px; font-weight: 700; color: var(--ink-2); }
+.rec pre { margin: 0 0 10px; font: 12px/1.5 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; color: var(--ink); }
+</style>
+    <article id="detail" hidden aria-live="polite"></article>
+  </section>
+
+<style>
+/* map furniture */
+.leaflet-container { font: 13px/1.4 var(--body); background: #A9CBDB; }
+.leaflet-control-attribution { font-size: 10.5px; background: rgb(247 250 249 / .85) !important; }
+.leaflet-bar a, .leaflet-bar a:hover { width: 38px; height: 38px; line-height: 38px; background: var(--surface); color: var(--ink); border-color: var(--rule); }
+.legend { position: absolute; z-index: 800; left: 10px; bottom: 26px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 7px 10px; border-radius: 8px; background: rgb(247 250 249 / .92); color: #11243A; font-size: 12px; box-shadow: 0 1px 3px rgb(10 25 40 / .2); }
+.legend b { font-weight: 700; }
+.legend span { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.legend i { width: 11px; height: 11px; border-radius: 50%; border: 1.2px solid var(--mark-edge); display: inline-block; }
+.layers { position: absolute; z-index: 800; right: 10px; top: 10px; display: flex; flex-direction: column; gap: 6px; align-items: flex-end; }
+.layers .seg { box-shadow: 0 1px 4px rgb(10 25 40 / .2); }
+.layers .seg button { height: 32px; padding: 0 10px; font-size: 13px; }
+.layers .tg { padding: 0 10px; border-radius: 8px; background: rgb(247 250 249 / .92); color: #11243A; box-shadow: 0 1px 3px rgb(10 25 40 / .2); font-size: 13px; min-height: 32px; }
+.scale { padding: 3px 7px 4px; border-radius: 6px; background: rgb(247 250 249 / .9); color: #11243A; font: 500 11.5px/1 var(--body); }
+.scale i { display: block; height: 5px; margin-top: 3px; border: 1.5px solid #11243A; border-top: 0; }
+.wlabel { background: none; border: 0; box-shadow: none; padding: 0 0 0 2px; font: 600 12px/1 var(--body); color: #0E1E2C; text-shadow: 0 0 2px #fff, 0 0 3px #fff, 0 0 4px #fff; }
+.wlabel::before { display: none; }
+.me { width: 16px; height: 16px; border-radius: 50%; background: #1A73E8; border: 3px solid #fff; box-shadow: 0 0 0 1px rgb(0 0 0 / .25); }
+@media (max-width: 899px) {
+  .legend { top: 58px; bottom: auto; left: max(10px, env(safe-area-inset-left, 0px)); padding: 5px 8px; gap: 7px; font-size: 11px; }
+  .legend b { display: none; }
+  .layers { top: 100px; }
+  .leaflet-top.leaflet-left { top: 96px; }
+  .leaflet-bottom { bottom: var(--sheet, 104px); }
+}
+dialog.about { width: min(560px, calc(100vw - 24px)); max-height: calc(100dvh - 40px); border: 1px solid var(--rule); border-radius: 12px; padding: 0; background: var(--paper); color: var(--ink); }
+dialog.about::backdrop { background: rgb(8 18 28 / .55); }
+.about .in { padding: 18px 20px 20px; overflow: auto; }
+.about h2 { margin: 0 0 8px; font: 700 26px/1.05 var(--display); }
+.about h3 { margin: 16px 0 4px; font-size: 15px; }
+.about p { margin: 0 0 8px; }
+.about .close { position: sticky; top: 0; float: right; margin: -6px -8px 0 8px; }
+.toast { position: fixed; z-index: 2000; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); padding: 10px 16px; border-radius: 8px; background: var(--ink); color: var(--paper); font-weight: 600; font-size: 14px; box-shadow: 0 4px 14px rgb(0 0 0 / .25); }
+</style>
+  <div class="mapbox">
+    <div id="map" role="region" aria-label="Map of wrecks"></div>
+    <div class="legend" aria-hidden="true"><b>Top of wreck</b>
+      <span><i style="background:var(--d1)"></i>≤20</span><span><i style="background:var(--d2)"></i>30</span><span><i style="background:var(--d3)"></i>40</span><span><i style="background:var(--d4)"></i>60</span><span><i style="background:var(--d5)"></i>60+ m</span>
+    </div>
+    <div class="layers">
+      <div class="seg" role="radiogroup" aria-label="Background map" id="basemap">
+        <button type="button" role="radio" data-b="sea" aria-checked="true">Seabed</button>
+        <button type="button" role="radio" data-b="osm" aria-checked="false">Map</button>
+      </div>
+      <label class="tg"><input type="checkbox" id="t-marks"> Seamarks</label>
+    </div>
+  </div>
+</main>
+
+<dialog class="about" id="about" aria-labelledby="about-h">
+  <div class="in">
+    <button class="icon-btn close" type="button" id="about-close" aria-label="Close">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    <h2 id="about-h">About Shotline</h2>
+    <p>Shotline maps the wrecks the UK Hydrographic Office has charted around Ireland, within about 30 nautical miles of the coast, and sorts them by how deep you would have to go. Wrecks that have been salvaged or removed are left out.</p>
+    <h3>Depths</h3>
+    <p>Depths are in metres below chart datum, roughly the lowest tide. <b>Top</b> is the least depth over the wreck: the first part of it you reach. <b>Seabed</b> is the general depth around it. Add the height of tide on the day.</p>
+    <h3>Not yet found</h3>
+    <p>Some wrecks are on record from loss reports but were not found when the area was surveyed, so their positions may be miles out. They are hidden unless you turn them on. Fishermen's snags are places where trawls have caught on something unknown on the seabed.</p>
+    <h3>Old wrecks in the Republic</h3>
+    <p>In the Republic of Ireland every wreck more than 100 years old is protected, and diving on one needs a licence from the <a href="https://www.archaeology.ie/about-us/what-we-do/underwater-cultural-heritage/" target="_blank" rel="noopener">National Monuments Service</a>. Shotline marks these.</p>
+    <h3>Sources</h3>
+    <p>Wrecks and obstructions: UK Hydrographic Office, contains public sector information licensed under the <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/" target="_blank" rel="noopener">Open Government Licence v3.0</a>. Seabed: <a href="https://emodnet.ec.europa.eu/en/bathymetry" target="_blank" rel="noopener">EMODnet Bathymetry</a>. Map: © OpenStreetMap contributors. Seamarks: OpenSeaMap.</p>
+    <p><b>Not for navigation.</b> Positions and depths come from survey records of mixed age and accuracy. Plan dives with a current chart and local knowledge.</p>
+  </div>
+</dialog>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script src="../vendor/leaflet/leaflet.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -68,6 +68,10 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .bar .wrap { display: flex; align-items: center; gap: 12px; padding-block: 10px; }
 .brand { font: 700 21px/1 var(--display); letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink); text-decoration: none; display: flex; align-items: center; gap: 8px; flex: none; white-space: nowrap; }
 .brand svg { width: 26px; height: 26px; flex: none; }
+.site-back { flex: none; display: inline-flex; align-items: center; gap: 2px; height: 34px; padding: 0 10px 0 0; border-right: 1px solid var(--rule); color: var(--ink-2); font-weight: 600; font-size: 13px; text-decoration: none; white-space: nowrap; }
+.site-back svg { width: 18px; height: 18px; flex: none; }
+.site-back:hover { color: var(--ink); }
+@media (max-width: 640px) { .site-back span { display: none; } .site-back { padding-right: 6px; } }
 .bar-r { margin-left: auto; display: flex; align-items: center; gap: 8px; min-width: 0; }
 .upd { font-size: 12px; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .icon-btn { border: 1px solid var(--rule); background: var(--surface); border-radius: 8px; height: 34px; min-width: 34px; display: inline-grid; place-items: center; cursor: pointer; padding: 0 8px; }
@@ -236,6 +240,7 @@ textarea { min-height: 80px; resize: vertical; }
 <body>
 <header class="bar">
   <div class="wrap">
+    <a class="site-back" href="../" aria-label="Back to kieranmurphy.ie"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>kieranmurphy.ie</span></a>
     <a class="brand" href="#home" aria-label="Swell Window home">
       <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="currentColor"/><path d="M4 20c4 0 5-6 10-6s5 6 9 6 4-3 5-3" fill="none" stroke="#E36A33" stroke-width="3" stroke-linecap="round"/></svg>
       Swell Window

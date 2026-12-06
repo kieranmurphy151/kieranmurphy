@@ -1,7 +1,8 @@
 # kieranmurphy.ie
 
 Kieran Murphy's personal site: a menu home page, the Pre-Hospital, Surf and UX/UI portfolios,
-and the apps: CPG Drill, Watchkeeping Drill, Elemental, Swell Window (in `surf/`) and Cellar Notes (in `wine/`).
+and the apps: CPG Drill, Watchkeeping Drill, Elemental, Swell Window (in `surf/`), Shotline (in `wrecks/`)
+and Cellar Notes (in `wine/`).
 Plain HTML and CSS, no build step. GitHub Pages serves this folder as it is.
 
 Elemental, Swell Window and Cellar Notes open behind a simple password screen, `gate.js`. Each one loads it

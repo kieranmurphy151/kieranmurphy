@@ -33,6 +33,7 @@
   --elem: #CEC3EE; --elem-ink: #1D1631;
   --swell: #2C6C8C; --swell-ink: #F1F6F7; --swell-hot: #F2894E;
   --wine: #74213A; --wine-ink: #F7EEF1; --wine-pour: #E7A1B3;
+  --wreck: #0E4B57; --wreck-ink: #E9F3F1; --wreck-buoy: #F5A04A;
   --accent: var(--ink);
   --shock: #D9480F; --shock-glow: rgba(217, 72, 15, .55);
   --font: "Bricolage Grotesque", "Segoe UI", system-ui, -apple-system, sans-serif;
@@ -67,7 +68,7 @@ a { color: inherit; }
 .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .sw { display: inline-block; width: .62em; height: .62em; border-radius: 2px; flex: none; }
 .sw-ph { background: var(--ph); } .sw-surf { background: var(--surf); } .sw-ux { background: var(--ink); }
-.sw-cpg { background: var(--cpg); } .sw-watch { background: var(--watch); outline: 1px solid var(--rule); } .sw-elem { background: var(--elem); } .sw-swell { background: var(--swell); } .sw-wine { background: var(--wine); }
+.sw-cpg { background: var(--cpg); } .sw-watch { background: var(--watch); outline: 1px solid var(--rule); } .sw-elem { background: var(--elem); } .sw-swell { background: var(--swell); } .sw-wine { background: var(--wine); } .sw-wreck { background: var(--wreck); }
 
 /* ---------- home: hero ---------- */
 .hero { display: grid; gap: clamp(.6rem, 1.5vw, 1rem); padding-bottom: clamp(1.75rem, 4vw, 3rem); }
@@ -398,7 +399,7 @@ document.addEventListener('error', function (e) {
   <a class="name" href="./">Kieran Murphy</a>
   <nav class="menus" aria-label="Site">
     <div class="navgroup"><a href="pre-hospital-portfolio.html"><span class="sw sw-ph" aria-hidden="true"></span>Pre-Hospital</a><a href="surf-portfolio.html"><span class="sw sw-surf" aria-hidden="true"></span>Surf</a><a href="uxui-portfolio.html"><span class="sw sw-ux" aria-hidden="true"></span>UX/UI</a></div>
-    <div class="navgroup apps"><a href="cpg-drill/"><span class="sw sw-cpg" aria-hidden="true"></span>CPG Drill</a><a href="watchkeeping-drill/"><span class="sw sw-watch" aria-hidden="true"></span>Watchkeeping Drill</a><a href="elemental/"><span class="sw sw-elem" aria-hidden="true"></span>Elemental</a><a href="surf/"><span class="sw sw-swell" aria-hidden="true"></span>Swell Window</a></div>
+    <div class="navgroup apps"><a href="cpg-drill/"><span class="sw sw-cpg" aria-hidden="true"></span>CPG Drill</a><a href="watchkeeping-drill/"><span class="sw sw-watch" aria-hidden="true"></span>Watchkeeping Drill</a><a href="elemental/"><span class="sw sw-elem" aria-hidden="true"></span>Elemental</a><a href="surf/"><span class="sw sw-swell" aria-hidden="true"></span>Swell Window</a><a href="wrecks/"><span class="sw sw-wreck" aria-hidden="true"></span>Shotline</a></div>
   </nav>
 </header>
 <main>

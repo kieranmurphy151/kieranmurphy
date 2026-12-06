@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Kieran Murphy – Paramedic, surf photographer and designer</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="description" content="Kieran Murphy: pre-hospital, surf and UX/UI portfolios, and the CPG Drill, Watchkeeping Drill and Elemental revision apps.">
+<meta name="description" content="Kieran Murphy: pre-hospital, surf and UX/UI portfolios, the CPG Drill, Watchkeeping Drill and Elemental revision apps, and Shotline, a wreck map for divers.">
 <meta property="og:title" content="Kieran Murphy">
-<meta property="og:description" content="Kieran Murphy: pre-hospital, surf and UX/UI portfolios, and the CPG Drill, Watchkeeping Drill and Elemental revision apps.">
+<meta property="og:description" content="Kieran Murphy: pre-hospital, surf and UX/UI portfolios, the CPG Drill, Watchkeeping Drill and Elemental revision apps, and Shotline, a wreck map for divers.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%231F5C47'/%3E%3Cpath d='M6 38h14l4-6 5 18 6-34 5 22h18' fill='none' stroke='%23E9E35A' stroke-width='4.5' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -32,6 +32,7 @@
   --elem: #CEC3EE; --elem-ink: #1D1631;
   --swell: #2C6C8C; --swell-ink: #F1F6F7; --swell-hot: #F2894E;
   --wine: #74213A; --wine-ink: #F7EEF1; --wine-pour: #E7A1B3;
+  --wreck: #0E4B57; --wreck-ink: #E9F3F1; --wreck-buoy: #F5A04A;
   --accent: var(--ink);
   --shock: #D9480F; --shock-glow: rgba(217, 72, 15, .55);
   --font: "Bricolage Grotesque", "Segoe UI", system-ui, -apple-system, sans-serif;
@@ -66,7 +67,7 @@ a { color: inherit; }
 .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .sw { display: inline-block; width: .62em; height: .62em; border-radius: 2px; flex: none; }
 .sw-ph { background: var(--ph); } .sw-surf { background: var(--surf); } .sw-ux { background: var(--ink); }
-.sw-cpg { background: var(--cpg); } .sw-watch { background: var(--watch); outline: 1px solid var(--rule); } .sw-elem { background: var(--elem); } .sw-swell { background: var(--swell); } .sw-wine { background: var(--wine); }
+.sw-cpg { background: var(--cpg); } .sw-watch { background: var(--watch); outline: 1px solid var(--rule); } .sw-elem { background: var(--elem); } .sw-swell { background: var(--swell); } .sw-wine { background: var(--wine); } .sw-wreck { background: var(--wreck); }
 
 /* ---------- home: hero ---------- */
 .hero { display: grid; gap: clamp(.6rem, 1.5vw, 1rem); padding-bottom: clamp(1.75rem, 4vw, 3rem); }
@@ -143,6 +144,7 @@ a.tile:hover { transform: translateY(-3px); }
 .t-elem { --bg: var(--elem); --fg: var(--elem-ink); }
 .t-swell { --bg: var(--swell); --fg: var(--swell-ink); }
 .t-wine { --bg: var(--wine); --fg: var(--wine-ink); }
+.t-wreck { --bg: var(--wreck); --fg: var(--wreck-ink); }
 .bento.apps .tile:last-child:nth-child(odd) { grid-column: 1 / -1; }
 .bento.apps .tile:last-child:nth-child(odd) .art svg { max-height: 11rem; }
 .tile .meta .lockm { display: inline-flex; align-items: center; gap: .35rem; }
@@ -176,6 +178,42 @@ a.tile:hover .draw, a.tile:focus-visible .draw { animation: draw 1.4s ease-out; 
 @keyframes swing { 0%, 100% { transform: rotate(-9deg); } 50% { transform: rotate(9deg); } }
 .hot { animation: hot 2.6s ease-in-out infinite; }
 @keyframes hot { 0%, 100% { opacity: 1; } 50% { opacity: .55; } }
+/* Shotline: a 16 s story. A sailing ship founders in a heavy sea and settles on the bottom; the sea calms;
+   a dive RIB runs in, drops a shot line to the wreck, a diver back-rolls in and follows it down.
+   Without animation the SVG shows the last frame: wreck, line, RIB, diver. */
+.sl-ship, .sl-diver, .sl-rib, .sl-buoy, .sl-line, .sl-storm, .sl-calm, .sl-splash { animation-duration: 16s; animation-iteration-count: infinite; animation-timing-function: linear; }
+.sl-ship { animation-name: sl-ship; }
+@keyframes sl-ship {
+  0% { transform: translate(112px, 50px) rotate(-7deg); opacity: 0; } 2% { opacity: 1; }
+  5% { transform: translate(112px, 48px) rotate(8deg); } 9% { transform: translate(112px, 51px) rotate(-10deg); }
+  13% { transform: translate(112px, 50px) rotate(14deg); } 17% { transform: translate(112px, 60px) rotate(24deg); }
+  22% { transform: translate(112px, 80px) rotate(30deg); animation-timing-function: ease-out; }
+  30% { transform: translate(112px, 121px) rotate(16deg); } 94% { transform: translate(112px, 121px) rotate(16deg); opacity: 1; }
+  98%, 100% { transform: translate(112px, 121px) rotate(16deg); opacity: 0; } }
+.sl-storm { animation-name: sl-storm; } .sl-calm { animation-name: sl-calm; }
+@keyframes sl-storm { 0%, 26% { opacity: 1; } 36%, 94% { opacity: 0; } 100% { opacity: 1; } }
+@keyframes sl-calm { 0%, 26% { opacity: 0; } 36%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.sl-roll { animation: sl-roll 1.6s linear infinite; } .sl-roll.slow { animation-duration: 3.2s; }
+@keyframes sl-roll { from { transform: translateX(0); } to { transform: translateX(40px); } }
+.sl-rib { animation-name: sl-rib; }
+@keyframes sl-rib { 0%, 33% { transform: translate(900px, 53px); opacity: 1; } 46% { transform: translate(186px, 53px); animation-timing-function: ease-out; }
+  94% { transform: translate(186px, 53px); opacity: 1; } 98%, 100% { transform: translate(186px, 53px); opacity: 0; } }
+.sl-bob { animation: sl-bob 1.8s ease-in-out infinite alternate; }
+@keyframes sl-bob { from { transform: translateY(-1.2px) rotate(-2deg); } to { transform: translateY(1.2px) rotate(2deg); } }
+.sl-buoy { animation-name: sl-buoy; }
+@keyframes sl-buoy { 0%, 47% { transform: translate(176px, 46px); opacity: 0; } 48% { opacity: 1; transform: translate(176px, 46px); }
+  50% { transform: translate(150px, 30px); } 52% { transform: translate(124px, 53px); } 94% { transform: translate(124px, 53px); opacity: 1; } 98%, 100% { opacity: 0; transform: translate(124px, 53px); } }
+.sl-line { animation-name: sl-line; }
+@keyframes sl-line { 0%, 52% { stroke-dashoffset: 62; opacity: 0; } 53% { opacity: 1; } 60% { stroke-dashoffset: 0; } 94% { stroke-dashoffset: 0; opacity: 1; } 98%, 100% { opacity: 0; stroke-dashoffset: 0; } }
+.sl-diver { animation-name: sl-diver; }
+@keyframes sl-diver { 0%, 61% { transform: translate(196px, 46px) rotate(0deg); opacity: 0; } 62% { opacity: 1; transform: translate(196px, 46px) rotate(0deg); }
+  65% { transform: translate(200px, 58px) rotate(-170deg); } 68% { transform: translate(190px, 64px) rotate(-210deg); }
+  76% { transform: translate(160px, 78px) rotate(-210deg); } 86% { transform: translate(142px, 96px) rotate(-210deg); }
+  94% { transform: translate(142px, 96px) rotate(-210deg); opacity: 1; } 98%, 100% { opacity: 0; transform: translate(142px, 96px) rotate(-210deg); } }
+.sl-splash { animation-name: sl-splash; transform-box: fill-box; transform-origin: 50% 100%; }
+@keyframes sl-splash { 0%, 64% { opacity: 0; transform: translate(196px, 54px) scale(.4); } 65% { opacity: 1; } 69%, 100% { opacity: 0; transform: translate(196px, 54px) scale(1.3); } }
+.sl-bub { animation: sl-bub 1.5s ease-out infinite; } .sl-bub.b2 { animation-delay: .5s; } .sl-bub.b3 { animation-delay: 1s; }
+@keyframes sl-bub { from { transform: translateY(0); opacity: .9; } to { transform: translateY(-9px); opacity: 0; } }
 /* Cellar Notes: the wine in the glass sways */
 .slosh { animation: slosh 3.4s ease-in-out infinite alternate; }
 @keyframes slosh { from { transform: translateX(-18px); } to { transform: translateX(0); } }
@@ -193,6 +231,8 @@ a.tile:hover .draw, a.tile:focus-visible .draw { animation: draw 1.4s ease-out; 
   .tick { animation: none; transform: none; }
   .orbit { animation: none; }
   .swing, .hot, .slosh, .rise { animation: none; }
+  .sl-ship, .sl-diver, .sl-rib, .sl-buoy, .sl-line, .sl-storm, .sl-calm, .sl-splash, .sl-roll, .sl-bob, .sl-bub { animation: none; }
+  .sl-storm { opacity: 0; } .sl-splash { opacity: 0; }
 }
 
 /* ---------- inner pages ---------- */
@@ -471,7 +511,36 @@ document.addEventListener('error', function (e) {
   <g class="swing"><path d="M172 41 L196 26" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
     <path d="M196 26 l-9 1 l5 7 z" fill="currentColor"/></g>
   <text x="160" y="36" font-size="10" font-weight="700" text-anchor="end" fill="currentColor" fill-opacity=".85">SW 13s</text>
-</svg></div><div class="meta"><span><span class="lockm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.2" fill="currentColor" stroke="none"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg>Surf forecast<span class="vh">, password needed</span></span></span><span class="go">Open</span></div></a></div>
+</svg></div><div class="meta"><span><span class="lockm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.2" fill="currentColor" stroke="none"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg>Surf forecast<span class="vh">, password needed</span></span></span><span class="go">Open</span></div></a><a class="tile t-wreck" href="wrecks/" data-trace="swell"><div class="tt"><h3>Shotline</h3><span class="d">Wrecks around Ireland by depth, for planning dives</span></div><div class="art"><svg viewBox="0 0 320 140" role="img" aria-label="An old sailing ship founders in heavy seas and settles on the seabed; a dive RIB arrives, drops a shot line to the wreck and a diver rolls in and follows it down">
+  <path d="M-680 128 q 20 -4 40 0 t 40 0 t 40 0 t 40 0 t 40 0 t 40 0 t 40 0 t 40 0 t 40 0 t 40 0 t 40 0 t 40 0 t 40 0 t 40 0 t 40 0 t 40 0 t 40 0 t 40 0 t 40 0 t 40 0 t 40 0 t 40 0 t 40 0 t 40 0 t 40 0 t 40 0 t 40 0 t 40 0 t 40 0 t 40 0 t 40 0 t 40 0 t 40 0 t 40 0 t 40 0 t 40 0 t 40 0 t 40 0 t 40 0 t 40 0 t 40 0 t 40 0 V140 H-680 Z" fill="currentColor" fill-opacity=".22"/>
+  <!-- the ship: sails in the storm, founders, settles on the seabed (resting state is the wreck) -->
+  <g class="sl-ship" transform="translate(112 121) rotate(16)">
+    <path d="M-27,-3 L27,-3 L33,-9 L30,-1 L22,8 L-22,8 L-29,-6 Z" fill="currentColor"/>
+    <path d="M-12,-3 V-36 M8,-3 V-32 M27,-5 L40,-12" stroke="currentColor" stroke-width="1.8" fill="none"/>
+    <path d="M-21,-32 h18 l-1,9 h-16 z M-20,-20 h16 l-1,9 h-14 z M-1,-28 h17 l-1,8 h-15 z M0,-17 h15 l-1,8 h-13 z" fill="currentColor" fill-opacity=".8"/>
+  </g>
+  <!-- the diver, following the shot line down (resting state: near the wreck) -->
+  <g class="sl-diver" transform="translate(142 96) rotate(150)">
+    <circle cx="0" cy="-7" r="2.6" fill="currentColor"/><rect x="-2.4" y="-4.5" width="4.8" height="9" rx="2" fill="currentColor"/>
+    <rect x="1.8" y="-4" width="2.6" height="7" rx="1.2" fill="var(--wreck-buoy)"/><path d="M-1.6,4 l-2,6 M1.6,4 l2,6" stroke="currentColor" stroke-width="1.6"/>
+    <g transform="translate(0 -8) rotate(-150)"><g fill="none" stroke="currentColor" stroke-opacity=".8" stroke-width="1"><circle class="sl-bub" cx="0" cy="-4" r="1.6"/><circle class="sl-bub b2" cx="2" cy="-6" r="1.1"/><circle class="sl-bub b3" cx="-1" cy="-7" r="1"/></g></g>
+  </g>
+  <!-- the water itself, over everything below the surface -->
+  <rect x="-680" y="54" width="1680" height="86" fill="currentColor" fill-opacity=".1"/>
+  <!-- shot line and buoy -->
+  <path class="sl-line" d="M124 56 L120 117" fill="none" stroke="currentColor" stroke-width="1.4" stroke-dasharray="62" stroke-dashoffset="0"/>
+  <g class="sl-buoy" transform="translate(124 53)"><circle r="4.6" fill="var(--wreck-buoy)"/></g>
+  <!-- the RIB -->
+  <g class="sl-rib" transform="translate(186 53)"><g class="sl-bob">
+    <path d="M-20,-3 h33 q6,0 6,3 q0,4 -6,4 h-31 q-4,0 -4,-4 z" fill="currentColor"/>
+    <path d="M-18,-3 v-5 h8 v5 M-21,-6 l-3,9" stroke="currentColor" stroke-width="1.6" fill="none"/>
+    <circle cx="4" cy="-7" r="2.4" fill="currentColor"/><path d="M2,-5 h4 v3 h-4z" fill="currentColor"/>
+  </g></g>
+  <!-- seas: heavy swell while the ship goes down, calmer once the RIB arrives -->
+  <g class="sl-storm"><path class="sl-roll" d="M-720 54 q 10 -13 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></g>
+  <g class="sl-calm"><path class="sl-roll slow" d="M-720 54 q 10 -4 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0 t 20 0" fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="2" stroke-linecap="round"/></g>
+  <g class="sl-splash" transform="translate(196 54)" opacity="0"><path d="M-6,0 q-3,-6 -6,-7 M6,0 q3,-6 6,-7 M0,-2 v-8" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round"/></g>
+</svg></div><div class="meta"><span>935 wrecks charted</span><span class="go">Open</span></div></a></div>
   </section>
 </main>
 <footer class="foot">
