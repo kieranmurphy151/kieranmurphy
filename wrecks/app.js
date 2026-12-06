@@ -12,8 +12,16 @@
   var PAGE = 150;
 
   var KEY = 'shotline-v1';
-  var state = { max: 999, unfound: false, snags: false, base: 'sea', marks: false, sort: 'depth' };
-  try { var saved = JSON.parse(localStorage.getItem(KEY) || '{}'); for (var k in saved) if (k in state) state[k] = saved[k]; } catch (e) {}
+  var state = { max: 999, eras: [], lens: [], show: { w: true, u: false, r: false, s: false }, base: 'sea', marks: false, sort: 'depth' };
+  try {
+    var saved = JSON.parse(localStorage.getItem(KEY) || '{}');
+    for (var k in saved) if (k in state) state[k] = saved[k];
+    if (saved.unfound) state.show.u = true;
+    if (saved.snags) state.show.s = true;
+    if (!state.show || typeof state.show !== 'object') state.show = { w: true, u: false, r: false, s: false };
+    if (!Array.isArray(state.eras)) state.eras = [];
+    if (!Array.isArray(state.lens)) state.lens = [];
+  } catch (e) {}
   function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
 
   var D = [], byId = {}, marks = {}, layer, map, sel = null, me = null, meMark = null, shown = PAGE, labels = [], recCache = {};
@@ -33,12 +41,37 @@
     if (m >= 59.9995) { d++; m = 0; } return String(d).padStart(w, '0') + '°' + m.toFixed(3).padStart(6, '0') + '′' + h; }
   function toast(t) { var el = $('toast'); el.textContent = t; el.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(function () { el.hidden = true; }, 2400); }
   function isUnfound(w) { return w.s === 'u'; }
-  function kindLabel(w) { return w.k === 's' ? "Fishermen's snag" : w.k === 'o' ? (w.t || 'Obstruction') : (w.t || 'Wreck'); }
+  function group(w) { return w.k === 's' ? 's' : w.s === 'u' ? 'u' : w.s === 'r' ? 'r' : 'w'; }
+  function lenOf(w) { return w.L || w.sl || null; }
+  var ERAS = [
+    { id: 'p', label: 'Before 1900', t: function (y) { return y != null && y < 1900; } },
+    { id: 'a', label: '1900–1913', t: function (y) { return y >= 1900 && y <= 1913; } },
+    { id: 'w1', label: 'First World War', sub: '1914–18', t: function (y) { return y >= 1914 && y <= 1918; } },
+    { id: 'b', label: '1919–1938', t: function (y) { return y >= 1919 && y <= 1938; } },
+    { id: 'w2', label: 'Second World War', sub: '1939–45', t: function (y) { return y >= 1939 && y <= 1945; } },
+    { id: 'c', label: '1946–1999', t: function (y) { return y >= 1946 && y <= 1999; } },
+    { id: 'd', label: '2000 on', t: function (y) { return y >= 2000; } },
+    { id: 'x', label: 'Date unknown', t: function (y) { return y == null; } }];
+  var LENS = [
+    { id: 's', label: 'Under 20 m', t: function (L) { return L != null && L < 20; } },
+    { id: 'm', label: '20–50 m', t: function (L) { return L >= 20 && L < 50; } },
+    { id: 'l', label: '50–100 m', t: function (L) { return L >= 50 && L < 100; } },
+    { id: 'xl', label: '100 m or more', t: function (L) { return L >= 100; } },
+    { id: 'x', label: 'Length unknown', t: function (L) { return L == null; } }];
+  var SHOWS = [
+    { id: 'w', label: 'Charted wrecks', key: '<span class="key" style="background:var(--d2);border:1.5px solid #0E1E2C"></span>' },
+    { id: 'u', label: 'Wrecks not yet found', key: '<span class="key" style="background:#fff;border:2px dashed #8A969E"></span>' },
+    { id: 'r', label: 'Salvaged or removed', key: '<span class="key" style="background:#fff;border:2px solid #6B7780"></span>' },
+    { id: 's', label: "Fishermen's marks", key: '<span class="key" style="width:8px;height:8px;background:#5E6E79"></span>' }];
+  var byKey = function (arr) { var o = {}; arr.forEach(function (x) { o[x.id] = x; }); return o; };
+  var ERA = byKey(ERAS), LEN = byKey(LENS);
+  function kindLabel(w) { return w.k === 's' ? "Fishermen's mark" : w.k === 'o' ? (w.t || 'Obstruction') : (w.t || 'Wreck'); }
 
-  function visible(w) {
-    if (w.k === 's') { if (!state.snags) return false; }
-    else if (isUnfound(w) && !state.unfound) return false;
-    if (state.max < 999) { var v = depthOf(w); if (v == null || v > state.max) return false; }
+  function visible(w, except) {   // except: leave one filter out, to count what each option would add
+    if (except !== 'show' && !state.show[group(w)]) return false;
+    if (except !== 'depth' && state.max < 999) { var v = depthOf(w); if (v == null || v > state.max) return false; }
+    if (except !== 'era' && state.eras.length && !state.eras.some(function (id) { return ERA[id] && ERA[id].t(w.y); })) return false;
+    if (except !== 'len' && state.lens.length) { var L = lenOf(w); if (!state.lens.some(function (id) { return LEN[id] && LEN[id].t(L); })) return false; }
     return true;
   }
   function matches(w, q) {
@@ -53,6 +86,7 @@
     if (on) r += 3;
     if (w.k === 's') return { radius: r, color: '#fff', weight: 1, fillColor: SNAG, fillOpacity: 1, opacity: 0.9, dashArray: null };
     if (isUnfound(w)) return { radius: r, color: COL[b], weight: on ? 3.5 : 2.2, fillColor: '#fff', fillOpacity: 0.85, opacity: 1, dashArray: '3 2.5' };
+    if (w.s === 'r') return { radius: r, color: on ? '#11243A' : '#6B7780', weight: on ? 3.5 : 2.2, fillColor: '#fff', fillOpacity: 0.75, opacity: 1, dashArray: null };
     return { radius: r, color: on ? '#fff' : EDGE, weight: on ? 3 : 1.25, fillColor: COL[b], fillOpacity: 1, opacity: 1, dashArray: null };
   }
 
@@ -72,7 +106,7 @@
     function setBase(b) {
       if (current) map.removeLayer(current);
       current = bases[b] || bases.sea; current.addTo(map); current.bringToBack();
-      document.querySelectorAll('#basemap button').forEach(function (x) { x.setAttribute('aria-checked', String(x.dataset.b === b)); });
+      document.querySelectorAll('#basemap button, #basemap2 button').forEach(function (x) { x.setAttribute('aria-checked', String(x.dataset.b === b)); });
     }
     Object.keys(bases).forEach(function (b) {
       bases[b].on('tileload', function () { loads++; });
@@ -87,9 +121,10 @@
     }
     setBase(state.base);
     if (state.marks) seamarks.addTo(map);
-    $('t-marks').checked = state.marks;
-    $('basemap').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; state.base = b.dataset.b; save(); setBase(state.base); });
-    $('t-marks').addEventListener('change', function () { state.marks = this.checked; save(); if (state.marks) seamarks.addTo(map); else map.removeLayer(seamarks); });
+    $('t-marks').checked = $('t-marks2').checked = state.marks;
+    ['basemap', 'basemap2'].forEach(function (id) { $(id).addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; state.base = b.dataset.b; save(); setBase(state.base); }); });
+    ['t-marks', 't-marks2'].forEach(function (id) { $(id).addEventListener('change', function () { state.marks = this.checked; $('t-marks').checked = $('t-marks2').checked = state.marks; save();
+      if (state.marks) seamarks.addTo(map); else map.removeLayer(seamarks); }); });
 
     var Scale = L.Control.extend({ options: { position: 'bottomright' },
       onAdd: function (m) { this._d = L.DomUtil.create('div', 'scale'); m.on('zoomend moveend', this._u, this); return this._d; },
@@ -120,17 +155,40 @@
     updateLabels();
   }
   function restyle() { D.forEach(function (w) { marks[w.id].setStyle(markerStyle(w, w.id === sel)); }); if (sel) marks[sel].bringToFront(); }
-  function updateLabels() {
+  function labelText(w) {
+    var n = w.n.replace(/\s*\(.*\)\s*$/, '');
+    return /^Unknown wreck/.test(n) ? n.replace('Unknown wreck', 'Unknown') : n;
+  }
+  function updateLabels() {   // names beside the wrecks once you zoom in, skipping any that would overlap
     labels.forEach(function (m) { m.closeTooltip(); m.unbindTooltip(); m.bindTooltip(esc(byId[m._wid].n), { direction: 'top', offset: [0, -6] }); });
     labels = [];
-    if (!map || map.getZoom() < 11.5) return;
-    var b = map.getBounds(), n = 0;
-    D.forEach(function (w) {
-      if (n >= 60 || w.k === 's' || !layer.hasLayer(marks[w.id]) || !b.contains([w.a, w.o])) return;
-      var m = marks[w.id]; m._wid = w.id; m.unbindTooltip();
-      m.bindTooltip(esc(w.n.replace(/ \((possibly|probably)\)$/, '')), { permanent: true, direction: 'right', offset: [8, 0], className: 'wlabel', interactive: false });
-      labels.push(m); n++;
+    if (!map || map.getZoom() < 9.5) return;
+    var size = map.getSize(), placed = [];
+    var cands = D.filter(function (w) {
+      if (w.k === 's' || !layer.hasLayer(marks[w.id])) return false;
+      var p = map.latLngToContainerPoint([w.a, w.o]);
+      if (p.x < -10 || p.y < -10 || p.x > size.x + 10 || p.y > size.y + 10) return false;
+      w._p = p; return true;
     });
+    cands.sort(function (a, c) {
+      if (a.id === sel) return -1; if (c.id === sel) return 1;
+      var ua = /^Unknown/.test(a.n) ? 1 : 0, uc = /^Unknown/.test(c.n) ? 1 : 0;
+      if (ua !== uc) return ua - uc;
+      var da = depthOf(a), dc = depthOf(c);
+      return (da == null ? 999 : da) - (dc == null ? 999 : dc);
+    });
+    var dots = cands.map(function (w) { return [w._p.x - 6, w._p.y - 6, w._p.x + 6, w._p.y + 6]; });
+    var hit = function (r, q) { return r[0] < q[2] && r[2] > q[0] && r[1] < q[3] && r[3] > q[1]; };
+    for (var i = 0; i < cands.length && labels.length < 250; i++) {
+      var w = cands[i], t = labelText(w), p = w._p;
+      var box = [p.x + 9, p.y - 8, p.x + 13 + t.length * 6.4, p.y + 8];
+      if (placed.some(function (q) { return hit(box, q); })) continue;
+      if (dots.some(function (q, j) { return j !== i && hit(box, q); })) continue;
+      placed.push(box);
+      var m = marks[w.id]; m._wid = w.id; m.unbindTooltip();
+      m.bindTooltip(esc(t), { permanent: true, direction: 'right', offset: [8, 0], className: 'wlabel' + (/^Unknown/.test(w.n) ? ' unk' : ''), interactive: false });
+      labels.push(m);
+    }
   }
 
   /* ---------- list ---------- */
@@ -154,11 +212,13 @@
   }
   function metaLine(w) {
     var bits = [];
-    if (w.k === 's') bits.push("Fishermen's snag");
+    if (w.k === 's') bits.push("Fishermen's mark");
     else {
       bits.push(w.t || (w.k === 'o' ? 'Obstruction' : 'Wreck'));
       if (w.y) bits.push(w.y);
+      if (lenOf(w)) bits.push(Math.round(lenOf(w)) + ' m long');
       if (isUnfound(w)) bits.push('not yet found');
+      else if (w.s === 'r') bits.push('salvaged');
       else if (w.c && w.c !== 'Sank') bits.push(w.c.toLowerCase());
     }
     if (state.sort === 'near' && me) bits.push(nm(me, L.latLng(w.a, w.o)).d.toFixed(1) + ' nm');
@@ -172,6 +232,7 @@
   }
   function dot(w) {
     if (w.k === 's') return '<span class="mk s"></span>';
+    if (w.s === 'r') return '<span class="mk r"></span>';
     var b = band(w);
     return '<span class="mk' + (isUnfound(w) ? ' u' : '') + '" style="' + (isUnfound(w) ? 'border-color:' : 'background:') + COL[b] + '"></span>';
   }
@@ -185,8 +246,10 @@
     var list = $('list');
     if (!n) {
       list.innerHTML = '<li class="empty">' + (q ? 'No wreck by that name with these filters.' : 'No wrecks in this part of the map with these filters.') +
+        (activeCount() || state.max < 999 ? '<br><button class="btn" type="button" id="clear-f">Clear filters</button> ' : '') +
         '<br><button class="btn" type="button" id="zoom-all">Show all of Ireland</button></li>';
       $('zoom-all').onclick = function () { $('q').value = ''; map.fitBounds(IRELAND, { padding: [8, 8] }); drawMarkers(); };
+      if ($('clear-f')) $('clear-f').onclick = function () { $('fclear').click(); };
       $('more').hidden = true; return;
     }
     list.innerHTML = r.slice(0, shown).map(function (w) {
@@ -196,9 +259,51 @@
     $('more').hidden = n <= shown;
     $('more').textContent = 'Show ' + Math.min(PAGE, n - shown) + ' more';
   }
-  function counts() {
-    $('n-unfound').textContent = D.filter(function (w) { return w.k !== 's' && isUnfound(w); }).length;
-    $('n-snags').textContent = D.filter(function (w) { return w.k === 's'; }).length;
+  function count(fn) { var n = 0; for (var i = 0; i < D.length; i++) if (fn(D[i])) n++; return n; }
+  function renderFilters() {   // the Filters panel, with how many wrecks each choice would give
+    $('o-era').innerHTML = ERAS.map(function (e) {
+      var n = count(function (w) { return visible(w, 'era') && e.t(w.y); }), on = state.eras.indexOf(e.id) !== -1;
+      return '<button class="opt" type="button" data-era="' + e.id + '" aria-pressed="' + on + '"' + (n || on ? '' : ' disabled') + '>' + esc(e.label) +
+        (e.sub ? ' <small>' + e.sub + '</small>' : '') + ' <small>' + n + '</small></button>';
+    }).join('');
+    $('o-len').innerHTML = LENS.map(function (e) {
+      var n = count(function (w) { return visible(w, 'len') && e.t(lenOf(w)); }), on = state.lens.indexOf(e.id) !== -1;
+      return '<button class="opt" type="button" data-len="' + e.id + '" aria-pressed="' + on + '"' + (n || on ? '' : ' disabled') + '>' + esc(e.label) + ' <small>' + n + '</small></button>';
+    }).join('');
+    $('o-show').innerHTML = SHOWS.map(function (e) {
+      var n = count(function (w) { return visible(w, 'show') && group(w) === e.id; });
+      return '<label><input type="checkbox" data-show="' + e.id + '"' + (state.show[e.id] ? ' checked' : '') + '>' + e.key + '<span>' + esc(e.label) + '</span><small>' + n + '</small></label>';
+    }).join('');
+    var total = count(function (w) { return visible(w); });
+    $('fapply').textContent = total ? 'Show ' + total + ' ' + (total === 1 ? 'wreck' : 'wrecks') : 'Nothing matches';
+  }
+  function activeCount() {
+    var n = 0; if (state.eras.length) n++; if (state.lens.length) n++;
+    if (!state.show.w || state.show.u || state.show.r || state.show.s) n++;
+    return n;
+  }
+  function renderActive() {   // what's filtered, as chips you can clear one at a time
+    var x = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg>';
+    var chips = [];
+    if (state.eras.length) chips.push(['era', state.eras.map(function (id) { return ERA[id] ? (ERA[id].sub ? ERA[id].sub.replace('–', '–19') : ERA[id].label) : ''; }).join(', ')]);
+    if (state.lens.length) chips.push(['len', state.lens.map(function (id) { return LEN[id] ? LEN[id].label : ''; }).join(', ')]);
+    if (!state.show.w) chips.push(['show-w', 'No charted wrecks']);
+    if (state.show.u) chips.push(['show-u', '+ not yet found']);
+    if (state.show.r) chips.push(['show-r', '+ salvaged']);
+    if (state.show.s) chips.push(['show-s', "+ fishermen's marks"]);
+    $('active').innerHTML = chips.map(function (c) { return '<button class="chip" type="button" data-clear="' + c[0] + '" aria-label="Remove filter: ' + esc(c[1]) + '">' + esc(c[1]) + x + '</button>'; }).join('') +
+      (chips.length > 1 ? '<button class="chip clear" type="button" data-clear="all">Clear all</button>' : '');
+    var n = activeCount(), b = $('fcount'); b.hidden = !n; b.textContent = n;
+    $('fopen').setAttribute('aria-label', 'Filters' + (n ? ', ' + n + ' in use' : ''));
+    renderLegend();
+    requestAnimationFrame(function () { $('app').style.setProperty('--ftop', ($('filters').offsetHeight || 56) + 'px'); });
+  }
+  function renderLegend() {
+    var h = '<b>Top of wreck</b><span><i style="background:var(--d1)"></i>≤20</span><span><i style="background:var(--d2)"></i>30</span><span><i style="background:var(--d3)"></i>40</span><span><i style="background:var(--d4)"></i>60</span><span><i style="background:var(--d5)"></i>60+ m</span>';
+    if (state.show.u) h += '<span><i class="u"></i>not found</span>';
+    if (state.show.r) h += '<span><i class="r"></i>salvaged</span>';
+    if (state.show.s) h += '<span><i class="s"></i>fishermen’s mark</span>';
+    $('legend').innerHTML = h;
   }
 
   /* ---------- detail ---------- */
@@ -218,6 +323,7 @@
     var sub = [kindLabel(w), w.k !== 's' ? w.f : '', w.d ? 'lost ' + w.d : (w.y ? 'lost ' + w.y : '')].filter(Boolean).join(' · ');
     var flags = [];
     if (isUnfound(w)) flags.push('<span class="flag warn">Not found when surveyed: position may be out</span>');
+    else if (w.s === 'r') flags.push('<span class="flag warn">Recorded as salvaged or removed: little or nothing may be left</span>');
     else if (w.ap) flags.push('<span class="flag warn">Approximate position</span>');
     if (w.s === 'h') flags.push('<span class="flag">Protected historic wreck</span>');
     if (w.old) flags.push('<span class="flag warn">Over 100 years old: licence needed to dive</span>');
@@ -285,14 +391,18 @@
     $('rec').addEventListener('toggle', function () { if (this.open) loadRecord(w); });
     try { history.replaceState(null, '', '#w' + id); } catch (e) {}
     if (mobile.matches) setSheet(sheetState === 'full' ? 'full' : 'half');
-    focusOn(w, opt.from === 'map' ? null : Math.max(map.getZoom(), 11));
+    if (opt.from !== 'map') bringIntoView(w);
+    updateLabels();
   }
-  function focusOn(w, zoom) {
-    var z = zoom || map.getZoom();
-    var off = [0, 0];
-    if (mobile.matches) off = [0, sheetPx() / 2];
-    var p = map.project([w.a, w.o], z).add(off);
-    if (zoom || !map.getBounds().pad(-0.15).contains([w.a, w.o]) || mobile.matches) map.setView(map.unproject(p, z), z, { animate: true });
+  function bringIntoView(w) {   // leaves the map alone if the wreck is already in sight
+    var size = map.getSize(), p = map.latLngToContainerPoint([w.a, w.o]);
+    var top = mobile.matches ? ($('filters').offsetHeight || 60) : 0;
+    var bottom = mobile.matches ? size.y - sheetPx() : size.y;
+    var m = 28;
+    if (map.getZoom() >= 8 && p.x > m && p.x < size.x - m && p.y > top + m && p.y < bottom - m) return;
+    var z = Math.max(map.getZoom(), 10);
+    var c = map.project([w.a, w.o], z).add([0, mobile.matches ? (size.y - bottom - top) / 2 : 0]);
+    map.setView(map.unproject(c, z), z, { animate: true });
   }
   function closeDetail() {
     if (sel && marks[sel]) marks[sel].setStyle(markerStyle(byId[sel], false));
@@ -324,34 +434,82 @@
     $('app').style.setProperty('--sheet', sheetPx(st) + 'px');
     $('handle').setAttribute('aria-label', st === 'peek' ? 'Show the list' : 'Show less');
   }
-  (function dragSheet() {
-    var h = $('handle'), panel = $('panel'), y0 = null, px0 = 0, moved = false;
-    h.addEventListener('pointerdown', function (e) { y0 = e.clientY; px0 = panel.getBoundingClientRect().height; moved = false; panel.classList.add('dragging'); h.setPointerCapture(e.pointerId); });
-    h.addEventListener('pointermove', function (e) { if (y0 == null) return; var dy = y0 - e.clientY; if (Math.abs(dy) > 4) moved = true;
-      var px = Math.max(80, Math.min(sheetPx('full'), px0 + dy)); $('app').style.setProperty('--sheet', px + 'px'); });
-    h.addEventListener('pointerup', function (e) {
-      if (y0 == null) return; panel.classList.remove('dragging');
-      var px = panel.getBoundingClientRect().height; y0 = null;
-      if (!moved) { setSheet(sheetState === 'peek' ? 'half' : sheetState === 'half' ? 'full' : 'peek'); return; }
-      var opts = ['peek', 'half', 'full'], best = opts.reduce(function (a, b) { return Math.abs(sheetPx(b) - px) < Math.abs(sheetPx(a) - px) ? b : a; });
-      setSheet(best);
+  (function dragSheet() {   // drag the sheet by its handle or its header; a tap on the handle steps it up or down
+    var panel = $('panel'), app = $('app'), y0 = null, px0 = 0, moved = false, pid = null, src = null, tgt = null;
+    function zone(t) {
+      if (!mobile.matches) return null;
+      if (t.closest('#handle')) return 'handle';
+      if (t.closest('select, input, a, .back, #more')) return null;
+      if (t.closest('.rhead, .dtop')) return 'head';
+      return null;
+    }
+    function end(cancelled) {
+      if (y0 == null) return;
+      panel.classList.remove('dragging');
+      var px = panel.getBoundingClientRect().height;
+      y0 = null; pid = null;
+      if (!moved) {
+        if (!cancelled && src === 'handle') setSheet(sheetState === 'peek' ? 'half' : sheetState === 'half' ? 'full' : 'peek');
+        else if (!cancelled && tgt && tgt.closest('#rtitle')) setSheet(sheetState === 'peek' ? 'half' : 'peek');
+        else setSheet(sheetState);
+        return;
+      }
+      var opts = ['peek', 'half', 'full'];
+      setSheet(opts.reduce(function (a, b) { return Math.abs(sheetPx(b) - px) < Math.abs(sheetPx(a) - px) ? b : a; }));
+    }
+    panel.addEventListener('pointerdown', function (e) {
+      var z = zone(e.target); if (!z || (e.pointerType === 'mouse' && e.button !== 0)) return;
+      y0 = e.clientY; px0 = panel.getBoundingClientRect().height; moved = false; pid = e.pointerId; src = z; tgt = e.target;
+      try { panel.setPointerCapture(pid); } catch (x) {}
     });
+    panel.addEventListener('pointermove', function (e) {
+      if (y0 == null || e.pointerId !== pid) return;
+      var dy = y0 - e.clientY;
+      if (!moved && Math.abs(dy) < 6) return;
+      if (!moved) { moved = true; panel.classList.add('dragging'); }
+      var px = Math.max(80, Math.min(sheetPx('full'), px0 + dy));
+      app.style.setProperty('--sheet', px + 'px');
+      e.preventDefault();
+    });
+    panel.addEventListener('pointerup', function (e) { if (e.pointerId === pid) end(false); });
+    panel.addEventListener('pointercancel', function () { end(true); });
+    panel.addEventListener('lostpointercapture', function () { end(true); });
   })();
 
   /* ---------- controls ---------- */
   function syncControls() {
-    document.querySelectorAll('#depth button').forEach(function (b) { b.setAttribute('aria-checked', String(Number(b.dataset.max) === state.max)); });
-    $('t-unfound').checked = state.unfound; $('t-snags').checked = state.snags; $('sort').value = state.sort;
+    document.querySelectorAll('#depth button, #depth2 button').forEach(function (b) { b.setAttribute('aria-checked', String(Number(b.dataset.max) === state.max)); });
+    $('sort').value = state.sort;
+    if (D.length) { renderActive(); renderFilters(); }
   }
-  function refresh() { save(); shown = PAGE; drawMarkers(); renderList(); }
-  $('depth').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; state.max = Number(b.dataset.max); syncControls(); refresh(); });
+  function refresh() { save(); shown = PAGE; syncControls(); drawMarkers(); renderList(); }
+  ['depth', 'depth2'].forEach(function (id) {
+    $(id).addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; state.max = Number(b.dataset.max); refresh(); });
+  });
+  $('o-era').addEventListener('click', function (e) { var b = e.target.closest('button[data-era]'); if (!b) return; var i = state.eras.indexOf(b.dataset.era);
+    if (i === -1) state.eras.push(b.dataset.era); else state.eras.splice(i, 1); refresh(); });
+  $('o-len').addEventListener('click', function (e) { var b = e.target.closest('button[data-len]'); if (!b) return; var i = state.lens.indexOf(b.dataset.len);
+    if (i === -1) state.lens.push(b.dataset.len); else state.lens.splice(i, 1); refresh(); });
+  $('o-show').addEventListener('change', function (e) { var c = e.target.closest('input[data-show]'); if (!c) return; state.show[c.dataset.show] = c.checked; refresh(); });
+  $('active').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-clear]'); if (!b) return; var c = b.dataset.clear;
+    if (c === 'era' || c === 'all') state.eras = [];
+    if (c === 'len' || c === 'all') state.lens = [];
+    if (c === 'all') state.show = { w: true, u: false, r: false, s: false };
+    else if (c.indexOf('show-') === 0) state.show[c.slice(5)] = c === 'show-w';
+    refresh();
+  });
+  var fd = $('fdlg');
+  $('fopen').addEventListener('click', function () { renderFilters(); if (fd.showModal) fd.showModal(); else fd.setAttribute('open', ''); });
+  $('fclose').addEventListener('click', function () { fd.close(); });
+  $('fapply').addEventListener('click', function () { fd.close(); if (mobile.matches && sheetState === 'peek') setSheet('half'); });
+  $('fclear').addEventListener('click', function () { state.eras = []; state.lens = []; state.max = 999; state.show = { w: true, u: false, r: false, s: false }; refresh(); });
+  fd.addEventListener('click', function (e) { if (e.target === fd) fd.close(); });
   $('depth').addEventListener('keydown', function (e) {
     if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
     var bs = Array.prototype.slice.call(this.querySelectorAll('button')), i = bs.findIndex(function (b) { return b.getAttribute('aria-checked') === 'true'; });
     var n = bs[(i + (e.key === 'ArrowRight' ? 1 : bs.length - 1)) % bs.length]; n.click(); n.focus(); e.preventDefault();
   });
-  $('t-unfound').addEventListener('change', function () { state.unfound = this.checked; refresh(); });
-  $('t-snags').addEventListener('change', function () { state.snags = this.checked; refresh(); });
   $('sort').addEventListener('change', function () { state.sort = this.value; save(); shown = PAGE; renderList(); });
   var qt; $('q').addEventListener('input', function () { clearTimeout(qt); qt = setTimeout(function () { if (sel) closeDetail(); shown = PAGE; drawMarkers(); renderList();
     if (mobile.matches && query()) setSheet('half'); }, 160); });
@@ -380,13 +538,21 @@
   window.addEventListener('resize', function () { setSheet(sheetState); });
   window.addEventListener('hashchange', function () { var m = location.hash.match(/^#w(\d+)$/); if (m && m[1] !== sel) select(m[1], { from: 'link' }); });
 
+  /* ---------- a note for phones, shown until dismissed ---------- */
+  (function phoneNote() {
+    var n = $('phone-note'); if (!n) return;
+    var seen = false; try { seen = localStorage.getItem('shotline-note') === '1'; } catch (e) {}
+    if (!seen && mobile.matches) n.hidden = false;
+    $('note-ok').addEventListener('click', function () { n.hidden = true; try { localStorage.setItem('shotline-note', '1'); } catch (e) {} });
+  })();
+
   /* ---------- start ---------- */
   syncControls(); setSheet('peek');
   initMap();
   fetch('data/wrecks.json').then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (data) {
     D = data; D.forEach(function (w) { byId[w.id] = w; });
-    counts(); buildMarkers(); drawMarkers(); renderList();
+    buildMarkers(); syncControls(); drawMarkers(); renderList();
     var m = location.hash.match(/^#w(\d+)$/);
-    if (m && byId[m[1]]) { var w = byId[m[1]]; if (w.k === 's') state.snags = true; else if (isUnfound(w)) state.unfound = true; syncControls(); drawMarkers(); select(m[1], { from: 'link' }); }
+    if (m && byId[m[1]]) { var w = byId[m[1]]; state.show[group(w)] = true; syncControls(); drawMarkers(); select(m[1], { from: 'link' }); }
   }).catch(function () { $('rtitle').textContent = 'The wreck list couldn’t be loaded. Try again in a moment.'; });
 })();

@@ -7,7 +7,8 @@ A map of the wrecks charted around Ireland, filtered by depth for diving. Plain 
 
 - `data/wrecks.json`: one record per wreck or snag, from the UK Hydrographic Office wrecks and obstructions
   export (October 2026), cut to records nearer Ireland than Britain and within about 30 nautical miles of the
-  coast. Salvaged or removed wrecks, outfall diffusers, cables, containers and similar are left out.
+  coast. Outfall diffusers, cables, containers and similar are left out; salvaged wrecks are kept but hidden until
+  someone turns them on in Filters.
 - `data/records/r0.json` to `r11.json`: the survey history and remarks for each record, split by
   UKHO number modulo 12 so a wreck's history loads only when someone opens it.
 - `data/coast.json`: a plain outline of the coast (GSHHG), drawn only if the map tiles can't load.
@@ -20,7 +21,7 @@ Keys in `wrecks.json`:
 | `n` | Name (title case), or "Unknown wreck, 58 m" etc. |
 | `a`, `o` | Latitude and longitude, WGS84 |
 | `k` | `w` wreck, `o` obstruction, `s` fishermen's snag |
-| `s` | `l` located, `u` not found when surveyed, `h` protected historic site |
+| `s` | `l` located, `u` not found when surveyed, `r` salvaged or removed, `h` protected historic site |
 | `t`, `f` | Vessel type, flag |
 | `y`, `d` | Year lost, date lost |
 | `top`, `sea` | Least depth over it, general seabed depth (metres below chart datum) |
