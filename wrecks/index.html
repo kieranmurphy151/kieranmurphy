@@ -182,6 +182,7 @@ button, input, select { font: inherit; color: inherit; }
 #list .mk.u { background: #fff !important; border-style: dashed; border-width: 2px; }
 #list .mk.s { width: 8px; height: 8px; justify-self: center; background: #5E6E79; border: 0; }
 #list .mk.r { background: #fff !important; border: 2px solid #6B7780; }
+#list .mk.i { background: #F1E6CC; border: 1.5px solid #6B5530; border-radius: 3px; }
 #list .nm { font-weight: 600; font-size: 15px; line-height: 1.25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #list .mt { grid-column: 2; font-size: 13px; color: var(--ink-2); line-height: 1.3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #list .dp { grid-column: 3; grid-row: 1 / span 2; text-align: right; font: 600 19px/1 var(--display); font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -221,7 +222,7 @@ button, input, select { font: inherit; color: inherit; }
         <p class="phone-note" id="phone-note" hidden>Shotline is easier on a laptop or desktop, where the map and the list sit side by side. <button type="button" id="note-ok">Got it</button></p>
         <ul id="list"></ul>
         <button class="more" id="more" type="button" hidden>Show more</button>
-        <p class="pfoot">Wreck data: UK Hydrographic Office, Open Government Licence. Seabed: EMODnet Bathymetry. Not for navigation. <a href="#" id="about-link">About the data</a></p>
+        <p class="pfoot">Wreck data: UK Hydrographic Office (Open Government Licence) and the National Monuments Service Wreck Inventory of Ireland (CC BY 4.0). Seabed: EMODnet Bathymetry. Not for navigation. <a href="#" id="about-link">About the data</a></p>
       </div>
     </div>
 
@@ -258,6 +259,23 @@ details.rec { margin: 18px 0 0; border-top: 1px solid var(--rule); }
 details.rec summary { cursor: pointer; padding: 12px 0; font-weight: 700; list-style-position: inside; }
 .rec h3 { margin: 6px 0 4px; font-size: 12.5px; font-weight: 700; color: var(--ink-2); }
 .rec pre { margin: 0 0 10px; font: 12px/1.5 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; color: var(--ink); }
+.story:empty { display: none; }
+.story { margin: 16px 0 0; }
+.story h2 { margin: 0 0 6px; font: 700 20px/1.1 var(--display); letter-spacing: .01em; }
+.story p { margin: 0 0 10px; }
+.story .facts.inv { margin-top: 10px; }
+.story .src { font-size: 13px; color: var(--ink-2); }
+.story .credit { font-size: 12px; color: var(--ink-2); margin: 8px 0 0; }
+.further { margin: 18px 0 0; padding: 14px 0 0; border-top: 1px solid var(--rule); }
+.further h3 { margin: 0 0 4px; font: 700 20px/1.1 var(--display); letter-spacing: .01em; }
+.further .xnote { margin: 0 0 8px; font-size: 13px; color: var(--ink-2); }
+.xlink { display: block; padding: 10px 12px; margin: 0 0 8px; border: 1px solid var(--rule); border-radius: 10px; background: var(--card, #fff);
+  color: var(--ink); text-decoration: none; min-height: 44px; }
+.xlink:hover { border-color: var(--ink-2); }
+.xlink:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.xlink b { display: flex; align-items: center; gap: 6px; font-size: 15px; }
+.xlink b svg { width: 14px; height: 14px; flex: none; color: var(--ink-2); }
+.xlink span { display: block; margin-top: 2px; font-size: 13.5px; color: var(--ink-2); line-height: 1.35; }
 </style>
     <article id="detail" hidden aria-live="polite"></article>
   </section>
@@ -284,6 +302,7 @@ details.rec summary { cursor: pointer; padding: 12px 0; font-weight: 700; list-s
 .legend i.u { background: #fff; border: 2px dashed var(--du); }
 .legend i.r { background: #fff; border: 2px solid #6B7780; }
 .legend i.s { width: 7px; height: 7px; background: #5E6E79; border: 0; }
+.legend i.i { background: #F1E6CC; border: 1.5px solid #6B5530; border-radius: 3px; }
 @media (max-width: 899px) {
   .legend { top: calc(var(--ftop, 56px) + 6px); bottom: auto; left: max(10px, env(safe-area-inset-left, 0px)); right: 10px; width: fit-content; padding: 5px 8px; gap: 4px 8px; font-size: 11px; }
   .legend b { display: none; }
@@ -323,10 +342,14 @@ dialog.about::backdrop { background: rgb(8 18 28 / .55); }
     <p>Depths are in metres below chart datum, roughly the lowest tide. <b>Top</b> is the least depth over the wreck: the first part of it you reach. <b>Seabed</b> is the general depth around it. Add the height of tide on the day.</p>
     <h3>Not yet found</h3>
     <p>Some wrecks are on record from loss reports but were not found when the area was surveyed, so their positions may be miles out. They are hidden unless you turn them on in Filters, as are wrecks recorded as salvaged or removed. Fishermen's marks are places where trawls have snagged on something unknown on the seabed: often worth a look with a sounder.</p>
+    <h3>Other recorded wrecks</h3>
+    <p>The National Monuments Service's Wreck Inventory of Ireland has positions for some losses the UKHO doesn't chart, mostly older ones. Turn them on under Filters. Many of these positions come from loss reports rather than surveys, so treat them as a place to start looking.</p>
+    <h3>Read more</h3>
+    <p>Each wreck links to <a href="https://irishwrecksonline.net/" target="_blank" rel="noopener">Irish Wrecks On-Line</a>, <a href="https://www.irishwrecks.ie/" target="_blank" rel="noopener">Irish Wrecks</a> and the National Monuments Service’s <a href="https://www.archaeology.ie/underwater-archaeology/wreck-viewer" target="_blank" rel="noopener">Wreck Viewer</a>, which have much more on many of them. Their information stays on their sites.</p>
     <h3>Old wrecks in the Republic</h3>
     <p>In the Republic of Ireland every wreck more than 100 years old is protected, and diving on one needs a licence from the <a href="https://www.archaeology.ie/about-us/what-we-do/underwater-cultural-heritage/" target="_blank" rel="noopener">National Monuments Service</a>. Shotline marks these.</p>
     <h3>Sources</h3>
-    <p>Wrecks and obstructions: UK Hydrographic Office, contains public sector information licensed under the <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/" target="_blank" rel="noopener">Open Government Licence v3.0</a>. Seabed: <a href="https://emodnet.ec.europa.eu/en/bathymetry" target="_blank" rel="noopener">EMODnet Bathymetry</a>. Map: © OpenStreetMap contributors. Seamarks: OpenSeaMap.</p>
+    <p>Wrecks and obstructions: UK Hydrographic Office, contains public sector information licensed under the <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/" target="_blank" rel="noopener">Open Government Licence v3.0</a>. Histories, places of loss and the other recorded wrecks: <a href="https://data.gov.ie/dataset/national-monuments-service-wreck-inventory-of-ireland" target="_blank" rel="noopener">Wreck Inventory of Ireland</a>, National Monuments Service, licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> (June 2024 export, matched to the UKHO records by name, date and position). Seabed: <a href="https://emodnet.ec.europa.eu/en/bathymetry" target="_blank" rel="noopener">EMODnet Bathymetry</a>. Map: © OpenStreetMap contributors. Seamarks: OpenSeaMap.</p>
     <p>It works on a phone, but it's easier on a laptop or desktop, where the map and the list sit side by side.</p>
     <p><b>Not for navigation.</b> Positions and depths come from survey records of mixed age and accuracy. Plan dives with a current chart and local knowledge.</p>
   </div>
@@ -355,6 +378,7 @@ dialog.fdlg::backdrop { background: rgb(8 18 28 / .45); }
 .shows label { display: grid; grid-template-columns: 22px 18px minmax(0, 1fr) auto; align-items: center; gap: 10px; min-height: 44px; cursor: pointer; font-size: 15px; }
 .shows input { width: 20px; height: 20px; margin: 0; accent-color: var(--ink); }
 .shows small { color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.shows em { display: block; font-style: normal; font-size: 12.5px; color: var(--ink-2); line-height: 1.3; }
 .shows .key { width: 14px; height: 14px; border-radius: 50%; justify-self: center; }
 .ffoot { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 18px; border-top: 1px solid var(--rule); background: var(--paper); }
 .ffoot .link { border: 0; background: none; color: var(--sea); font-weight: 600; font-size: 15px; cursor: pointer; padding: 8px 2px; text-decoration: underline; text-underline-offset: 3px; }

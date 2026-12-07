@@ -12,13 +12,13 @@
   var PAGE = 150;
 
   var KEY = 'shotline-v1';
-  var state = { max: 999, eras: [], lens: [], show: { w: true, u: false, r: false, s: false }, base: 'sea', marks: false, sort: 'depth' };
+  var state = { max: 999, eras: [], lens: [], show: { w: true, u: false, r: false, s: false, i: false }, base: 'sea', marks: false, sort: 'depth' };
   try {
     var saved = JSON.parse(localStorage.getItem(KEY) || '{}');
     for (var k in saved) if (k in state) state[k] = saved[k];
     if (saved.unfound) state.show.u = true;
     if (saved.snags) state.show.s = true;
-    if (!state.show || typeof state.show !== 'object') state.show = { w: true, u: false, r: false, s: false };
+    if (!state.show || typeof state.show !== 'object') state.show = { w: true, u: false, r: false, s: false, i: false };
     if (!Array.isArray(state.eras)) state.eras = [];
     if (!Array.isArray(state.lens)) state.lens = [];
   } catch (e) {}
@@ -41,7 +41,7 @@
     if (m >= 59.9995) { d++; m = 0; } return String(d).padStart(w, '0') + '°' + m.toFixed(3).padStart(6, '0') + '′' + h; }
   function toast(t) { var el = $('toast'); el.textContent = t; el.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(function () { el.hidden = true; }, 2400); }
   function isUnfound(w) { return w.s === 'u'; }
-  function group(w) { return w.k === 's' ? 's' : w.s === 'u' ? 'u' : w.s === 'r' ? 'r' : 'w'; }
+  function group(w) { return w.k === 's' ? 's' : w.s === 'u' ? 'u' : w.s === 'r' ? 'r' : w.s === 'i' ? 'i' : 'w'; }
   function lenOf(w) { return w.L || w.sl || null; }
   var ERAS = [
     { id: 'p', label: 'Before 1900', t: function (y) { return y != null && y < 1900; } },
@@ -62,7 +62,8 @@
     { id: 'w', label: 'Charted wrecks', key: '<span class="key" style="background:var(--d2);border:1.5px solid #0E1E2C"></span>' },
     { id: 'u', label: 'Wrecks not yet found', key: '<span class="key" style="background:#fff;border:2px dashed #8A969E"></span>' },
     { id: 'r', label: 'Salvaged or removed', key: '<span class="key" style="background:#fff;border:2px solid #6B7780"></span>' },
-    { id: 's', label: "Fishermen's marks", key: '<span class="key" style="width:8px;height:8px;background:#5E6E79"></span>' }];
+    { id: 's', label: "Fishermen's marks", key: '<span class="key" style="width:8px;height:8px;background:#5E6E79"></span>' },
+    { id: 'i', label: 'Other recorded wrecks', note: 'In the Wreck Inventory of Ireland but not charted: positions often approximate', key: '<span class="key" style="background:#F1E6CC;border:1.5px solid #6B5530;border-radius:3px"></span>' }];
   var byKey = function (arr) { var o = {}; arr.forEach(function (x) { o[x.id] = x; }); return o; };
   var ERA = byKey(ERAS), LEN = byKey(LENS);
   function kindLabel(w) { return w.k === 's' ? "Fishermen's mark" : w.k === 'o' ? (w.t || 'Obstruction') : (w.t || 'Wreck'); }
@@ -76,7 +77,7 @@
   }
   function matches(w, q) {
     if (!q) return true;
-    return (w.n + ' ' + (w.t || '') + ' ' + (w.cg || '') + ' ' + (w.rt || '') + ' ' + (w.by || '')).toLowerCase().indexOf(q) !== -1;
+    return (w.n + ' ' + (w.al || '') + ' ' + (w.t || '') + ' ' + (w.cg || '') + ' ' + (w.rt || '') + ' ' + (w.by || '') + ' ' + (w.wn || '')).toLowerCase().indexOf(q) !== -1;
   }
 
   /* ---------- map ---------- */
@@ -87,6 +88,7 @@
     if (w.k === 's') return { radius: r, color: '#fff', weight: 1, fillColor: SNAG, fillOpacity: 1, opacity: 0.9, dashArray: null };
     if (isUnfound(w)) return { radius: r, color: COL[b], weight: on ? 3.5 : 2.2, fillColor: '#fff', fillOpacity: 0.85, opacity: 1, dashArray: '3 2.5' };
     if (w.s === 'r') return { radius: r, color: on ? '#11243A' : '#6B7780', weight: on ? 3.5 : 2.2, fillColor: '#fff', fillOpacity: 0.75, opacity: 1, dashArray: null };
+    if (w.s === 'i') return { radius: Math.max(3.5, r - 1), color: on ? '#fff' : '#6B5530', weight: on ? 3 : 1.5, fillColor: w.sea != null ? COL[b] : '#F1E6CC', fillOpacity: 1, opacity: 1, dashArray: null };
     return { radius: r, color: on ? '#fff' : EDGE, weight: on ? 3 : 1.25, fillColor: COL[b], fillOpacity: 1, opacity: 1, dashArray: null };
   }
 
@@ -219,6 +221,7 @@
       if (lenOf(w)) bits.push(Math.round(lenOf(w)) + ' m long');
       if (isUnfound(w)) bits.push('not yet found');
       else if (w.s === 'r') bits.push('salvaged');
+      else if (w.s === 'i') bits.push('Wreck Inventory');
       else if (w.c && w.c !== 'Sank') bits.push(w.c.toLowerCase());
     }
     if (state.sort === 'near' && me) bits.push(nm(me, L.latLng(w.a, w.o)).d.toFixed(1) + ' nm');
@@ -233,6 +236,7 @@
   function dot(w) {
     if (w.k === 's') return '<span class="mk s"></span>';
     if (w.s === 'r') return '<span class="mk r"></span>';
+    if (w.s === 'i') return '<span class="mk i"' + (w.sea != null ? ' style="background:' + COL[band(w)] + '"' : '') + '></span>';
     var b = band(w);
     return '<span class="mk' + (isUnfound(w) ? ' u' : '') + '" style="' + (isUnfound(w) ? 'border-color:' : 'background:') + COL[b] + '"></span>';
   }
@@ -272,14 +276,15 @@
     }).join('');
     $('o-show').innerHTML = SHOWS.map(function (e) {
       var n = count(function (w) { return visible(w, 'show') && group(w) === e.id; });
-      return '<label><input type="checkbox" data-show="' + e.id + '"' + (state.show[e.id] ? ' checked' : '') + '>' + e.key + '<span>' + esc(e.label) + '</span><small>' + n + '</small></label>';
+      return '<label><input type="checkbox" data-show="' + e.id + '"' + (state.show[e.id] ? ' checked' : '') + '>' + e.key + '<span>' + esc(e.label) +
+        (e.note ? '<em>' + esc(e.note) + '</em>' : '') + '</span><small>' + n + '</small></label>';
     }).join('');
     var total = count(function (w) { return visible(w); });
     $('fapply').textContent = total ? 'Show ' + total + ' ' + (total === 1 ? 'wreck' : 'wrecks') : 'Nothing matches';
   }
   function activeCount() {
     var n = 0; if (state.eras.length) n++; if (state.lens.length) n++;
-    if (!state.show.w || state.show.u || state.show.r || state.show.s) n++;
+    if (!state.show.w || state.show.u || state.show.r || state.show.s || state.show.i) n++;
     return n;
   }
   function renderActive() {   // what's filtered, as chips you can clear one at a time
@@ -291,6 +296,7 @@
     if (state.show.u) chips.push(['show-u', '+ not yet found']);
     if (state.show.r) chips.push(['show-r', '+ salvaged']);
     if (state.show.s) chips.push(['show-s', "+ fishermen's marks"]);
+    if (state.show.i) chips.push(['show-i', '+ other recorded wrecks']);
     $('active').innerHTML = chips.map(function (c) { return '<button class="chip" type="button" data-clear="' + c[0] + '" aria-label="Remove filter: ' + esc(c[1]) + '">' + esc(c[1]) + x + '</button>'; }).join('') +
       (chips.length > 1 ? '<button class="chip clear" type="button" data-clear="all">Clear all</button>' : '');
     var n = activeCount(), b = $('fcount'); b.hidden = !n; b.textContent = n;
@@ -303,6 +309,7 @@
     if (state.show.u) h += '<span><i class="u"></i>not found</span>';
     if (state.show.r) h += '<span><i class="r"></i>salvaged</span>';
     if (state.show.s) h += '<span><i class="s"></i>fishermen’s mark</span>';
+    if (state.show.i) h += '<span><i class="i"></i>other recorded</span>';
     $('legend').innerHTML = h;
   }
 
@@ -324,6 +331,7 @@
     var flags = [];
     if (isUnfound(w)) flags.push('<span class="flag warn">Not found when surveyed: position may be out</span>');
     else if (w.s === 'r') flags.push('<span class="flag warn">Recorded as salvaged or removed: little or nothing may be left</span>');
+    else if (w.s === 'i') flags.push('<span class="flag warn">Not charted by the UKHO' + (/GSI|INFOMAR|National Monuments|side-scan|survey|UKHO/i.test(w.ps || '') ? '' : ': position may be approximate') + '</span>');
     else if (w.ap) flags.push('<span class="flag warn">Approximate position</span>');
     if (w.s === 'h') flags.push('<span class="flag">Protected historic wreck</span>');
     if (w.old) flags.push('<span class="flag warn">Over 100 years old: licence needed to dive</span>');
@@ -348,8 +356,9 @@
     }
     add('Seabed', w.bt);
     add('Recorded', w.fy ? (w.ly && w.ly !== w.fy ? w.fy + ' to ' + w.ly : String(w.fy)) : '');
-    add('Position from', ({ 'Differential Global Positioning System': 'Differential GPS', 'Global Positioning System': 'GPS' })[w.pm] || w.pm);
-    add('UKHO number', w.id);
+    add('Position from', ({ 'Differential Global Positioning System': 'Differential GPS', 'Global Positioning System': 'GPS' })[w.pm] || w.pm || w.ps);
+    if (w.s !== 'i') add('UKHO number', w.id);
+    add('Wreck Inventory no.', w.wn);
     var link = location.origin + location.pathname + '#w' + w.id;
     var rng = me ? nm(me, L.latLng(w.a, w.o)) : null;
     return '<div class="dtop"><button class="back" id="back" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>' +
@@ -357,7 +366,9 @@
       '<div class="dbody"><h1>' + esc(w.n) + '</h1>' + (sub ? '<p class="dsub">' + esc(sub) + '</p>' : '') +
       (flags.length ? '<div class="flags">' + flags.join('') + '</div>' : '') +
       (dep.length ? '<div class="depths">' + dep.join('') + '</div>' : '<p class="dsub" style="margin-top:14px">No depth on record.</p>') + profile(w) +
+      (w.al ? '<p class="dsub">Also recorded as ' + esc(w.al) + '</p>' : '') +
       (w.nt ? '<p class="note">' + esc(w.nt) + '</p>' : '') +
+      '<section class="story" id="story" aria-live="polite"></section>' +
       (f.length ? '<dl class="facts">' + f.join('') + '</dl>' : '') +
       '<div class="pos"><div class="ddm">' + ddm(w.a, 'N', 'S', 2) + '&ensp;' + ddm(w.o, 'E', 'W', 3) + '</div>' +
       '<div class="dec">' + w.a.toFixed(5) + ', ' + w.o.toFixed(5) + '</div>' +
@@ -365,9 +376,39 @@
       '<div class="actions"><button class="btn primary" type="button" id="copy">Copy position</button>' +
       '<button class="btn" type="button" id="share" data-link="' + esc(link) + '">Share</button>' +
       '<a class="btn" href="https://www.google.com/maps/search/?api=1&query=' + w.a + ',' + w.o + '" target="_blank" rel="noopener">Google Maps</a></div></div>' +
-      '<details class="rec" id="rec"><summary>UKHO record</summary>' +
-      (w.ls ? '<h3>Loss</h3><pre>' + esc(w.ls) + '</pre>' : '') + '<div id="rec-more"><p class="dsub">Loading survey history…</p></div></details></div>';
+      (w.s !== 'i' ? '<details class="rec" id="rec"><summary>UKHO record</summary>' +
+        (w.ls ? '<h3>Loss</h3><pre>' + esc(w.ls) + '</pre>' : '') + '<div id="rec-more"><p class="dsub">Loading survey history…</p></div></details>' : '') +
+      further(w) + '</div>';
   }
+  /* ---------- links to other wreck sites ---------- */
+  var IWO = 'https://irishwrecksonline.net/';
+  var IWO_AREA = { AntrimNorth: 'North Antrim', AntrimSouth: 'South Antrim', BelfastLough: 'Belfast Lough', Maidens: 'the Maidens',
+    Rathlin: 'Rathlin', DonegalNorth: 'North Donegal', DonegalWestSouth: 'South and West Donegal', DownNorth: 'North Down',
+    DownSouth: 'South Down', StrangfordLough: 'Strangford Lough', MayoNorth: 'North Mayo', MayoWest: 'West Mayo',
+    SligoLeitrim: 'Sligo and Leitrim', Louth: 'Louth and Meath' };
+  function searchName(w) {   // the plainest form of the name, for pasting into another site's search
+    var n = (w.al || w.n).replace(/\(.*?\)/g, ' ').replace(/^(HMS|HMT|HMY|SS|RMS|MV|USS|PS)\s+/i, '').replace(/\s+/g, ' ').trim();
+    return /^unknown/i.test(n) ? '' : n;
+  }
+  function xlink(href, title, sub, copy) {
+    return '<a class="xlink" href="' + esc(href) + '" target="_blank" rel="noopener"' + (copy ? ' data-copy="' + esc(copy) + '"' : '') + '><b>' + title +
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></b>' +
+      '<span>' + sub + '</span></a>';
+  }
+  function further(w) {
+    var nm = searchName(w), q = nm ? '“' + esc(nm) + '”' : '', h = '', m = /^(\w+?)List([A-G]?)$/.exec(w.iw || '');
+    var county = w.co ? 'Co. ' + w.co.replace('/', ' and ') : '';
+    if (w.iw && !m) h += xlink(IWO + 'details/' + w.iw + '.htm', 'Irish Wrecks On-Line', 'Its own page on their site');
+    else if (m) h += xlink(IWO + 'Lists/' + w.iw + '.htm', 'Irish Wrecks On-Line',
+      'In their ' + esc(IWO_AREA[m[1]] || m[1]) + ' list' + (m[2] ? ' ' + m[2] : '') + ', under “' + esc(w.iwn || searchName({ n: w.n })) + '”', w.iwn || searchName({ n: w.n }));
+    else h += xlink(IWO + 'Lists/WreckListsIndex.htm', 'Irish Wrecks On-Line', county ? 'Look in their ' + esc(county) + ' lists' : 'Their lists by county', nm);
+    h += nm ? xlink('https://www.irishwrecks.ie/ByName', 'Irish Wrecks', 'Search their database for ' + q, nm)
+      : xlink('https://www.irishwrecks.ie/Grid_Search', 'Irish Wrecks', 'Search their database by area');
+    h += xlink('https://dahg.maps.arcgis.com/apps/webappviewer/index.html?id=89e50518e5f4437abfa6284ff39fd640&center=' + w.o.toFixed(4) + ',' + w.a.toFixed(4) + '&level=13',
+      'Wreck Viewer', 'The National Monuments Service map, opened at this ' + (w.wn ? 'wreck. It’s ' + esc(w.wn) + ' there' : 'position'), w.wn || '');
+    return '<div class="further"><h3>More about this wreck</h3>' + (nm ? '<p class="xnote">Tapping a link also copies the name or number to search for there.</p>' : '') + h + '</div>';
+  }
+
   function select(id, opt) {
     opt = opt || {};
     var w = byId[id]; if (!w) return;
@@ -388,7 +429,13 @@
       if (navigator.share) navigator.share({ title: w.n + ' – Shotline', url: url }).catch(function () {});
       else (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(function () { toast('Link copied'); }, function () { toast(url); });
     };
-    $('rec').addEventListener('toggle', function () { if (this.open) loadRecord(w); });
+    Array.prototype.forEach.call(dv.querySelectorAll('a[data-copy]'), function (a) {
+      a.addEventListener('click', function () {
+        var t = a.dataset.copy;
+        if (navigator.clipboard) navigator.clipboard.writeText(t).then(function () { toast('Copied “' + t + '”: paste it into their search'); }, function () {});
+      });
+    });
+    loadRecord(w);
     try { history.replaceState(null, '', '#w' + id); } catch (e) {}
     if (mobile.matches) setSheet(sheetState === 'full' ? 'full' : 'half');
     if (opt.from !== 'map') bringIntoView(w);
@@ -410,16 +457,29 @@
     try { history.replaceState(null, '', location.pathname); } catch (e) {}
     drawMarkers(); renderList();
   }
-  function loadRecord(w) {
-    var c = Number(w.id) % 12, box = $('rec-more');
+  function loadRecord(w) {   // the Wreck Inventory history and the UKHO survey history, from the record files
+    var c = w.ch != null ? w.ch : Number(w.id) % 12;
     var show = function (data) {
-      var r = data[w.id] || {}; if (!box || !document.body.contains(box)) return;
-      box.innerHTML = (r.rem ? '<h3>Remarks</h3><pre>' + esc(r.rem) + '</pre>' : '') + (r.log ? '<h3>Survey history</h3><pre>' + esc(r.log) + '</pre>' : '') ||
+      if (sel !== w.id) return;
+      var r = data[w.id] || {}, st = $('story'), box = $('rec-more');
+      if (st) {
+        var h = '';
+        if (r.wd) h += '<h2>History</h2><p>' + esc(r.wd) + '</p>';
+        var inv = [];
+        if (r.wp) inv.push('<dt>Place of loss</dt><dd>' + esc(r.wp) + '</dd>');
+        if (r.wdt && r.wdt !== 'Unknown') inv.push('<dt>Date of loss</dt><dd>' + esc(r.wdt) + '</dd>');
+        if (r.wc && r.wc !== 'Unknown') inv.push('<dt>Recorded as</dt><dd>' + esc(r.wc) + '</dd>');
+        if (r.ws) inv.push('<dt>Sources</dt><dd class="src">' + esc(r.ws) + '</dd>');
+        if (inv.length) h += (r.wd ? '' : '<h2>Wreck Inventory of Ireland</h2>') + '<dl class="facts inv">' + inv.join('') + '</dl>';
+        if (h) h += '<p class="credit">From the Wreck Inventory of Ireland, National Monuments Service, licensed under CC BY 4.0.</p>';
+        st.innerHTML = h;
+      }
+      if (box) box.innerHTML = (r.rem ? '<h3>Remarks</h3><pre>' + esc(r.rem) + '</pre>' : '') + (r.log ? '<h3>Survey history</h3><pre>' + esc(r.log) + '</pre>' : '') ||
         '<p class="dsub">No survey history on record.</p>';
     };
     if (recCache[c]) return show(recCache[c]);
     fetch('data/records/r' + c + '.json').then(function (r) { return r.json(); }).then(function (d) { recCache[c] = d; show(d); })
-      .catch(function () { box.innerHTML = '<p class="dsub">Survey history could not be loaded.</p>'; });
+      .catch(function () { var box = $('rec-more'); if (box) box.innerHTML = '<p class="dsub">The record could not be loaded.</p>'; });
   }
 
   /* ---------- phone sheet ---------- */
@@ -495,7 +555,7 @@
     var b = e.target.closest('button[data-clear]'); if (!b) return; var c = b.dataset.clear;
     if (c === 'era' || c === 'all') state.eras = [];
     if (c === 'len' || c === 'all') state.lens = [];
-    if (c === 'all') state.show = { w: true, u: false, r: false, s: false };
+    if (c === 'all') state.show = { w: true, u: false, r: false, s: false, i: false };
     else if (c.indexOf('show-') === 0) state.show[c.slice(5)] = c === 'show-w';
     refresh();
   });
@@ -503,7 +563,7 @@
   $('fopen').addEventListener('click', function () { renderFilters(); if (fd.showModal) fd.showModal(); else fd.setAttribute('open', ''); });
   $('fclose').addEventListener('click', function () { fd.close(); });
   $('fapply').addEventListener('click', function () { fd.close(); if (mobile.matches && sheetState === 'peek') setSheet('half'); });
-  $('fclear').addEventListener('click', function () { state.eras = []; state.lens = []; state.max = 999; state.show = { w: true, u: false, r: false, s: false }; refresh(); });
+  $('fclear').addEventListener('click', function () { state.eras = []; state.lens = []; state.max = 999; state.show = { w: true, u: false, r: false, s: false, i: false }; refresh(); });
   fd.addEventListener('click', function (e) { if (e.target === fd) fd.close(); });
   $('depth').addEventListener('keydown', function (e) {
     if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
@@ -536,7 +596,7 @@
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && sel && !(dlg.open)) closeDetail(); });
   mobile.addEventListener('change', function () { setSheet(sheetState); map.invalidateSize(); });
   window.addEventListener('resize', function () { setSheet(sheetState); });
-  window.addEventListener('hashchange', function () { var m = location.hash.match(/^#w(\d+)$/); if (m && m[1] !== sel) select(m[1], { from: 'link' }); });
+  window.addEventListener('hashchange', function () { var m = location.hash.match(/^#w([A-Za-z0-9]+)$/); if (m && m[1] !== sel) select(m[1], { from: 'link' }); });
 
   /* ---------- a note for phones, shown until dismissed ---------- */
   (function phoneNote() {
@@ -552,7 +612,7 @@
   fetch('data/wrecks.json').then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (data) {
     D = data; D.forEach(function (w) { byId[w.id] = w; });
     buildMarkers(); syncControls(); drawMarkers(); renderList();
-    var m = location.hash.match(/^#w(\d+)$/);
+    var m = location.hash.match(/^#w([A-Za-z0-9]+)$/);
     if (m && byId[m[1]]) { var w = byId[m[1]]; state.show[group(w)] = true; syncControls(); drawMarkers(); select(m[1], { from: 'link' }); }
   }).catch(function () { $('rtitle').textContent = 'The wreck list couldn’t be loaded. Try again in a moment.'; });
 })();

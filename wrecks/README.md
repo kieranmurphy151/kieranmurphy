@@ -9,8 +9,12 @@ A map of the wrecks charted around Ireland, filtered by depth for diving. Plain 
   export (October 2026), cut to records nearer Ireland than Britain and within about 30 nautical miles of the
   coast. Outfall diffusers, cables, containers and similar are left out; salvaged wrecks are kept but hidden until
   someone turns them on in Filters.
-- `data/records/r0.json` to `r11.json`: the survey history and remarks for each record, split by
-  UKHO number modulo 12 so a wreck's history loads only when someone opens it.
+- Wreck Inventory of Ireland (National Monuments Service, June 2024 export, CC BY 4.0): matched to the UKHO
+  records by name, year and position, adding the written history, place of loss and sources where the inventory
+  has them. Inventory wrecks with a position that the UKHO doesn't chart are added as `s: "i"` (hidden until
+  someone turns on "Other recorded wrecks").
+- `data/records/r0.json` to `r15.json`: each record's longer text (UKHO survey history and remarks, Wreck
+  Inventory history and sources), split into 16 files (`ch` in the record) so it loads only when someone opens it.
 - `data/coast.json`: a plain outline of the coast (GSHHG), drawn only if the map tiles can't load.
 
 Keys in `wrecks.json`:
@@ -21,7 +25,7 @@ Keys in `wrecks.json`:
 | `n` | Name (title case), or "Unknown wreck, 58 m" etc. |
 | `a`, `o` | Latitude and longitude, WGS84 |
 | `k` | `w` wreck, `o` obstruction, `s` fishermen's snag |
-| `s` | `l` located, `u` not found when surveyed, `r` salvaged or removed, `h` protected historic site |
+| `s` | `l` located, `u` not found when surveyed, `r` salvaged or removed, `h` protected historic site, `i` Wreck Inventory only |
 | `t`, `f` | Vessel type, flag |
 | `y`, `d` | Year lost, date lost |
 | `top`, `sea` | Least depth over it, general seabed depth (metres below chart datum) |
@@ -36,5 +40,11 @@ Keys in `wrecks.json`:
 | `c`, `by`, `lv`, `bu`, `rt` | How it was lost, attacking U-boat, lives lost, year built, route: read from the loss text |
 | `ls` | The UKHO loss text, as written |
 | `nt` | A short note, where one has been written (Tramore to Hook Head so far) |
+| `wn`, `al` | Wreck Inventory number, and the inventory's spelling of the name where it differs |
+| `ps` | Where an inventory-only position came from |
+| `ch` | Which `records/rN.json` file holds the longer text |
+| `co` | The coastal county the wreck lies off |
+| `iw` | Its page on Irish Wrecks On-Line: a page name under `details/`, or the county list it appears in (`Lists/…List.htm`). Links only: nothing from that site is copied |
+| `iwn` | Irish Wrecks On-Line's spelling of the name, where it differs |
 
 The UKHO updates the export every quarter. Licence: Open Government Licence v3.0. Not for navigation.
