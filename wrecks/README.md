@@ -49,6 +49,9 @@ Keys in `wrecks.json`:
 | `dv` | Known dive site: on Irish Wrecks On-Line's list of dived wrecks, or named in dive guides |
 | `nf` | The UKHO charts it unnamed; the name comes from the Wreck Inventory (`inv`) or a position match with Irish Wrecks On-Line (`iwo`) |
 | `pl` | Where it was lost, for wrecks added from dive records |
+| `dvl`, `lx` | A local divers' mark or name, and a note explaining it |
+| `cp` | The UKHO charted position, where the map shows local divers' mark instead |
+| `op`, `nwid`, `orid` | An older charted position, and links between it and the surveyed wreck divers use |
 | `iq` | The identity isn't confirmed: `probably` or `possibly`. The name then ends in a question mark |
 
 The UKHO updates the export every quarter. Licence: Open Government Licence v3.0. Not for navigation.

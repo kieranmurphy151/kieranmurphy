@@ -211,7 +211,7 @@
       var w = cands[i], t = labelText(w), p = w._p;
       var box = [p.x + 9, p.y - 8, p.x + 13 + t.length * 6.4, p.y + 8];
       if (placed.some(function (q) { return hit(box, q); })) continue;
-      if (dots.some(function (q, j) { return j !== i && hit(box, q); })) continue;
+      if (w.id !== sel && dots.some(function (q, j) { return j !== i && hit(box, q); })) continue;   // the open wreck always gets its name
       placed.push(box);
       var m = marks[w.id]; m._wid = w.id; m.unbindTooltip();
       m.bindTooltip(esc(t), { permanent: true, direction: 'right', offset: [8, 0], className: 'wlabel' + (/^Unknown/.test(w.n) ? ' unk' : ''), interactive: true });
@@ -302,7 +302,7 @@
       return '<button class="opt" type="button" data-len="' + e.id + '" aria-pressed="' + on + '"' + (n || on ? '' : ' disabled') + '>' + esc(e.label) + ' <small>' + n + '</small></button>';
     }).join('');
     var ndv = count(function (w) { return visible(w, 'dv') && w.dv; });
-    $('o-show').innerHTML = '<label class="dvopt"><input type="checkbox" data-dv' + (state.dv ? ' checked' : '') + '><span class="key dvk"></span><span>Known dive sites only' +
+    $('o-show').innerHTML = '<label class="dvopt"><input type="checkbox" data-dv' + (state.dv ? ' checked' : '') + '><svg class="dvk" viewBox="0 0 24 16" aria-hidden="true"><path d="M.75.75H11.5v14.5H.75Z" fill="#fff"/><path d="M11.5.75H23.25L18.4 8l4.85 7.25H11.5Z" fill="#1D4FA3"/><path d="M.75.75H23.25L18.4 8l4.85 7.25H.75Z" fill="none" stroke="#0E1E2C" stroke-width="1.1" stroke-linejoin="round"/></svg><span>Known dive sites only' +
       '<em>Wrecks divers are known to visit, from Irish Wrecks On-Line’s dived wrecks and dive guides</em></span><small>' + ndv + '</small></label>' + SHOWS.map(function (e) {
       var n = count(function (w) { return visible(w, 'show') && group(w) === e.id; });
       return '<label><input type="checkbox" data-show="' + e.id + '"' + (state.show[e.id] ? ' checked' : '') + '>' + e.key + '<span>' + esc(e.label) +
@@ -312,7 +312,7 @@
     $('fapply').textContent = total ? 'Show ' + total + ' ' + (total === 1 ? 'wreck' : 'wrecks') : 'Nothing matches';
   }
   function activeCount() {
-    var n = 0; if (state.eras.length) n++; if (state.lens.length) n++;
+    var n = 0; if (state.eras.length) n++; if (state.lens.length) n++; if (state.dv) n++;
     if (!state.show.w || state.show.u || state.show.r || state.show.s || state.show.i) n++;
     return n;
   }
@@ -321,6 +321,7 @@
     var chips = [];
     if (state.eras.length) chips.push(['era', state.eras.map(function (id) { return ERA[id] ? (ERA[id].sub ? ERA[id].sub.replace('–', '–19') : ERA[id].label) : ''; }).join(', ')]);
     if (state.lens.length) chips.push(['len', state.lens.map(function (id) { return LEN[id] ? LEN[id].label : ''; }).join(', ')]);
+    if (state.dv) chips.push(['dv', 'Known dive sites only']);
     if (!state.show.w) chips.push(['show-w', 'No charted wrecks']);
     if (state.show.u) chips.push(['show-u', '+ not yet found']);
     if (state.show.r) chips.push(['show-r', '+ salvaged']);
@@ -329,7 +330,6 @@
     $('active').innerHTML = chips.map(function (c) { return '<button class="chip" type="button" data-clear="' + c[0] + '" aria-label="Remove filter: ' + esc(c[1]) + '">' + esc(c[1]) + x + '</button>'; }).join('') +
       (chips.length > 1 ? '<button class="chip clear" type="button" data-clear="all">Clear all</button>' : '');
     var n = activeCount(), b = $('fcount'); b.hidden = !n; b.textContent = n;
-    $('dvq').setAttribute('aria-pressed', String(!!state.dv));
     $('fopen').setAttribute('aria-label', 'Filters' + (n ? ', ' + n + ' in use' : ''));
     renderLegend();
     requestAnimationFrame(function () { $('app').style.setProperty('--ftop', ($('filters').offsetHeight || 56) + 'px'); });
@@ -391,6 +391,8 @@
     add('Recorded', w.fy ? (w.ly && w.ly !== w.fy ? w.fy + ' to ' + w.ly : String(w.fy)) : '');
     add('Position from', ({ 'Differential Global Positioning System': 'Differential GPS', 'Global Positioning System': 'GPS' })[w.pm] || w.pm || w.ps);
     if (w.s !== 'i' && w.s !== 'd') add('UKHO number', w.id);
+    add('Older UKHO record', w.orid);
+    if (w.cp) add('UKHO charted position', ddm(w.cp[0], 'N', 'S', 2) + ' ' + ddm(w.cp[1], 'E', 'W', 3));
     add('Wreck Inventory no.', w.wn);
     var link = location.origin + location.pathname + '#w' + w.id;
     var rng = me ? nm(me, L.latLng(w.a, w.o)) : null;
@@ -401,7 +403,8 @@
       (dep.length ? '<div class="depths">' + dep.join('') + '</div>' : '<p class="dsub" style="margin-top:14px">No depth on record.</p>') + profile(w) +
       (w.iq ? '<p class="dsub">' + (w.iq === 'probably' ? 'Probably' : 'Possibly') + ' the ' + esc(w.n.replace(/\?.*$/, '')) + ', but not confirmed.</p>' : '') +
       (w.al ? '<p class="dsub">Also recorded as ' + esc(w.al) + '</p>' : '') +
-      (w.nf ? '<p class="dsub">The UKHO charts this as an unnamed wreck. The name comes from ' + (w.nf === 'inv' ? 'the Wreck Inventory of Ireland' : 'its position on Irish Wrecks On-Line') + '.</p>' : '') +
+      (w.nf && w.nf !== 'local' ? '<p class="dsub">The UKHO charts this as an unnamed wreck. The name comes from ' + (w.nf === 'inv' ? 'the Wreck Inventory of Ireland' : 'its position on Irish Wrecks On-Line') + '.</p>' : '') +
+      (w.lx ? '<p class="dsub">' + esc(w.lx) + (w.nwid && byId[w.nwid] ? ' <a href="#w' + esc(w.nwid) + '">Go to the ' + esc(byId[w.nwid].n.replace(/\?.*$/, '')) + '</a>' : '') + '</p>' : '') +
       (w.nt ? '<p class="note">' + esc(w.nt) + '</p>' : '') +
       '<section class="story" id="story" aria-live="polite"></section>' +
       (f.length ? '<dl class="facts">' + f.join('') + '</dl>' : '') +
@@ -597,7 +600,6 @@
     else if (c.indexOf('show-') === 0) state.show[c.slice(5)] = c === 'show-w';
     refresh();
   });
-  $('dvq').addEventListener('click', function () { state.dv = !state.dv; refresh(); if (state.dv && mobile.matches && sheetState === 'peek') setSheet('half'); });
   var fd = $('fdlg');
   $('fopen').addEventListener('click', function () { renderFilters(); if (fd.showModal) fd.showModal(); else fd.setAttribute('open', ''); });
   $('fclose').addEventListener('click', function () { fd.close(); });
