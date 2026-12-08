@@ -13,6 +13,8 @@ A map of the wrecks charted around Ireland, filtered by depth for diving. Plain 
   records by name, year and position, adding the written history, place of loss and sources where the inventory
   has them. Inventory wrecks with a position that the UKHO doesn't chart are added as `s: "i"` (hidden until
   someone turns on "Other recorded wrecks").
+- `data/land.json`: county borders (Ordnance Survey Ireland, CC BY 4.0, and OSNI, OGL, via Brendan O'Dowd's boundary files), county names, and towns and villages of 500 people or more (GeoNames, CC BY 4.0). Drawn over the seabed map; the street map has its own.
+- `data/coast.json`: the backup coastline used if map tiles fail to load. Ireland's comes from the same survey boundaries.
 - `data/records/r0.json` to `r15.json`: each record's longer text (UKHO survey history and remarks, Wreck
   Inventory history and sources), split into 16 files (`ch` in the record) so it loads only when someone opens it.
 - `data/coast.json`: a plain outline of the coast (GSHHG), drawn only if the map tiles can't load.

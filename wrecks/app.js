@@ -24,6 +24,7 @@
   } catch (e) {}
   function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
 
+  var wreckBoxes = [], drawLandRef = function () {};
   var D = [], byId = {}, marks = {}, layer, map, sel = null, me = null, meMark = null, shown = PAGE, labels = [], recCache = {};
   var mobile = window.matchMedia('(max-width: 899px)');
   var touch = window.matchMedia('(pointer: coarse)').matches;
@@ -113,27 +114,73 @@
     var bases = {
       sea: L.tileLayer('https://tiles.emodnet-bathymetry.eu/2020/baselayer/web_mercator/{z}/{x}/{y}.png',
         { maxNativeZoom: 15, maxZoom: 17, attribution: 'Seabed © <a href="https://emodnet.ec.europa.eu/en/bathymetry">EMODnet Bathymetry</a> · Wrecks © UKHO (OGL)' }),
+      sea2: L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Ocean/World_Ocean_Base/MapServer/tile/{z}/{y}/{x}',   // backup seabed map
+        { maxNativeZoom: 13, maxZoom: 17, attribution: 'Seabed © Esri, GEBCO, NOAA, Garmin, HERE and others · Wrecks © UKHO (OGL)' }),
       osm: L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',
         { maxZoom: 17, attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · Wrecks © UKHO (OGL)' })
     };
     var seamarks = L.tileLayer('https://tiles.openseamap.org/seamark/{z}/{x}/{y}.png', { maxZoom: 17, attribution: 'Seamarks © OpenSeaMap' });
-    var current = null, loads = 0, errors = 0, fallback = null;
+    var current = null, loads = 0, errors = 0, fallback = null, seaBackup = false;
     function setBase(b) {
       if (current) map.removeLayer(current);
-      current = bases[b] || bases.sea; current.addTo(map); current.bringToBack();
+      current = b === 'sea' && seaBackup ? bases.sea2 : bases[b] || bases.sea; current.addTo(map); current.bringToBack(); drawLand();
       document.querySelectorAll('#basemap button, #basemap2 button').forEach(function (x) { x.setAttribute('aria-checked', String(x.dataset.b === b)); });
     }
     Object.keys(bases).forEach(function (b) {
       bases[b].on('tileload', function () { loads++; });
-      bases[b].on('tileerror', function () { errors++; if (errors >= 4 && loads === 0) useOutline(); });
+      bases[b].on('tileerror', function () { errors++; if (errors >= 4 && loads === 0) tilesFailed(); });
     });
+    function tilesFailed() {   // EMODnet not loading: try the backup seabed map before falling back to the outline
+      if (current === bases.sea && !seaBackup) { seaBackup = true; errors = 0; setBase('sea'); return; }
+      useOutline();
+    }
     function useOutline() {   // tiles blocked or down: draw the coast from our own outline so the map still reads
       if (fallback) return;
-      fallback = true;
+      fallback = true; $('tilenote').hidden = false;
       fetch('data/coast.json').then(function (r) { return r.json(); }).then(function (g) {
-        L.geoJSON(g, { interactive: false, style: { color: '#7F8C83', weight: 1, fillColor: '#EDEAE0', fillOpacity: 1 } }).addTo(map).bringToBack();
+        map.createPane('coast'); map.getPane('coast').style.zIndex = 250; map.getPane('coast').style.pointerEvents = 'none';
+        L.geoJSON(g, { pane: 'coast', renderer: L.canvas({ pane: 'coast', padding: 0.5 }), interactive: false,
+          style: { color: '#7F8C83', weight: 1, fillColor: '#EDEAE0', fillOpacity: 1 } }).addTo(map);
       }).catch(function () {});
+      drawLand();
     }
+    /* land detail over the seabed map: county borders, county names, towns and villages (the street map has its own) */
+    map.createPane('land'); map.getPane('land').style.zIndex = 380; map.getPane('land').style.pointerEvents = 'none';
+    var landR = L.canvas({ pane: 'land', padding: 0.5 }), land = null, borderLine = null, placeNames = L.layerGroup().addTo(map);
+    function drawLand() {
+      if (!land || !map) return;
+      var z = map.getZoom(), on = state.base === 'sea' || fallback;
+      if (!borderLine) borderLine = L.polyline(land.borders, { renderer: landR, pane: 'land', color: '#55625C', weight: 1.1, opacity: 0.75, dashArray: '5 4', interactive: false });
+      if (on && z >= 7) { if (!map.hasLayer(borderLine)) borderLine.addTo(map); } else if (map.hasLayer(borderLine)) map.removeLayer(borderLine);
+      placeNames.clearLayers();
+      if (!on) return;
+      var b = map.getBounds().pad(0.05), taken = wreckBoxes.slice(), dots = [];
+      if (z >= 9) layer.eachLayer(function (m) { var q = map.latLngToContainerPoint(m.getLatLng()); dots.push([q.x - 6, q.y - 6, q.x + 6, q.y + 6]); });
+      var over = function (r, list) { return list.some(function (q) { return r[0] < q[2] && r[2] > q[0] && r[1] < q[3] && r[3] > q[1]; }); };
+      var free = function (r, small) { return !over(r, taken) && !(small && over(r, dots)); };   // big towns can sit beside wreck dots
+      var put = function (ll, cls, html, w, h, ax) {
+        placeNames.addLayer(L.marker(ll, { pane: 'land', interactive: false, keyboard: false,
+          icon: L.divIcon({ className: cls, html: html, iconSize: [w, h], iconAnchor: [ax, h / 2] }) }));
+      };
+      var min = z >= 11 ? 0 : z >= 10 ? 1000 : z >= 9 ? 2500 : z >= 8 ? 8000 : z >= 7 ? 25000 : 150000, n = 0;
+      for (var i = 0; i < land.towns.length && n < 140; i++) {
+        var t = land.towns[i]; if (t[3] < min) break;
+        if (!b.contains([t[1], t[2]])) continue;
+        var p = map.latLngToContainerPoint([t[1], t[2]]), big = t[3] >= 20000, w = t[0].length * (big ? 7.4 : 6.6) + 12;
+        var r = [p.x - 4, p.y - 8, p.x + w, p.y + 8], l = [p.x - w, p.y - 8, p.x + 4, p.y + 8], left = false;
+        var small = t[3] < 5000;
+        if (!free(r, small)) { if (free(l, small)) { r = l; left = true; } else continue; }
+        taken.push(r); n++;
+        put([t[1], t[2]], 'town' + (big ? ' big' : '') + (left ? ' left' : ''), left ? esc(t[0]) + '<i></i>' : '<i></i>' + esc(t[0]), w, 16, left ? w - 3 : 3);
+      }
+      if (z >= 7.5 && z < 11) land.counties.forEach(function (c) {
+        if (!b.contains([c[1], c[2]])) return;
+        var p = map.latLngToContainerPoint([c[1], c[2]]), w = c[0].length * 8 + 14, r = [p.x - w / 2, p.y - 9, p.x + w / 2, p.y + 9];
+        if (!free(r)) return; taken.push(r); put([c[1], c[2]], 'cname', esc(c[0]), w, 18, w / 2);
+      });
+    }
+    drawLandRef = drawLand;
+    fetch('data/land.json').then(function (r) { return r.json(); }).then(function (d) { land = d; drawLand(); }).catch(function () {});
     setBase(state.base);
     if (state.marks) seamarks.addTo(map);
     $('t-marks').checked = $('t-marks2').checked = state.marks;
@@ -187,8 +234,8 @@
   }
   function updateLabels() {   // names beside the wrecks once you zoom in, skipping any that would overlap
     labels.forEach(function (m) { m.closeTooltip(); m.unbindTooltip(); if (!touch) m.bindTooltip(esc(byId[m._wid].n), { direction: 'top', offset: [0, -6], className: 'wtip' }); });
-    labels = [];
-    if (!map || map.getZoom() < 8.5) return;
+    labels = []; wreckBoxes = [];
+    if (!map || map.getZoom() < 8.5) return drawLandRef();
     var few = map.getZoom() < 9.5;   // between 8.5 and 9.5, only the known dive sites get names
     var size = map.getSize(), placed = [];
     var cands = D.filter(function (w) {
@@ -212,11 +259,12 @@
       var box = [p.x + 9, p.y - 8, p.x + 13 + t.length * 6.4, p.y + 8];
       if (placed.some(function (q) { return hit(box, q); })) continue;
       if (w.id !== sel && dots.some(function (q, j) { return j !== i && hit(box, q); })) continue;   // the open wreck always gets its name
-      placed.push(box);
+      placed.push(box); wreckBoxes.push(box);
       var m = marks[w.id]; m._wid = w.id; m.unbindTooltip();
       m.bindTooltip(esc(t), { permanent: true, direction: 'right', offset: [8, 0], className: 'wlabel' + (/^Unknown/.test(w.n) ? ' unk' : ''), interactive: true });
       labels.push(m);
     }
+    drawLandRef();
   }
 
   /* ---------- list ---------- */

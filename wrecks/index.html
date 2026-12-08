@@ -229,7 +229,7 @@ button, input, select { font: inherit; color: inherit; }
         <p class="phone-note" id="phone-note" hidden>Shotline is easier on a laptop or desktop, where the map and the list sit side by side. <button type="button" id="note-ok">Got it</button></p>
         <ul id="list"></ul>
         <button class="more" id="more" type="button" hidden>Show more</button>
-        <p class="pfoot">Wreck data: UK Hydrographic Office (Open Government Licence) and the National Monuments Service Wreck Inventory of Ireland (CC BY 4.0). Seabed: EMODnet Bathymetry. Not for navigation. <a href="#" id="about-link">About the data</a></p>
+        <p class="pfoot">Wreck data: UK Hydrographic Office (Open Government Licence) and the National Monuments Service Wreck Inventory of Ireland (CC BY 4.0). Seabed: EMODnet Bathymetry. County borders and the Irish coastline: Ordnance Survey Ireland (Tailte Éireann, CC BY 4.0) and OSNI (Open Government Licence). Towns: GeoNames (CC BY 4.0). Not for navigation. <a href="#" id="about-link">About the data</a></p>
       </div>
     </div>
 
@@ -332,6 +332,7 @@ dialog.about::backdrop { background: rgb(8 18 28 / .55); }
 </style>
   <div class="mapbox">
     <div id="map" role="region" aria-label="Map of wrecks"></div>
+      <p class="tilenote" id="tilenote" role="status" hidden>The seabed map can’t load here, so this is a plain outline of the coast.</p>
     <div class="legend" id="legend" aria-hidden="true"></div>
     <div class="layers">
       <div class="seg" role="radiogroup" aria-label="Background map" id="basemap">
@@ -364,7 +365,7 @@ dialog.about::backdrop { background: rgb(8 18 28 / .55); }
     <h3>Old wrecks in the Republic</h3>
     <p>In the Republic of Ireland every wreck more than 100 years old is protected, and diving on one needs a licence from the <a href="https://www.archaeology.ie/about-us/what-we-do/underwater-cultural-heritage/" target="_blank" rel="noopener">National Monuments Service</a>. Shotline marks these.</p>
     <h3>Sources</h3>
-    <p>Wrecks and obstructions: UK Hydrographic Office, contains public sector information licensed under the <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/" target="_blank" rel="noopener">Open Government Licence v3.0</a>. Histories, places of loss and the other recorded wrecks: <a href="https://data.gov.ie/dataset/national-monuments-service-wreck-inventory-of-ireland" target="_blank" rel="noopener">Wreck Inventory of Ireland</a>, National Monuments Service, licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> (June 2024 export, matched to the UKHO records by name, date and position). Seabed: <a href="https://emodnet.ec.europa.eu/en/bathymetry" target="_blank" rel="noopener">EMODnet Bathymetry</a>. Map: © OpenStreetMap contributors. Seamarks: OpenSeaMap.</p>
+    <p>Wrecks and obstructions: UK Hydrographic Office, contains public sector information licensed under the <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/" target="_blank" rel="noopener">Open Government Licence v3.0</a>. Histories, places of loss and the other recorded wrecks: <a href="https://data.gov.ie/dataset/national-monuments-service-wreck-inventory-of-ireland" target="_blank" rel="noopener">Wreck Inventory of Ireland</a>, National Monuments Service, licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> (June 2024 export, matched to the UKHO records by name, date and position). Seabed: <a href="https://emodnet.ec.europa.eu/en/bathymetry" target="_blank" rel="noopener">EMODnet Bathymetry</a>, with Esri's ocean basemap (Esri, GEBCO, NOAA and others) as a backup if EMODnet doesn't load. Map: © OpenStreetMap contributors. County borders and the Irish coastline: Ordnance Survey Ireland (Tailte Éireann), licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, and OSNI, under the Open Government Licence. Towns and villages: <a href="https://www.geonames.org/" target="_blank" rel="noopener">GeoNames</a> (CC BY 4.0). Seamarks: OpenSeaMap.</p>
     <p>It works on a phone, but it's easier on a laptop or desktop, where the map and the list sit side by side.</p>
     <p><b>Not for navigation.</b> Positions and depths come from survey records of mixed age and accuracy. Plan dives with a current chart and local knowledge.</p>
   </div>
@@ -403,6 +404,16 @@ dialog.fdlg::backdrop { background: rgb(8 18 28 / .45); }
   .rhead select { height: 40px; }
   .site-back { min-width: 40px; justify-content: center; }
 }
+.cname { font: 700 11px/18px var(--body); letter-spacing: .16em; text-transform: uppercase; color: #6A6E60; text-align: center; white-space: nowrap;
+  text-shadow: 0 0 2px #EEEBE2, 0 0 4px #EEEBE2; }
+.town { font: 500 11.5px/16px var(--body); color: #33404B; white-space: nowrap; text-shadow: 0 0 2px #fff, 0 0 3px #fff, 0 0 1px #fff; }
+.town i { display: inline-block; width: 5px; height: 5px; margin-right: 4px; border-radius: 50%; background: #33404B; box-shadow: 0 0 0 1.5px #fff; vertical-align: 1px; }
+.town.big { font-weight: 700; font-size: 12.5px; }
+.town.left { text-align: right; }
+.town.left i { margin: 0 0 0 4px; }
+.tilenote { position: absolute; z-index: 850; left: 50%; top: 12px; transform: translateX(-50%); margin: 0; max-width: min(92%, 420px); padding: 6px 12px;
+  border-radius: 8px; background: var(--surface); box-shadow: 0 1px 4px rgb(10 25 40 / .2); font-size: 13px; line-height: 1.35; color: var(--ink-2); text-align: center; }
+@media (max-width: 899px) { .tilenote { top: calc(var(--ftop, 60px) + 40px); } }
 </style>
 <dialog class="fdlg" id="fdlg" aria-labelledby="fdlg-h">
   <div class="fhead"><h2 id="fdlg-h">Filters</h2>
