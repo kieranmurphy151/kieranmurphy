@@ -21,9 +21,14 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Shotline">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2311243A'/%3E%3Ccircle cx='16' cy='7' r='3.2' fill='%23E06A3B'/%3E%3Cpath d='M16 10v12' stroke='%23EAF0EF' stroke-width='1.8'/%3E%3Cpath d='M6 26h20l-3-4H10z' fill='%23EAF0EF'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://tiles.emodnet-bathymetry.eu">
+<link rel="dns-prefetch" href="https://tiles.emodnet-bathymetry.eu">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=Saira+Condensed:wght@500;600;700&display=swap">
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=Saira+Condensed:wght@500;600;700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=Saira+Condensed:wght@500;600;700&display=swap"></noscript>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
 <link rel="stylesheet" href="../vendor/leaflet/leaflet.css">
 <style>
 /* Shotline: the chart-room look of Swell Window (paper, navy ink, Saira Condensed over Public Sans),
@@ -86,13 +91,13 @@ button, input, select { font: inherit; color: inherit; }
 <body>
 <header class="bar">
   <a class="site-back" href="../" aria-label="Back to kieranmurphy.ie"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>kieranmurphy.ie</span></a>
-  <a class="brand" href="./" aria-label="Shotline, start again">
+  <a class="brand" href="./" aria-label="Shotline Wrecks around Ireland, start again">
     <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#11243A"/><circle cx="16" cy="7" r="3.2" fill="#E06A3B"/><path d="M16 10v12" stroke="#EAF0EF" stroke-width="1.8"/><path d="M6 26h20l-3-4H10z" fill="#EAF0EF"/></svg>
-    <span>Shotline</span><small>Wrecks around Ireland</small>
+    <span>Shotline</span> <small>Wrecks around Ireland</small>
   </a>
   <label class="search"><span class="vh">Search wrecks by name</span>
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>
-    <input id="q" type="search" placeholder="Search by name" autocomplete="off" enterkeyhint="search">
+    <input id="q" type="search" placeholder="Search wrecks" autocomplete="off" enterkeyhint="search">
   </label>
   <button class="icon-btn" id="locate" type="button" aria-label="Show wrecks near me" title="Near me">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.4" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
@@ -229,7 +234,7 @@ button, input, select { font: inherit; color: inherit; }
         <p class="phone-note" id="phone-note" hidden>Shotline is easier on a laptop or desktop, where the map and the list sit side by side. <button type="button" id="note-ok">Got it</button></p>
         <ul id="list"></ul>
         <button class="more" id="more" type="button" hidden>Show more</button>
-        <p class="pfoot">Wreck data: UK Hydrographic Office (Open Government Licence) and the National Monuments Service Wreck Inventory of Ireland (CC BY 4.0). Seabed: EMODnet Bathymetry. County borders and the Irish coastline: Ordnance Survey Ireland (Tailte Éireann, CC BY 4.0) and OSNI (Open Government Licence). Towns: GeoNames (CC BY 4.0). Not for navigation. <a href="#" id="about-link">About the data</a></p>
+        <p class="pfoot" hidden>Wreck data: UK Hydrographic Office (Open Government Licence) and the National Monuments Service Wreck Inventory of Ireland (CC BY 4.0). Seabed: EMODnet Bathymetry. County borders and the Irish coastline: Ordnance Survey Ireland (Tailte Éireann, CC BY 4.0) and OSNI (Open Government Licence). Towns: GeoNames (CC BY 4.0). Not for navigation. <a href="#" id="about-link">About the data</a></p>
       </div>
     </div>
 
@@ -361,7 +366,13 @@ dialog.about::backdrop { background: rgb(8 18 28 / .55); }
     <h3>Other recorded wrecks</h3>
     <p>The National Monuments Service's Wreck Inventory of Ireland has positions for some losses the UKHO doesn't chart, mostly older ones. Turn them on under Filters. Many of these positions come from loss reports rather than surveys, so treat them as a place to start looking.</p>
     <h3>Read more</h3>
-    <p>Each wreck links to <a href="https://irishwrecksonline.net/" target="_blank" rel="noopener">Irish Wrecks On-Line</a>, <a href="https://www.irishwrecks.ie/" target="_blank" rel="noopener">Irish Wrecks</a> and the National Monuments Service’s <a href="https://www.archaeology.ie/underwater-archaeology/wreck-viewer" target="_blank" rel="noopener">Wreck Viewer</a>, which have much more on many of them. Their information stays on their sites.</p>
+    <p>Each wreck links to <a href="https://irishwrecksonline.net/" target="_blank" rel="noopener">Irish Wrecks On-Line</a>, <a href="https://www.irishwrecks.ie/" target="_blank" rel="noopener">Irish Wrecks</a> and the National Monuments Service’s <a href="https://www.archaeology.ie/underwater-archaeology/wreck-viewer" target="_blank" rel="noopener">Wreck Viewer</a>, which have much more on many of them. Their information stays on their sites. Recent losses link to the official investigation report (Marine Casualty Investigation Board or Marine Accident Investigation Branch) where there is one, wartime losses to uboat.net, and losses since 1960 to a news search.</p>
+    <h3>Where the sources disagree</h3>
+    <p>Each wreck has been checked against the UKHO, the Wreck Inventory and Irish Wrecks On-Line. Where they name or date it differently, the wreck's details say so (“Also recorded as…”) rather than picking one quietly.</p>
+    <h3>Several wrecks on one spot</h3>
+    <p>Some records share a position, often old losses charted at one approximate point. Tap the spot and pick from the list.</p>
+    <h3>On your phone</h3>
+    <p>Add Shotline to your home screen from your browser’s menu. Once you’ve opened it with signal, the wreck list and details still work without it; the seabed map needs signal for any area you haven’t viewed.</p>
     <h3>Old wrecks in the Republic</h3>
     <p>In the Republic of Ireland every wreck more than 100 years old is protected, and diving on one needs a licence from the <a href="https://www.archaeology.ie/about-us/what-we-do/underwater-cultural-heritage/" target="_blank" rel="noopener">National Monuments Service</a>. Shotline marks these.</p>
     <h3>Sources</h3>
@@ -414,6 +425,35 @@ dialog.fdlg::backdrop { background: rgb(8 18 28 / .45); }
 .tilenote { position: absolute; z-index: 850; left: 50%; top: 12px; transform: translateX(-50%); margin: 0; max-width: min(92%, 420px); padding: 6px 12px;
   border-radius: 8px; background: var(--surface); box-shadow: 0 1px 4px rgb(10 25 40 / .2); font-size: 13px; line-height: 1.35; color: var(--ink-2); text-align: center; }
 @media (max-width: 899px) { .tilenote { top: calc(var(--ftop, 60px) + 40px); } }
+
+/* ---- Dec 2026 interface audit (Material 3 / Lighthouse) ---- */
+/* touch screens: every control at least 48 x 48 px (Material 3 minimum touch target) */
+@media (pointer: coarse) {
+  .icon-btn, .fbtn, #fclose, #about-close { min-width: 48px; min-height: 48px; }
+  .site-back, .brand { min-height: 48px; min-width: 48px; display: inline-flex; align-items: center; justify-content: center; }
+  .search input, #q { min-height: 48px; }
+  .seg button, .depthseg button, [role="radiogroup"] button { min-height: 48px; }
+  select, #sort { min-height: 48px; }
+  .handle { min-height: 48px; }
+  .back, #note-ok, #fapply, #fclear { min-height: 48px; }
+  .opt { min-height: 48px; }
+  .xlink { min-height: 48px; }
+  .leaflet-control-attribution a { display: inline-block; padding: 6px 0; }
+}
+/* mouse: Leaflet's 30 px zoom buttons up to the 40 px desktop icon-button size */
+.leaflet-touch .leaflet-bar a, .leaflet-bar a { width: 40px; height: 40px; line-height: 40px; font-size: 20px; }
+/* several wrecks on one spot: a short menu */
+.stackpop .leaflet-popup-content-wrapper { border-radius: 12px; padding: 0; background: var(--surface); color: var(--ink); box-shadow: 0 6px 24px rgb(10 25 40 / .28); }
+.stackpop .leaflet-popup-content { margin: 0; min-width: 220px; }
+.stackpop .leaflet-popup-tip { background: var(--surface); }
+.stackpop a.leaflet-popup-close-button { width: 44px; height: 44px; font: 22px/44px var(--body); color: var(--ink-2); }
+.stack { padding: 6px 0 8px; max-height: 50vh; overflow: auto; }
+.stack-h { margin: 0; padding: 12px 48px 8px 16px; font: 600 13px/1.3 var(--body); color: var(--ink-2); letter-spacing: .02em; }
+.stack button { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; width: 100%; min-height: 48px; padding: 8px 16px; border: 0; background: none; color: var(--ink); text-align: left; font: 500 15px/1.25 var(--body); cursor: pointer; }
+.stack button span { font-size: 13px; color: var(--ink-2); font-weight: 400; }
+.stack button:hover, .stack button:focus-visible { background: var(--surface-2); outline: none; }
+/* narrow phones: the logo gives way so the search box has room (the back link still goes home) */
+@media (max-width: 420px) { .bar .brand { display: none; } }
 </style>
 <dialog class="fdlg" id="fdlg" aria-labelledby="fdlg-h">
   <div class="fhead"><h2 id="fdlg-h">Filters</h2>

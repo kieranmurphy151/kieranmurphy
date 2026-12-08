@@ -146,6 +146,7 @@
     }
     /* land detail over the seabed map: county borders, county names, towns and villages (the street map has its own) */
     map.createPane('land'); map.getPane('land').style.zIndex = 380; map.getPane('land').style.pointerEvents = 'none';
+    map.createPane('places'); map.getPane('places').style.zIndex = 410; map.getPane('places').style.pointerEvents = 'none';   // town names sit above the dots, so a city among wrecks stays readable
     var landR = L.canvas({ pane: 'land', padding: 0.5 }), land = null, borderLine = null, placeNames = L.layerGroup().addTo(map);
     function drawLand() {
       if (!land || !map) return;
@@ -155,11 +156,11 @@
       placeNames.clearLayers();
       if (!on) return;
       var b = map.getBounds().pad(0.05), taken = wreckBoxes.slice(), dots = [];
-      if (z >= 9) layer.eachLayer(function (m) { var q = map.latLngToContainerPoint(m.getLatLng()); dots.push([q.x - 6, q.y - 6, q.x + 6, q.y + 6]); });
+      layer.eachLayer(function (m) { var q = map.latLngToContainerPoint(m.getLatLng()); if (q.x > -40 && q.y > -20 && q.x < 4000 && q.y < 4000) dots.push([q.x - 6, q.y - 6, q.x + 6, q.y + 6]); });
       var over = function (r, list) { return list.some(function (q) { return r[0] < q[2] && r[2] > q[0] && r[1] < q[3] && r[3] > q[1]; }); };
       var free = function (r, small) { return !over(r, taken) && !(small && over(r, dots)); };   // big towns can sit beside wreck dots
       var put = function (ll, cls, html, w, h, ax) {
-        placeNames.addLayer(L.marker(ll, { pane: 'land', interactive: false, keyboard: false,
+        placeNames.addLayer(L.marker(ll, { pane: 'places', interactive: false, keyboard: false,
           icon: L.divIcon({ className: cls, html: html, iconSize: [w, h], iconAnchor: [ax, h / 2] }) }));
       };
       var min = z >= 11 ? 0 : z >= 10 ? 1000 : z >= 9 ? 2500 : z >= 8 ? 8000 : z >= 7 ? 25000 : 150000, n = 0;
@@ -169,7 +170,8 @@
         var p = map.latLngToContainerPoint([t[1], t[2]]), big = t[3] >= 20000, w = t[0].length * (big ? 7.4 : 6.6) + 12;
         var r = [p.x - 4, p.y - 8, p.x + w, p.y + 8], l = [p.x - w, p.y - 8, p.x + 4, p.y + 8], left = false;
         var small = t[3] < 5000;
-        if (!free(r, small)) { if (free(l, small)) { r = l; left = true; } else continue; }
+        if (free(r, true)) {} else if (free(l, true)) { r = l; left = true; }   // first a side clear of wreck dots
+        else if (!small && free(r, false)) {} else if (!small && free(l, false)) { r = l; left = true; } else continue;
         taken.push(r); n++;
         put([t[1], t[2]], 'town' + (big ? ' big' : '') + (left ? ' left' : ''), left ? esc(t[0]) + '<i></i>' : '<i></i>' + esc(t[0]), w, 16, left ? w - 3 : 3);
       }
@@ -180,7 +182,9 @@
       });
     }
     drawLandRef = drawLand;
-    fetch('data/land.json').then(function (r) { return r.json(); }).then(function (d) { land = d; drawLand(); }).catch(function () {});
+    (window.requestIdleCallback || function (f) { setTimeout(f, 1500); })(function () {   // after the wrecks: it only adds detail
+      fetch('data/land.json').then(function (r) { return r.json(); }).then(function (d) { land = d; drawLand(); }).catch(function () {});
+    }, { timeout: 4000 });
     setBase(state.base);
     if (state.marks) seamarks.addTo(map);
     $('t-marks').checked = $('t-marks2').checked = state.marks;
@@ -201,10 +205,30 @@
     map.on('zoomend', restyle);
     map.on('click', function (e) {   // a tap just beside a dot still opens it; a tap on open water closes the wreck
       var id = nearestMarker(e.containerPoint, touch ? 24 : 14);
-      if (id) select(id, { from: 'map' }); else if (sel) closeDetail();
+      if (id) pick(id); else if (sel) closeDetail();
     });
   }
 
+  function stackAt(id) {   // every visible wreck drawn on the same spot as this one
+    var w0 = byId[id], p0 = map.latLngToContainerPoint([w0.a, w0.o]), out = [];
+    layer.eachLayer(function (m) { var p = map.latLngToContainerPoint(m.getLatLng()); if (Math.abs(p.x - p0.x) <= 3 && Math.abs(p.y - p0.y) <= 3) out.push(m._wid); });
+    return out;
+  }
+  function pick(id) {   // open the wreck, or let them choose when several share one spot
+    var ids = stackAt(id);
+    if (ids.length < 2) return select(id, { from: 'map' });
+    ids.sort(function (a, b) { return byId[a].n.localeCompare(byId[b].n); });
+    var w0 = byId[id];
+    var h = '<div class="stack" role="menu" aria-label="' + ids.length + ' wrecks at this spot"><p class="stack-h">' + ids.length + ' wrecks at this spot</p>' + ids.map(function (i) {
+      var w = byId[i]; return '<button type="button" role="menuitem" data-id="' + esc(i) + '"><b>' + esc(w.n) + '</b><span>' + esc([kindLabel(w), w.y].filter(Boolean).join(' · ')) + '</span></button>';
+    }).join('') + '</div>';
+    var pop = L.popup({ closeButton: true, autoPanPadding: [16, 72], className: 'stackpop', maxWidth: 300, minWidth: 220 }).setLatLng([w0.a, w0.o]).setContent(h).openOn(map);
+    var el = pop.getElement();
+    Array.prototype.forEach.call(el.querySelectorAll('button[data-id]'), function (b) {
+      b.addEventListener('click', function () { map.closePopup(pop); select(b.dataset.id, { from: 'map' }); });
+    });
+    var first = el.querySelector('button[data-id]'); if (first) first.focus({ preventScroll: true });
+  }
   function nearestMarker(pt, maxPx) {
     var best = null, bd = maxPx * maxPx;
     layer.eachLayer(function (m) {
@@ -217,7 +241,7 @@
     D.forEach(function (w) {
       var m = L.circleMarker([w.a, w.o], markerStyle(w, false)); m._wid = w.id;
       if (!touch) m.bindTooltip(esc(w.n), { direction: 'top', offset: [0, -6], className: 'wtip' });   // hover names on a mouse only
-      m.on('click', function (e) { L.DomEvent.stopPropagation(e); select(w.id, { from: 'map' }); });
+      m.on('click', function (e) { L.DomEvent.stopPropagation(e); pick(w.id); });
       marks[w.id] = m;
     });
   }
@@ -414,7 +438,8 @@
     else if (w.s === 'i') flags.push('<span class="flag warn">Not charted by the UKHO' + (/GSI|INFOMAR|National Monuments|side-scan|survey|UKHO/i.test(w.ps || '') ? '' : ': position may be approximate') + '</span>');
     else if (w.ap) flags.push('<span class="flag warn">Approximate position</span>');
     if (w.s === 'h') flags.push('<span class="flag">Protected historic wreck</span>');
-    if (isOld(w)) flags.push('<span class="flag warn">Over 100 years old: licence needed to dive</span>');
+    if (w.nd) flags.push('<span class="flag warn">Diving prohibited: archaeological exclusion zone</span>');
+    if (isOld(w) && !w.nd) flags.push('<span class="flag warn">Over 100 years old: licence needed to dive</span>');
     var dep = [];
     if (w.dr) { dep.push('<div><b>Dries</b><span>part shows at low tide</span></div>'); if (w.sea) dep.push('<div><b>' + fm(w.sea) + ' m</b><span>seabed around it</span></div>'); }
     else {
@@ -484,12 +509,17 @@
   function further(w) {
     var nm = searchName(w), q = nm ? '“' + esc(nm) + '”' : '', h = '', m = /^(\w+?)List([A-G]?)$/.exec(w.iw || '');
     var county = w.co ? 'Co. ' + w.co.replace('/', ' and ') : '';
+    if (w.rp) h += xlink(w.rp, 'Investigation report', 'The official report from the ' + esc(w.rb || 'investigators'));
     if (w.iw && !m) h += xlink(IWO + 'details/' + w.iw + '.htm', 'Irish Wrecks On-Line', 'Its own page on their site');
     else if (m) h += xlink(IWO + 'Lists/' + w.iw + '.htm', 'Irish Wrecks On-Line',
       'In their ' + esc(IWO_AREA[m[1]] || m[1]) + ' list' + (m[2] ? ' ' + m[2] : '') + ', under “' + esc(w.iwn || searchName({ n: w.n })) + '”', w.iwn || searchName({ n: w.n }));
     else h += xlink(IWO + 'Lists/WreckListsIndex.htm', 'Irish Wrecks On-Line', county ? 'Look in their ' + esc(county) + ' lists' : 'Their lists by county', nm);
     h += nm ? xlink('https://www.irishwrecks.ie/ByName', 'Irish Wrecks', 'Search their database for ' + q, nm)
       : xlink('https://www.irishwrecks.ie/Grid_Search', 'Irish Wrecks', 'Search their database by area');
+    var y = w.y || 0, GQ = 'https://www.google.com/search?q=';
+    if (nm && ((y >= 1914 && y <= 1918) || (y >= 1939 && y <= 1945)))
+      h += xlink(GQ + encodeURIComponent('site:uboat.net "' + nm + '"'), 'uboat.net', 'Ships hit by U-boats in both world wars, and the U-boats lost. Searches it for ' + q);
+    if (nm && y >= 1960) h += xlink(GQ + encodeURIComponent('"' + nm + '" ' + y + ' sank OR sinking'), 'News reports', 'Searches the web for reports of her loss in ' + y);
     h += xlink('https://dahg.maps.arcgis.com/apps/webappviewer/index.html?id=89e50518e5f4437abfa6284ff39fd640&center=' + w.o.toFixed(4) + ',' + w.a.toFixed(4) + '&level=13',
       'Wreck Viewer', 'The National Monuments Service map, opened at this ' + (w.wn ? 'wreck. It’s ' + esc(w.wn) + ' there' : 'position'), w.wn || '');
     return '<div class="further"><h3>More about this wreck</h3>' + (nm ? '<p class="xnote">Tapping a link also copies the name or number to search for there.</p>' : '') + h + '</div>';
@@ -522,7 +552,10 @@
       });
     });
     loadRecord(w);
-    try { history.replaceState(null, '', '#w' + id); } catch (e) {}
+    try {
+      if (!prev && opt.from !== 'link' && opt.from !== 'init') history.pushState({ shot: 'd' }, '', '#w' + id);
+      else history.replaceState(history.state, '', '#w' + id);
+    } catch (e) {}
     if (mobile.matches) setSheet(sheetState === 'full' ? 'full' : 'half');
     if (opt.from !== 'map') bringIntoView(w);
     updateLabels();
@@ -537,10 +570,11 @@
     var c = map.project([w.a, w.o], z).add([0, mobile.matches ? (size.y - bottom - top) / 2 : 0]);
     map.setView(map.unproject(c, z), z, { animate: true });
   }
-  function closeDetail() {
+  function closeDetail(fromBack) {
+    if (fromBack !== true && history.state && history.state.shot === 'd') { history.back(); return; }   // popstate closes it
     if (sel && marks[sel]) marks[sel].setStyle(markerStyle(byId[sel], false));
     sel = null; $('detail').hidden = true; $('listview').style.display = 'flex';
-    try { history.replaceState(null, '', location.pathname); } catch (e) {}
+    if (fromBack !== true) try { history.replaceState(null, '', location.pathname); } catch (e) {}
     drawMarkers(); renderList();
   }
   function loadRecord(w) {   // the Wreck Inventory history and the UKHO survey history, from the record files
@@ -565,7 +599,7 @@
     };
     if (recCache[c]) return show(recCache[c]);
     fetch('data/records/r' + c + '.json').then(function (r) { return r.json(); }).then(function (d) { recCache[c] = d; show(d); })
-      .catch(function () { var box = $('rec-more'); if (box) box.innerHTML = '<p class="dsub">The record could not be loaded.</p>'; });
+      .catch(function () { var box = $('rec-more'); if (box) box.innerHTML = '<p class="dsub">' + (navigator.onLine === false ? 'The survey history needs signal the first time you open it.' : 'The record could not be loaded. Try again in a moment.') + '</p>'; });
   }
 
   /* ---------- phone sheet ---------- */
@@ -649,7 +683,14 @@
     refresh();
   });
   var fd = $('fdlg');
-  $('fopen').addEventListener('click', function () { renderFilters(); if (fd.showModal) fd.showModal(); else fd.setAttribute('open', ''); });
+  function sheetHistory(d, key) {   // a modal sheet adds a history step, so the back gesture closes it
+    var popping = false;
+    d.addEventListener('close', function () { if (!popping && history.state && history.state.shot === key) history.back(); popping = false; });
+    return { push: function () { try { history.pushState({ shot: key }, '', location.href); } catch (e) {} },
+             pop: function () { if (!d.open) return false; popping = true; d.close ? d.close() : d.removeAttribute('open'); return true; } };
+  }
+  var fdH = sheetHistory(fd, 'f');
+  $('fopen').addEventListener('click', function () { renderFilters(); if (fd.showModal) fd.showModal(); else fd.setAttribute('open', ''); fdH.push(); });
   $('fclose').addEventListener('click', function () { fd.close(); });
   $('fapply').addEventListener('click', function () { fd.close(); if (mobile.matches && sheetState === 'peek') setSheet('half'); });
   $('fclear').addEventListener('click', function () { state.eras = []; state.lens = []; state.max = 999; state.dv = false; state.show = { w: true, u: false, r: false, s: false, i: false }; refresh(); });
@@ -677,7 +718,13 @@
     }, function () { btn.setAttribute('aria-pressed', 'false'); toast('Couldn’t get your location'); }, { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 });
   });
   var dlg = $('about');
-  function openAbout(e) { if (e) e.preventDefault(); if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', ''); }
+  var dlgH = sheetHistory(dlg, 'a');
+  function openAbout(e) { if (e) e.preventDefault(); if (dlg.open) return; if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', ''); dlgH.push(); }
+  window.addEventListener('popstate', function () {
+    if (fdH.pop() || dlgH.pop()) return;
+    map.closePopup();
+    if (sel && !/^#w/.test(location.hash)) closeDetail(true);
+  });
   $('about-btn').addEventListener('click', openAbout);
   $('about-link').addEventListener('click', openAbout);
   $('about-close').addEventListener('click', function () { dlg.close ? dlg.close() : dlg.removeAttribute('open'); });
@@ -696,11 +743,16 @@
   })();
 
   /* ---------- start ---------- */
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1'))
+    window.addEventListener('load', function () {   // works offline once visited; registered late so it never slows the first view
+      setTimeout(function () { navigator.serviceWorker.register('sw.js').catch(function () {}); }, 6000);
+    });
   syncControls(); setSheet('peek');
   initMap();
   fetch('data/wrecks.json').then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (data) {
     D = data; D.forEach(function (w) { byId[w.id] = w; });
     buildMarkers(); syncControls(); drawMarkers(); renderList();
+    var pf = document.querySelector('.pfoot'); if (pf) pf.hidden = false;
     var m = location.hash.match(/^#w([A-Za-z0-9]+)$/);
     if (m && byId[m[1]]) { var w = byId[m[1]]; state.show[group(w)] = true; syncControls(); drawMarkers(); select(m[1], { from: 'link' }); }
   }).catch(function () { $('rtitle').textContent = 'The wreck list couldn’t be loaded. Try again in a moment.'; });
