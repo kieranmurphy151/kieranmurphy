@@ -117,7 +117,7 @@ button, input, select { font: inherit; color: inherit; }
 
 /* filters: depth is the quick one, everything else lives in the Filters panel */
 #filters { padding: 12px 16px; border-right: 1px solid var(--rule); border-bottom: 1px solid var(--rule); background: var(--paper); display: grid; gap: 8px;
-  grid-template-columns: auto minmax(0, 1fr); align-items: center; }
+  grid-template-columns: auto auto minmax(0, 1fr); align-items: center; }
 #filters .frow { display: contents; }
 #filters .frow .seg { grid-column: 1 / -1; }
 #filters .fbtn { height: 36px; }
@@ -128,6 +128,9 @@ button, input, select { font: inherit; color: inherit; }
 .seg button[aria-checked="true"] { background: var(--ink); color: var(--paper); }
 .fbtn { flex: none; display: inline-flex; align-items: center; gap: 6px; height: 44px; padding: 0 12px; border: 1px solid var(--rule); border-radius: 9px; background: var(--surface); font-weight: 600; font-size: 14px; cursor: pointer; }
 .fbtn svg { width: 18px; height: 18px; }
+.dvq svg { width: 22px; height: 15px; border-radius: 2px; }
+.dvq[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.wlabel.leaflet-interactive { cursor: pointer; }
 .fbtn .badge { min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px; background: var(--signal); color: #fff; font-size: 12px; line-height: 20px; text-align: center; }
 .active { display: flex; flex-wrap: wrap; gap: 6px; }
 .active:empty { display: none; }
@@ -148,6 +151,12 @@ button, input, select { font: inherit; color: inherit; }
   .active::-webkit-scrollbar { display: none; }
   .active .chip { box-shadow: 0 1px 3px rgb(10 25 40 / .16); }
   .fbtn .lbl { display: none; }
+  .icon-btn { width: 44px; height: 44px; }
+  #filters .seg button { height: 40px; }
+  .rhead select { height: 40px; }
+  #note-ok { min-height: 40px; }
+  .handle { height: 36px; }
+  .handle::after { top: 14px; }
 }
 </style>
 <main class="app" id="app">
@@ -161,6 +170,7 @@ button, input, select { font: inherit; color: inherit; }
         <button type="button" role="radio" data-max="999" aria-checked="true">Any</button>
       </div>
       <button class="fbtn" id="fopen" type="button" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg><span class="lbl">Filters</span><span class="badge" id="fcount" hidden></span></button>
+      <button class="fbtn dvq" id="dvq" type="button" aria-pressed="false" aria-label="Known dive sites only"><svg viewBox="0 0 24 16" aria-hidden="true"><rect width="24" height="16" rx="2" fill="#D3202F"/><path d="M0 0h4.6L24 12.1V16h-4.6L0 3.9Z" fill="#fff"/></svg><span class="lbl">Dive sites</span></button>
     </div>
     <div class="active" id="active" aria-label="Filters in use"></div>
   </section>
@@ -238,6 +248,10 @@ button, input, select { font: inherit; color: inherit; }
 .flags { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 0; }
 .flag { font-size: 12.5px; font-weight: 600; padding: 3px 8px; border-radius: 6px; background: var(--surface-2); }
 .flag.warn { background: var(--signal-soft); color: var(--signal); }
+.flag.good { background: #DCEFE9; color: #0E4B57; }
+#list .dvt { display: inline-block; margin-left: 6px; padding: 1px 6px; border-radius: 5px; background: #DCEFE9; color: #0E4B57; font-size: 11px; font-weight: 700; vertical-align: 2px; letter-spacing: .02em; }
+.shows .dvopt { padding-bottom: 10px; margin-bottom: 4px; border-bottom: 1px solid var(--rule); }
+.key.dvk { background: #DCEFE9; border: 1.5px solid #0E4B57; border-radius: 3px; }
 .depths { display: grid; grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); gap: 1px; margin: 16px 0 0; background: var(--rule); border: 1px solid var(--rule); border-radius: 10px; overflow: hidden; }
 .depths div { background: var(--surface); padding: 10px 12px; }
 .depths b { display: block; font: 700 30px/1 var(--display); font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -342,6 +356,10 @@ dialog.about::backdrop { background: rgb(8 18 28 / .55); }
     <p>Depths are in metres below chart datum, roughly the lowest tide. <b>Top</b> is the least depth over the wreck: the first part of it you reach. <b>Seabed</b> is the general depth around it. Add the height of tide on the day.</p>
     <h3>Not yet found</h3>
     <p>Some wrecks are on record from loss reports but were not found when the area was surveyed, so their positions may be miles out. They are hidden unless you turn them on in Filters, as are wrecks recorded as salvaged or removed. Fishermen's marks are places where trawls have snagged on something unknown on the seabed: often worth a look with a sounder.</p>
+    <h3>Question marks</h3>
+    <p>A question mark after a name, as in Pinto?, means the wreck is probably or possibly that ship but nobody has confirmed it. The wreck's details say which.</p>
+    <h3>Known dive sites</h3>
+    <p>Wrecks tagged as dive sites are ones divers are known to visit: Irish Wrecks On-Line's dived wrecks, plus a few from dive guides. They show even where the UKHO couldn't find them, and the dive flag button beside Filters shows only these. A few dived wrecks with no published position, such as the Julia T in Killary, aren't on the map.</p>
     <h3>Other recorded wrecks</h3>
     <p>The National Monuments Service's Wreck Inventory of Ireland has positions for some losses the UKHO doesn't chart, mostly older ones. Turn them on under Filters. Many of these positions come from loss reports rather than surveys, so treat them as a place to start looking.</p>
     <h3>Read more</h3>
@@ -383,6 +401,11 @@ dialog.fdlg::backdrop { background: rgb(8 18 28 / .45); }
 .ffoot { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 18px; border-top: 1px solid var(--rule); background: var(--paper); }
 .ffoot .link { border: 0; background: none; color: var(--sea); font-weight: 600; font-size: 15px; cursor: pointer; padding: 8px 2px; text-decoration: underline; text-underline-offset: 3px; }
 .ffoot .btn { height: 46px; padding: 0 20px; font-size: 15px; }
+@media (max-width: 899px) {   /* touch targets of at least 40 px on phones */
+  .handle { height: 38px; } .handle::after { top: 15px; }
+  .rhead select { height: 40px; }
+  .site-back { min-width: 40px; justify-content: center; }
+}
 </style>
 <dialog class="fdlg" id="fdlg" aria-labelledby="fdlg-h">
   <div class="fhead"><h2 id="fdlg-h">Filters</h2>

@@ -12,7 +12,7 @@
   var PAGE = 150;
 
   var KEY = 'shotline-v1';
-  var state = { max: 999, eras: [], lens: [], show: { w: true, u: false, r: false, s: false, i: false }, base: 'sea', marks: false, sort: 'depth' };
+  var state = { max: 999, eras: [], lens: [], show: { w: true, u: false, r: false, s: false, i: false }, dv: false, base: 'sea', marks: false, sort: 'depth' };
   try {
     var saved = JSON.parse(localStorage.getItem(KEY) || '{}');
     for (var k in saved) if (k in state) state[k] = saved[k];
@@ -26,6 +26,7 @@
 
   var D = [], byId = {}, marks = {}, layer, map, sel = null, me = null, meMark = null, shown = PAGE, labels = [], recCache = {};
   var mobile = window.matchMedia('(max-width: 899px)');
+  var touch = window.matchMedia('(pointer: coarse)').matches;
 
   /* ---------- helpers ---------- */
   function depthOf(w) { return w.dr ? 0 : (w.top != null ? w.top : (w.sea != null ? w.sea : null)); }
@@ -41,8 +42,19 @@
     if (m >= 59.9995) { d++; m = 0; } return String(d).padStart(w, '0') + '°' + m.toFixed(3).padStart(6, '0') + '′' + h; }
   function toast(t) { var el = $('toast'); el.textContent = t; el.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(function () { el.hidden = true; }, 2400); }
   function isUnfound(w) { return w.s === 'u'; }
-  function group(w) { return w.k === 's' ? 's' : w.s === 'u' ? 'u' : w.s === 'r' ? 'r' : w.s === 'i' ? 'i' : 'w'; }
+  function group(w) { return w.k === 's' ? 's' : w.dv ? 'w' : w.s === 'u' ? 'u' : w.s === 'r' ? 'r' : w.s === 'i' ? 'i' : 'w'; }
   function lenOf(w) { return w.L || w.sl || null; }
+  var MON = { Jan: 0, Feb: 1, Mar: 2, Apr: 3, May: 4, Jun: 5, Jul: 6, Aug: 7, Sep: 8, Oct: 9, Nov: 10, Dec: 11 };
+  function lossDate(w) {   // the earliest the wreck could have been lost, so the 100-year flag errs on the side of a licence
+    var m = /(?:(\d{1,2}) )?(?:([A-Z][a-z]{2})[a-z]* )?(\d{4})/.exec(w.d || '');
+    if (m) return new Date(+m[3], m[2] in MON ? MON[m[2]] : 0, m[1] ? +m[1] : 1);
+    return w.y ? new Date(w.y, 0, 1) : null;
+  }
+  function isOld(w) {   // Republic of Ireland: wrecks over 100 years old are protected, and diving one needs a licence
+    if (w.j !== 'IE' || w.k === 's') return false;
+    var d = lossDate(w), c = new Date(); if (!d) return false;
+    c.setFullYear(c.getFullYear() - 100); return d <= c;
+  }
   var ERAS = [
     { id: 'p', label: 'Before 1900', t: function (y) { return y != null && y < 1900; } },
     { id: 'a', label: '1900–1913', t: function (y) { return y >= 1900 && y <= 1913; } },
@@ -70,6 +82,7 @@
 
   function visible(w, except) {   // except: leave one filter out, to count what each option would add
     if (except !== 'show' && !state.show[group(w)]) return false;
+    if (except !== 'dv' && state.dv && !w.dv) return false;
     if (except !== 'depth' && state.max < 999) { var v = depthOf(w); if (v == null || v > state.max) return false; }
     if (except !== 'era' && state.eras.length && !state.eras.some(function (id) { return ERA[id] && ERA[id].t(w.y); })) return false;
     if (except !== 'len' && state.lens.length) { var L = lenOf(w); if (!state.lens.some(function (id) { return LEN[id] && LEN[id].t(L); })) return false; }
@@ -93,7 +106,7 @@
   }
 
   function initMap() {
-    map = L.map('map', { preferCanvas: true, zoomControl: false, minZoom: 5, maxZoom: 17, zoomSnap: 0.5, worldCopyJump: false,
+    map = L.map('map', { preferCanvas: true, renderer: L.canvas({ padding: 0.5, tolerance: touch ? 8 : 4 }), clickTolerance: touch ? 10 : 5, zoomControl: false, minZoom: 5, maxZoom: 17, zoomSnap: 0.5, worldCopyJump: false,
       maxBounds: [[47, -20], [60, 3]], maxBoundsViscosity: 0.6 });
     if (!mobile.matches) L.control.zoom({ position: 'topleft' }).addTo(map);
     map.attributionControl.setPrefix(false);
@@ -139,13 +152,24 @@
     map.fitBounds(IRELAND, { padding: [8, 8] });
     map.on('moveend', function () { if (!sel) { shown = PAGE; renderList(); } updateLabels(); });
     map.on('zoomend', restyle);
-    map.on('click', function () { if (sel) closeDetail(); });
+    map.on('click', function (e) {   // a tap just beside a dot still opens it; a tap on open water closes the wreck
+      var id = nearestMarker(e.containerPoint, touch ? 24 : 14);
+      if (id) select(id, { from: 'map' }); else if (sel) closeDetail();
+    });
   }
 
+  function nearestMarker(pt, maxPx) {
+    var best = null, bd = maxPx * maxPx;
+    layer.eachLayer(function (m) {
+      var p = map.latLngToContainerPoint(m.getLatLng()), dx = p.x - pt.x, dy = p.y - pt.y, d = dx * dx + dy * dy;
+      if (d <= bd) { bd = d; best = m._wid; }
+    });
+    return best;
+  }
   function buildMarkers() {
     D.forEach(function (w) {
-      var m = L.circleMarker([w.a, w.o], markerStyle(w, false));
-      m.bindTooltip(esc(w.n), { direction: 'top', offset: [0, -6], className: 'wtip' });
+      var m = L.circleMarker([w.a, w.o], markerStyle(w, false)); m._wid = w.id;
+      if (!touch) m.bindTooltip(esc(w.n), { direction: 'top', offset: [0, -6], className: 'wtip' });   // hover names on a mouse only
       m.on('click', function (e) { L.DomEvent.stopPropagation(e); select(w.id, { from: 'map' }); });
       marks[w.id] = m;
     });
@@ -159,21 +183,23 @@
   function restyle() { D.forEach(function (w) { marks[w.id].setStyle(markerStyle(w, w.id === sel)); }); if (sel) marks[sel].bringToFront(); }
   function labelText(w) {
     var n = w.n.replace(/\s*\(.*\)\s*$/, '');
-    return /^Unknown wreck/.test(n) ? n.replace('Unknown wreck', 'Unknown') : n;
+    return /^Unknown wreck/.test(n) ? n.replace('Unknown wreck', 'Unknown') : n;   // "Unknown, 60 m long" 
   }
   function updateLabels() {   // names beside the wrecks once you zoom in, skipping any that would overlap
-    labels.forEach(function (m) { m.closeTooltip(); m.unbindTooltip(); m.bindTooltip(esc(byId[m._wid].n), { direction: 'top', offset: [0, -6] }); });
+    labels.forEach(function (m) { m.closeTooltip(); m.unbindTooltip(); if (!touch) m.bindTooltip(esc(byId[m._wid].n), { direction: 'top', offset: [0, -6], className: 'wtip' }); });
     labels = [];
-    if (!map || map.getZoom() < 9.5) return;
+    if (!map || map.getZoom() < 8.5) return;
+    var few = map.getZoom() < 9.5;   // between 8.5 and 9.5, only the known dive sites get names
     var size = map.getSize(), placed = [];
     var cands = D.filter(function (w) {
-      if (w.k === 's' || !layer.hasLayer(marks[w.id])) return false;
+      if (w.k === 's' || !layer.hasLayer(marks[w.id]) || (few && !w.dv && w.id !== sel)) return false;
       var p = map.latLngToContainerPoint([w.a, w.o]);
       if (p.x < -10 || p.y < -10 || p.x > size.x + 10 || p.y > size.y + 10) return false;
       w._p = p; return true;
     });
     cands.sort(function (a, c) {
       if (a.id === sel) return -1; if (c.id === sel) return 1;
+      if (!a.dv !== !c.dv) return a.dv ? -1 : 1;
       var ua = /^Unknown/.test(a.n) ? 1 : 0, uc = /^Unknown/.test(c.n) ? 1 : 0;
       if (ua !== uc) return ua - uc;
       var da = depthOf(a), dc = depthOf(c);
@@ -188,7 +214,7 @@
       if (dots.some(function (q, j) { return j !== i && hit(box, q); })) continue;
       placed.push(box);
       var m = marks[w.id]; m._wid = w.id; m.unbindTooltip();
-      m.bindTooltip(esc(t), { permanent: true, direction: 'right', offset: [8, 0], className: 'wlabel' + (/^Unknown/.test(w.n) ? ' unk' : ''), interactive: false });
+      m.bindTooltip(esc(t), { permanent: true, direction: 'right', offset: [8, 0], className: 'wlabel' + (/^Unknown/.test(w.n) ? ' unk' : ''), interactive: true });
       labels.push(m);
     }
   }
@@ -218,17 +244,18 @@
     else {
       bits.push(w.t || (w.k === 'o' ? 'Obstruction' : 'Wreck'));
       if (w.y) bits.push(w.y);
-      if (lenOf(w)) bits.push(Math.round(lenOf(w)) + ' m long');
+      if (lenOf(w) && !/ m long$/.test(w.n)) bits.push(Math.round(lenOf(w)) + ' m long');
       if (isUnfound(w)) bits.push('not yet found');
       else if (w.s === 'r') bits.push('salvaged');
       else if (w.s === 'i') bits.push('Wreck Inventory');
+      else if (w.s === 'd') bits.push('dive records');
       else if (w.c && w.c !== 'Sank') bits.push(w.c.toLowerCase());
     }
     if (state.sort === 'near' && me) bits.push(nm(me, L.latLng(w.a, w.o)).d.toFixed(1) + ' nm');
     return bits.join(' · ');
   }
   function depthCell(w) {
-    if (w.dr) return 'Dries<small>at low tide</small>';
+    if (w.dr) return 'Dries<small>' + (w.sea ? 'seabed ' + fm(w.sea) + ' m' : 'at low tide') + '</small>';
     if (w.top != null) return fm(w.top) + ' m<small>' + (w.q === 'c' ? 'clearance' : 'to top') + '</small>';
     if (w.sea != null) return fm(w.sea) + ' m<small>seabed</small>';
     return '–<small>depth unknown</small>';
@@ -257,7 +284,7 @@
       $('more').hidden = true; return;
     }
     list.innerHTML = r.slice(0, shown).map(function (w) {
-      return '<li><button type="button" data-id="' + esc(w.id) + '">' + dot(w) + '<span class="nm">' + esc(w.n) + '</span><span class="dp">' + depthCell(w) +
+      return '<li><button type="button" data-id="' + esc(w.id) + '">' + dot(w) + '<span class="nm">' + esc(w.n) + (w.dv ? '<span class="dvt">Dive site</span>' : '') + '</span><span class="dp">' + depthCell(w) +
         '</span><span class="mt">' + esc(metaLine(w)) + '</span></button></li>';
     }).join('');
     $('more').hidden = n <= shown;
@@ -274,7 +301,9 @@
       var n = count(function (w) { return visible(w, 'len') && e.t(lenOf(w)); }), on = state.lens.indexOf(e.id) !== -1;
       return '<button class="opt" type="button" data-len="' + e.id + '" aria-pressed="' + on + '"' + (n || on ? '' : ' disabled') + '>' + esc(e.label) + ' <small>' + n + '</small></button>';
     }).join('');
-    $('o-show').innerHTML = SHOWS.map(function (e) {
+    var ndv = count(function (w) { return visible(w, 'dv') && w.dv; });
+    $('o-show').innerHTML = '<label class="dvopt"><input type="checkbox" data-dv' + (state.dv ? ' checked' : '') + '><span class="key dvk"></span><span>Known dive sites only' +
+      '<em>Wrecks divers are known to visit, from Irish Wrecks On-Line’s dived wrecks and dive guides</em></span><small>' + ndv + '</small></label>' + SHOWS.map(function (e) {
       var n = count(function (w) { return visible(w, 'show') && group(w) === e.id; });
       return '<label><input type="checkbox" data-show="' + e.id + '"' + (state.show[e.id] ? ' checked' : '') + '>' + e.key + '<span>' + esc(e.label) +
         (e.note ? '<em>' + esc(e.note) + '</em>' : '') + '</span><small>' + n + '</small></label>';
@@ -300,6 +329,7 @@
     $('active').innerHTML = chips.map(function (c) { return '<button class="chip" type="button" data-clear="' + c[0] + '" aria-label="Remove filter: ' + esc(c[1]) + '">' + esc(c[1]) + x + '</button>'; }).join('') +
       (chips.length > 1 ? '<button class="chip clear" type="button" data-clear="all">Clear all</button>' : '');
     var n = activeCount(), b = $('fcount'); b.hidden = !n; b.textContent = n;
+    $('dvq').setAttribute('aria-pressed', String(!!state.dv));
     $('fopen').setAttribute('aria-label', 'Filters' + (n ? ', ' + n + ' in use' : ''));
     renderLegend();
     requestAnimationFrame(function () { $('app').style.setProperty('--ftop', ($('filters').offsetHeight || 56) + 'px'); });
@@ -329,14 +359,16 @@
   function detailHTML(w) {
     var sub = [kindLabel(w), w.k !== 's' ? w.f : '', w.d ? 'lost ' + w.d : (w.y ? 'lost ' + w.y : '')].filter(Boolean).join(' · ');
     var flags = [];
+    if (w.dv) flags.push('<span class="flag good">Known dive site</span>');
     if (isUnfound(w)) flags.push('<span class="flag warn">Not found when surveyed: position may be out</span>');
     else if (w.s === 'r') flags.push('<span class="flag warn">Recorded as salvaged or removed: little or nothing may be left</span>');
+    else if (w.s === 'd') flags.push('<span class="flag warn">Not charted by the UKHO: position from ' + esc(w.ps || 'dive records') + (w.ap ? ', approximate' : '') + '</span>');
     else if (w.s === 'i') flags.push('<span class="flag warn">Not charted by the UKHO' + (/GSI|INFOMAR|National Monuments|side-scan|survey|UKHO/i.test(w.ps || '') ? '' : ': position may be approximate') + '</span>');
     else if (w.ap) flags.push('<span class="flag warn">Approximate position</span>');
     if (w.s === 'h') flags.push('<span class="flag">Protected historic wreck</span>');
-    if (w.old) flags.push('<span class="flag warn">Over 100 years old: licence needed to dive</span>');
+    if (isOld(w)) flags.push('<span class="flag warn">Over 100 years old: licence needed to dive</span>');
     var dep = [];
-    if (w.dr) dep.push('<div><b>Dries</b><span>uncovers at low tide</span></div>');
+    if (w.dr) { dep.push('<div><b>Dries</b><span>part shows at low tide</span></div>'); if (w.sea) dep.push('<div><b>' + fm(w.sea) + ' m</b><span>seabed around it</span></div>'); }
     else {
       if (w.top != null) dep.push('<div><b>' + fm(w.top) + ' m</b><span>' + (w.q === 'c' ? 'clearance over it' : 'to the top') + '</span></div>');
       if (w.sea != null) dep.push('<div><b>' + fm(w.sea) + ' m</b><span>seabed</span></div>');
@@ -346,6 +378,7 @@
     var add = function (k, v) { if (v) f.push('<dt>' + k + '</dt><dd>' + esc(v) + '</dd>'); };
     if (w.k !== 's') {
       add('How lost', w.c ? (w.c + (w.by ? ' by ' + w.by : '')) : '');
+      add('Where', w.pl);
       add('Lives lost', w.lv === '0' ? 'None' : w.lv);
       add('Route', w.rt);
       add('Built', w.bu);
@@ -357,7 +390,7 @@
     add('Seabed', w.bt);
     add('Recorded', w.fy ? (w.ly && w.ly !== w.fy ? w.fy + ' to ' + w.ly : String(w.fy)) : '');
     add('Position from', ({ 'Differential Global Positioning System': 'Differential GPS', 'Global Positioning System': 'GPS' })[w.pm] || w.pm || w.ps);
-    if (w.s !== 'i') add('UKHO number', w.id);
+    if (w.s !== 'i' && w.s !== 'd') add('UKHO number', w.id);
     add('Wreck Inventory no.', w.wn);
     var link = location.origin + location.pathname + '#w' + w.id;
     var rng = me ? nm(me, L.latLng(w.a, w.o)) : null;
@@ -366,7 +399,9 @@
       '<div class="dbody"><h1>' + esc(w.n) + '</h1>' + (sub ? '<p class="dsub">' + esc(sub) + '</p>' : '') +
       (flags.length ? '<div class="flags">' + flags.join('') + '</div>' : '') +
       (dep.length ? '<div class="depths">' + dep.join('') + '</div>' : '<p class="dsub" style="margin-top:14px">No depth on record.</p>') + profile(w) +
+      (w.iq ? '<p class="dsub">' + (w.iq === 'probably' ? 'Probably' : 'Possibly') + ' the ' + esc(w.n.replace(/\?.*$/, '')) + ', but not confirmed.</p>' : '') +
       (w.al ? '<p class="dsub">Also recorded as ' + esc(w.al) + '</p>' : '') +
+      (w.nf ? '<p class="dsub">The UKHO charts this as an unnamed wreck. The name comes from ' + (w.nf === 'inv' ? 'the Wreck Inventory of Ireland' : 'its position on Irish Wrecks On-Line') + '.</p>' : '') +
       (w.nt ? '<p class="note">' + esc(w.nt) + '</p>' : '') +
       '<section class="story" id="story" aria-live="polite"></section>' +
       (f.length ? '<dl class="facts">' + f.join('') + '</dl>' : '') +
@@ -376,7 +411,7 @@
       '<div class="actions"><button class="btn primary" type="button" id="copy">Copy position</button>' +
       '<button class="btn" type="button" id="share" data-link="' + esc(link) + '">Share</button>' +
       '<a class="btn" href="https://www.google.com/maps/search/?api=1&query=' + w.a + ',' + w.o + '" target="_blank" rel="noopener">Google Maps</a></div></div>' +
-      (w.s !== 'i' ? '<details class="rec" id="rec"><summary>UKHO record</summary>' +
+      (w.s !== 'i' && w.s !== 'd' ? '<details class="rec" id="rec"><summary>UKHO record</summary>' +
         (w.ls ? '<h3>Loss</h3><pre>' + esc(w.ls) + '</pre>' : '') + '<div id="rec-more"><p class="dsub">Loading survey history…</p></div></details>' : '') +
       further(w) + '</div>';
   }
@@ -550,20 +585,24 @@
     if (i === -1) state.eras.push(b.dataset.era); else state.eras.splice(i, 1); refresh(); });
   $('o-len').addEventListener('click', function (e) { var b = e.target.closest('button[data-len]'); if (!b) return; var i = state.lens.indexOf(b.dataset.len);
     if (i === -1) state.lens.push(b.dataset.len); else state.lens.splice(i, 1); refresh(); });
-  $('o-show').addEventListener('change', function (e) { var c = e.target.closest('input[data-show]'); if (!c) return; state.show[c.dataset.show] = c.checked; refresh(); });
+  $('o-show').addEventListener('change', function (e) {
+    if (e.target.matches('input[data-dv]')) { state.dv = e.target.checked; return refresh(); }
+    var c = e.target.closest('input[data-show]'); if (!c) return; state.show[c.dataset.show] = c.checked; refresh(); });
   $('active').addEventListener('click', function (e) {
     var b = e.target.closest('button[data-clear]'); if (!b) return; var c = b.dataset.clear;
     if (c === 'era' || c === 'all') state.eras = [];
     if (c === 'len' || c === 'all') state.lens = [];
+    if (c === 'dv' || c === 'all') state.dv = false;
     if (c === 'all') state.show = { w: true, u: false, r: false, s: false, i: false };
     else if (c.indexOf('show-') === 0) state.show[c.slice(5)] = c === 'show-w';
     refresh();
   });
+  $('dvq').addEventListener('click', function () { state.dv = !state.dv; refresh(); if (state.dv && mobile.matches && sheetState === 'peek') setSheet('half'); });
   var fd = $('fdlg');
   $('fopen').addEventListener('click', function () { renderFilters(); if (fd.showModal) fd.showModal(); else fd.setAttribute('open', ''); });
   $('fclose').addEventListener('click', function () { fd.close(); });
   $('fapply').addEventListener('click', function () { fd.close(); if (mobile.matches && sheetState === 'peek') setSheet('half'); });
-  $('fclear').addEventListener('click', function () { state.eras = []; state.lens = []; state.max = 999; state.show = { w: true, u: false, r: false, s: false, i: false }; refresh(); });
+  $('fclear').addEventListener('click', function () { state.eras = []; state.lens = []; state.max = 999; state.dv = false; state.show = { w: true, u: false, r: false, s: false, i: false }; refresh(); });
   fd.addEventListener('click', function (e) { if (e.target === fd) fd.close(); });
   $('depth').addEventListener('keydown', function (e) {
     if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;

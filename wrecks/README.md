@@ -25,7 +25,7 @@ Keys in `wrecks.json`:
 | `n` | Name (title case), or "Unknown wreck, 58 m" etc. |
 | `a`, `o` | Latitude and longitude, WGS84 |
 | `k` | `w` wreck, `o` obstruction, `s` fishermen's snag |
-| `s` | `l` located, `u` not found when surveyed, `r` salvaged or removed, `h` protected historic site, `i` Wreck Inventory only |
+| `s` | `l` located, `u` not found when surveyed, `r` salvaged or removed, `h` protected historic site, `i` Wreck Inventory only, `d` a known dive wreck no open dataset positions (position from Irish Wrecks On-Line, numbers only) |
 | `t`, `f` | Vessel type, flag |
 | `y`, `d` | Year lost, date lost |
 | `top`, `sea` | Least depth over it, general seabed depth (metres below chart datum) |
@@ -46,5 +46,9 @@ Keys in `wrecks.json`:
 | `co` | The coastal county the wreck lies off |
 | `iw` | Its page on Irish Wrecks On-Line: a page name under `details/`, or the county list it appears in (`Lists/…List.htm`). Links only: nothing from that site is copied |
 | `iwn` | Irish Wrecks On-Line's spelling of the name, where it differs |
+| `dv` | Known dive site: on Irish Wrecks On-Line's list of dived wrecks, or named in dive guides |
+| `nf` | The UKHO charts it unnamed; the name comes from the Wreck Inventory (`inv`) or a position match with Irish Wrecks On-Line (`iwo`) |
+| `pl` | Where it was lost, for wrecks added from dive records |
+| `iq` | The identity isn't confirmed: `probably` or `possibly`. The name then ends in a question mark |
 
 The UKHO updates the export every quarter. Licence: Open Government Licence v3.0. Not for navigation.
