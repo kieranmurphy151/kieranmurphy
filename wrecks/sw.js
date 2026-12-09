@@ -1,6 +1,6 @@
 /* Shotline offline support. Pages, code and data: network first, so an update shows as soon as there's signal,
    with the last copy kept for when there isn't. Map tiles: kept once seen, when the tile server allows it. */
-var V = 'shotline-v1', TILES = 'shotline-tiles';
+var V = 'shotline-v2', TILES = 'shotline-tiles';
 var SHELL = ['./', 'index.html', 'app.js', 'data/wrecks.json', 'data/land.json', 'data/coast.json', '../vendor/leaflet/leaflet.js', '../vendor/leaflet/leaflet.css'];
 var TILE_HOST = /tiles\.emodnet-bathymetry\.eu|server\.arcgisonline\.com|tile\.openstreetmap\.org|openseamap\.org/;
 self.addEventListener('install', function (e) {

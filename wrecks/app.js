@@ -12,7 +12,7 @@
   var PAGE = 150;
 
   var KEY = 'shotline-v1';
-  var state = { max: 999, eras: [], lens: [], show: { w: true, u: false, r: false, s: false, i: false }, dv: false, base: 'sea', marks: false, sort: 'depth' };
+  var state = { max: 999, eras: [], lens: [], show: { w: true, u: false, r: false, s: false, i: false }, dv: false, m3: false, base: 'sea', marks: false, sort: 'depth' };
   try {
     var saved = JSON.parse(localStorage.getItem(KEY) || '{}');
     for (var k in saved) if (k in state) state[k] = saved[k];
@@ -84,6 +84,7 @@
   function visible(w, except) {   // except: leave one filter out, to count what each option would add
     if (except !== 'show' && !state.show[group(w)]) return false;
     if (except !== 'dv' && state.dv && !w.dv) return false;
+    if (except !== 'm3' && state.m3 && !w.m3) return false;
     if (except !== 'depth' && state.max < 999) { var v = depthOf(w); if (v == null || v > state.max) return false; }
     if (except !== 'era' && state.eras.length && !state.eras.some(function (id) { return ERA[id] && ERA[id].t(w.y); })) return false;
     if (except !== 'len' && state.lens.length) { var L = lenOf(w); if (!state.lens.some(function (id) { return LEN[id] && LEN[id].t(L); })) return false; }
@@ -91,7 +92,8 @@
   }
   function matches(w, q) {
     if (!q) return true;
-    return (w.n + ' ' + (w.al || '') + ' ' + (w.t || '') + ' ' + (w.cg || '') + ' ' + (w.rt || '') + ' ' + (w.by || '') + ' ' + (w.wn || '')).toLowerCase().indexOf(q) !== -1;
+    return (w.n + ' ' + (w.al || '') + ' ' + (w.t || '') + ' ' + (w.cg || '') + ' ' + (w.rt || '') + ' ' + (w.by || '') + ' ' + (w.wn || '') + ' ' +
+      (w.nr ? w.nr[0] : '') + ' ' + (w.tw || '') + ' ' + (w.px ? w.px.join(' ') : '') + ' ' + (w.pl || '') + ' ' + (w.co || '') + ' ' + (w.hr || '')).toLowerCase().indexOf(q) !== -1;
   }
 
   /* ---------- map ---------- */
@@ -119,7 +121,7 @@
       osm: L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',
         { maxZoom: 17, attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · Wrecks © UKHO (OGL)' })
     };
-    var seamarks = L.tileLayer('https://tiles.openseamap.org/seamark/{z}/{x}/{y}.png', { maxZoom: 17, attribution: 'Seamarks © OpenSeaMap' });
+    var seamarks = L.tileLayer('https://tiles.openseamap.org/seamark/{z}/{x}/{y}.png', { maxZoom: 17, attribution: 'Seamarks © OpenSeaMap contributors' });
     var current = null, loads = 0, errors = 0, fallback = null, seaBackup = false;
     function setBase(b) {
       if (current) map.removeLayer(current);
@@ -209,9 +211,10 @@
     });
   }
 
+  var STACK = touch ? 6 : 4;   // dots whose centres are this close overlap too much to pick apart
   function stackAt(id) {   // every visible wreck drawn on the same spot as this one
     var w0 = byId[id], p0 = map.latLngToContainerPoint([w0.a, w0.o]), out = [];
-    layer.eachLayer(function (m) { var p = map.latLngToContainerPoint(m.getLatLng()); if (Math.abs(p.x - p0.x) <= 3 && Math.abs(p.y - p0.y) <= 3) out.push(m._wid); });
+    layer.eachLayer(function (m) { var p = map.latLngToContainerPoint(m.getLatLng()); if (Math.abs(p.x - p0.x) <= STACK && Math.abs(p.y - p0.y) <= STACK) out.push(m._wid); });
     return out;
   }
   function pick(id) {   // open the wreck, or let them choose when several share one spot
@@ -319,10 +322,13 @@
       if (lenOf(w) && !/ m long$/.test(w.n)) bits.push(Math.round(lenOf(w)) + ' m long');
       if (isUnfound(w)) bits.push('not yet found');
       else if (w.s === 'r') bits.push('salvaged');
-      else if (w.s === 'i') bits.push('Wreck Inventory');
+      else if (w.s === 'i') bits.push(w.src === 'hed' ? 'NI wreck record' : 'Wreck Inventory');
+      else if (w.s === 'g') bits.push('INFOMAR survey');
       else if (w.s === 'd') bits.push('dive records');
       else if (w.c && w.c !== 'Sank') bits.push(w.c.toLowerCase());
     }
+    if (w.m3) bits.push('3D model');
+    if (w.nr && query()) bits.push(nearText(w.nr));
     if (state.sort === 'near' && me) bits.push(nm(me, L.latLng(w.a, w.o)).d.toFixed(1) + ' nm');
     return bits.join(' · ');
   }
@@ -373,9 +379,11 @@
       var n = count(function (w) { return visible(w, 'len') && e.t(lenOf(w)); }), on = state.lens.indexOf(e.id) !== -1;
       return '<button class="opt" type="button" data-len="' + e.id + '" aria-pressed="' + on + '"' + (n || on ? '' : ' disabled') + '>' + esc(e.label) + ' <small>' + n + '</small></button>';
     }).join('');
-    var ndv = count(function (w) { return visible(w, 'dv') && w.dv; });
+    var ndv = count(function (w) { return visible(w, 'dv') && w.dv; }), nm3 = count(function (w) { return visible(w, 'm3') && w.m3; });
     $('o-show').innerHTML = '<label class="dvopt"><input type="checkbox" data-dv' + (state.dv ? ' checked' : '') + '><svg class="dvk" viewBox="0 0 24 16" aria-hidden="true"><path d="M.75.75H11.5v14.5H.75Z" fill="#fff"/><path d="M11.5.75H23.25L18.4 8l4.85 7.25H11.5Z" fill="#1D4FA3"/><path d="M.75.75H23.25L18.4 8l4.85 7.25H.75Z" fill="none" stroke="#0E1E2C" stroke-width="1.1" stroke-linejoin="round"/></svg><span>Known dive sites only' +
-      '<em>Wrecks divers are known to visit, from Irish Wrecks On-Line’s dived wrecks and dive guides</em></span><small>' + ndv + '</small></label>' + SHOWS.map(function (e) {
+      '<em>Wrecks divers are known to visit, from Irish Wrecks On-Line’s dived wrecks and dive guides</em></span><small>' + ndv + '</small></label>' +
+      '<label class="dvopt"><input type="checkbox" data-m3' + (state.m3 ? ' checked' : '') + '><span class="m3k" aria-hidden="true">3D</span><span>With a 3D model only' +
+      '<em>Wrecks INFOMAR has mapped in 3D with multibeam sonar</em></span><small>' + nm3 + '</small></label>' + SHOWS.map(function (e) {
       var n = count(function (w) { return visible(w, 'show') && group(w) === e.id; });
       return '<label><input type="checkbox" data-show="' + e.id + '"' + (state.show[e.id] ? ' checked' : '') + '>' + e.key + '<span>' + esc(e.label) +
         (e.note ? '<em>' + esc(e.note) + '</em>' : '') + '</span><small>' + n + '</small></label>';
@@ -384,7 +392,7 @@
     $('fapply').textContent = total ? 'Show ' + total + ' ' + (total === 1 ? 'wreck' : 'wrecks') : 'Nothing matches';
   }
   function activeCount() {
-    var n = 0; if (state.eras.length) n++; if (state.lens.length) n++; if (state.dv) n++;
+    var n = 0; if (state.eras.length) n++; if (state.lens.length) n++; if (state.dv) n++; if (state.m3) n++;
     if (!state.show.w || state.show.u || state.show.r || state.show.s || state.show.i) n++;
     return n;
   }
@@ -394,6 +402,7 @@
     if (state.eras.length) chips.push(['era', state.eras.map(function (id) { return ERA[id] ? (ERA[id].sub ? ERA[id].sub.replace('–', '–19') : ERA[id].label) : ''; }).join(', ')]);
     if (state.lens.length) chips.push(['len', state.lens.map(function (id) { return LEN[id] ? LEN[id].label : ''; }).join(', ')]);
     if (state.dv) chips.push(['dv', 'Known dive sites only']);
+    if (state.m3) chips.push(['m3', 'With a 3D model']);
     if (!state.show.w) chips.push(['show-w', 'No charted wrecks']);
     if (state.show.u) chips.push(['show-u', '+ not yet found']);
     if (state.show.r) chips.push(['show-r', '+ salvaged']);
@@ -435,9 +444,15 @@
     if (isUnfound(w)) flags.push('<span class="flag warn">Not found when surveyed: position may be out</span>');
     else if (w.s === 'r') flags.push('<span class="flag warn">Recorded as salvaged or removed: little or nothing may be left</span>');
     else if (w.s === 'd') flags.push('<span class="flag warn">Not charted by the UKHO: position from ' + esc(w.ps || 'dive records') + (w.ap ? ', approximate' : '') + '</span>');
+    else if (w.s === 'g') flags.push('<span class="flag">Not charted by the UKHO: found by INFOMAR’s seabed survey</span>');
+    else if (w.s === 'i' && w.src === 'hed') flags.push('<span class="flag warn">Not charted by the UKHO: recorded by Northern Ireland’s Historic Environment Division' + (w.ap ? ', position approximate' : '') + '</span>');
     else if (w.s === 'i') flags.push('<span class="flag warn">Not charted by the UKHO' + (/GSI|INFOMAR|National Monuments|side-scan|survey|UKHO/i.test(w.ps || '') ? '' : ': position may be approximate') + '</span>');
     else if (w.ap) flags.push('<span class="flag warn">Approximate position</span>');
-    if (w.s === 'h') flags.push('<span class="flag">Protected historic wreck</span>');
+    if (w.hd === 'PWA') flags.push('<span class="flag warn">Designated under the Protection of Wrecks Act: diving needs a licence</span>');
+    else if (w.s === 'h') flags.push('<span class="flag">Protected historic wreck</span>');
+    if (w.hd === 'HMAOO') flags.push('<span class="flag warn">Scheduled historic monument (Northern Ireland): don’t disturb or lift anything</span>');
+    if (w.hd === 'PMRA') flags.push('<span class="flag warn">Military remains, protected under the Protection of Military Remains Act 1986</span>');
+    if (w.gl && w.s !== 'g') flags.push('<span class="flag good">Found by INFOMAR’s seabed survey</span>');
     if (w.nd) flags.push('<span class="flag warn">Diving prohibited: archaeological exclusion zone</span>');
     if (isOld(w) && !w.nd) flags.push('<span class="flag warn">Over 100 years old: licence needed to dive</span>');
     var dep = [];
@@ -452,6 +467,7 @@
     if (w.k !== 's') {
       add('How lost', w.c ? (w.c + (w.by ? ' by ' + w.by : '')) : '');
       add('Where', w.pl);
+      add('Near', w.nr ? nearText(w.nr) : '');
       add('Lives lost', w.lv === '0' ? 'None' : w.lv);
       add('Route', w.rt);
       add('Built', w.bu);
@@ -461,22 +477,29 @@
       if (w.or_ != null) add('Lies', String(Math.round(w.or_)).padStart(3, '0') + '° / ' + String(Math.round((w.or_ + 180) % 360)).padStart(3, '0') + '°');
     }
     add('Seabed', w.bt);
+    add('Condition (NI record)', w.hc);
+    if (w.k === 's') add('Near', w.nr ? nearText(w.nr) : '');
     add('Recorded', w.fy ? (w.ly && w.ly !== w.fy ? w.fy + ' to ' + w.ly : String(w.fy)) : '');
     add('Position from', ({ 'Differential Global Positioning System': 'Differential GPS', 'Global Positioning System': 'GPS' })[w.pm] || w.pm || w.ps);
-    if (w.s !== 'i' && w.s !== 'd') add('UKHO number', w.id);
+    if (/^\d/.test(w.id)) add('UKHO number', w.id);
+    if (w.gr) add('INFOMAR wreck no.', w.gr.join(', '));
     add('Older UKHO record', w.orid);
     if (w.cp) add('UKHO charted position', ddm(w.cp[0], 'N', 'S', 2) + ' ' + ddm(w.cp[1], 'E', 'W', 3));
     add('Wreck Inventory no.', w.wn);
+    add('NI Historic Environment Record', w.hr);
+    (w.gpos || []).forEach(function (g) { add('INFOMAR surveyed position' + (g[3] ? ' (' + g[3].toLowerCase() + ')' : ''), ddm(g[0], 'N', 'S', 2) + ' ' + ddm(g[1], 'E', 'W', 3) + ', ' + g[2] + ' m from this one'); });
     var link = location.origin + location.pathname + '#w' + w.id;
     var rng = me ? nm(me, L.latLng(w.a, w.o)) : null;
     return '<div class="dtop"><button class="back" id="back" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>' +
       (query() ? 'Results' : 'Wrecks') + '</button></div>' +
       '<div class="dbody"><h1>' + esc(w.n) + '</h1>' + (sub ? '<p class="dsub">' + esc(sub) + '</p>' : '') +
       (flags.length ? '<div class="flags">' + flags.join('') + '</div>' : '') +
-      (dep.length ? '<div class="depths">' + dep.join('') + '</div>' : '<p class="dsub" style="margin-top:14px">No depth on record.</p>') + profile(w) +
+      (dep.length ? '<div class="depths">' + dep.join('') + '</div>' : '<p class="dsub" style="margin-top:14px">No depth on record.</p>') + profile(w) + media(w) +
       (w.iq ? '<p class="dsub">' + (w.iq === 'probably' ? 'Probably' : 'Possibly') + ' the ' + esc(w.n.replace(/\?.*$/, '')) + ', but not confirmed.</p>' : '') +
       (w.al ? '<p class="dsub">Also recorded as ' + esc(w.al) + '</p>' : '') +
-      (w.nf && w.nf !== 'local' ? '<p class="dsub">The UKHO charts this as an unnamed wreck. The name comes from ' + (w.nf === 'inv' ? 'the Wreck Inventory of Ireland' : 'its position on Irish Wrecks On-Line') + '.</p>' : '') +
+      (w.nf && w.nf !== 'local' && w.nf !== 'gsi2' ? '<p class="dsub">The UKHO charts this as an unnamed wreck. The name comes from ' + (({ inv: 'the Wreck Inventory of Ireland', gsi: 'INFOMAR’s seabed survey' })[w.nf] || 'its position on Irish Wrecks On-Line') + '.</p>' : '') +
+      (w.gid ? '<p class="dsub">INFOMAR’s seabed survey identifies her.</p>' : '') +
+      (w.gn ? '<p class="dsub">INFOMAR’s seabed survey identifies this wreck as ' + (w.gnp ? 'possibly ' : '') + 'the ' + esc(w.gn) + '.</p>' : '') +
       (w.lx ? '<p class="dsub">' + esc(w.lx) + (w.nwid && byId[w.nwid] ? ' <a href="#w' + esc(w.nwid) + '">Go to the ' + esc(byId[w.nwid].n.replace(/\?.*$/, '')) + '</a>' : '') + '</p>' : '') +
       (w.nt ? '<p class="note">' + esc(w.nt) + '</p>' : '') +
       '<section class="story" id="story" aria-live="polite"></section>' +
@@ -487,9 +510,103 @@
       '<div class="actions"><button class="btn primary" type="button" id="copy">Copy position</button>' +
       '<button class="btn" type="button" id="share" data-link="' + esc(link) + '">Share</button>' +
       '<a class="btn" href="https://www.google.com/maps/search/?api=1&query=' + w.a + ',' + w.o + '" target="_blank" rel="noopener">Google Maps</a></div></div>' +
-      (w.s !== 'i' && w.s !== 'd' ? '<details class="rec" id="rec"><summary>UKHO record</summary>' +
+      (/^\d/.test(w.id) ? '<details class="rec" id="rec"><summary>UKHO record</summary>' +
         (w.ls ? '<h3>Loss</h3><pre>' + esc(w.ls) + '</pre>' : '') + '<div id="rec-more"><p class="dsub">Loading survey history…</p></div></details>' : '') +
       further(w) + '</div>';
+  }
+  /* ---------- INFOMAR seabed survey: sonar image, 3D model, wreck sheet ---------- */
+  var GSI = 'https://gsi.geodata.gov.ie/downloads/Marine/Data/Shipwrecks/';
+  function gsiUrl(dir, f) { return GSI + dir + '/' + (f.indexOf('%') >= 0 ? f : encodeURI(f)); }
+  var CUBE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 3 7v10l9 5 9-5V7z"/><path d="M3 7l9 5 9-5M12 12v10"/></svg>';
+  var CCBY = 'https://creativecommons.org/licenses/by/4.0/';
+  function ext(href, text) { return '<a href="' + esc(href) + '" target="_blank" rel="noopener">' + text + '</a>'; }
+  function nearText(nr) { return nr[1] + ' km ' + nr[2] + ' of ' + nr[0]; }
+  // A model entry is [Sketchfab id, part] for INFOMAR's, or [id, part, creator, licence ('' = all rights reserved), Sketchfab user, title] for anyone else's
+  function modelLabel(w, m, i) { return m[1] || (w.m3.length > 1 ? 'Model ' + (i + 1) : '3D model'); }
+  function modelAbout(w, m) {
+    if (!m[2]) return 'From INFOMAR’s multibeam sonar survey: the wreck’s shape as sound sees it, not a photograph.';
+    return w.m3.length === 1 && m[1] ? esc(m[1]) + '.' : '';
+  }
+  function modelCredit(m) {
+    var page = 'https://sketchfab.com/3d-models/' + m[0];
+    if (!m[2]) return '3D model by ' + ext('https://sketchfab.com/infomar', 'INFOMAR') + ' (Geological Survey Ireland &amp; Marine Institute), licensed ' +
+      ext(CCBY, 'CC BY 4.0') + '. ' + ext(page, 'View it on Sketchfab');
+    return '3D model “' + ext(page, esc(m[5] || 'untitled')) + '” by ' + ext('https://sketchfab.com/' + m[4], esc(m[2])) +
+      (m[3] ? ', licensed ' + ext(CCBY, esc(m[3])) + '.' : '. © the creator, all rights reserved: shown here in Sketchfab’s own player, not copied.');
+  }
+  function embedUrl(uid) { return 'https://sketchfab.com/models/' + uid + '/embed?autostart=1&ui_theme=dark&dnt=1&ui_infos=0&ui_watermark_link=0&ui_hint=2'; }
+  function commonsPage(f) { return 'https://commons.wikimedia.org/wiki/File:' + encodeURIComponent(f.replace(/ /g, '_')); }
+  function media(w) {
+    var h = '';
+    if (w.m3) {
+      var tabs = w.m3.length > 1 ? '<div class="m3tabs" role="group" aria-label="Models">' + w.m3.map(function (m, i) {
+        return '<button type="button" class="m3tab" data-i="' + i + '" aria-pressed="' + (i === 0) + '">' + esc(modelLabel(w, m, i)) + '</button>';
+      }).join('') + '</div>' : '';
+      h += '<section class="svy m3sec" aria-label="3D model' + (w.m3.length > 1 ? 's' : '') + '">' +
+        '<div class="m3stage" id="m3stage"></div>' +
+        '<div class="svy-body"><h2>3D model' + (w.m3.length > 1 ? 's' : '') + '</h2>' + tabs +
+        '<p class="dsub" id="m3about"></p>' +
+        '<div class="svy-btns"><button type="button" class="btn" id="m3full">' + CUBE + 'Full screen</button></div>' +
+        '<p class="svy-credit" id="m3cred"></p></div></section>';
+    }
+    if (w.gi || w.gp) {
+      var img = w.gi ? '<img src="' + esc(gsiUrl('Image', w.gi[0])) + '" alt="Multibeam sonar image of the wreck" loading="lazy" decoding="async" width="600" height="400" onerror="this.closest(\'.svy-img\').hidden=true">' : '';
+      h += '<section class="svy" aria-label="Seabed survey">' +
+        (img ? '<a class="svy-img" href="' + esc(gsiUrl('Image', w.gi[0])) + '" target="_blank" rel="noopener">' + img + '</a>' : '') +
+        '<div class="svy-body"><h2>Seabed survey</h2><p class="dsub">' + (w.gi ? 'INFOMAR’s multibeam sonar image of the wreck.' : 'INFOMAR’s survey sheet for the wreck.') + '</p>' +
+        (w.gp ? '<a class="svy-pdf" href="' + esc(gsiUrl('PDF', w.gp)) + '" target="_blank" rel="noopener">INFOMAR wreck sheet (PDF)</a>' : '') +
+        '<p class="svy-credit">' + (w.gi ? 'Sonar image' : 'Wreck sheet') + ': Geological Survey Ireland &amp; Marine Institute (INFOMAR), licensed ' + ext(CCBY, 'CC BY 4.0') + '.</p></div></section>';
+    }
+    if (w.ph) {
+      var f = w.ph[0], alt = f.replace(/\.[a-z]+$/i, '').replace(/ - geograph\.org\.uk - \d+$/, '').replace(/\s+/g, ' ');
+      h += '<figure class="photo"><a href="' + esc(commonsPage(f)) + '" target="_blank" rel="noopener"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/' + esc(encodeURIComponent(f)) + '?width=640" alt="' + esc(alt) + '" loading="lazy" decoding="async" onerror="this.closest(\'figure\').hidden=true"></a>' +
+        '<figcaption>Photo: ' + esc(w.ph[1]) + '. ' + (w.ph[3] ? 'Licensed ' + ext(w.ph[3], esc(w.ph[2])) : esc(w.ph[2])) + ', via ' + ext(commonsPage(f), 'Wikimedia Commons') + '.</figcaption></figure>';
+    }
+    return h;
+  }
+  // The 3D model plays inside the wreck's panel: a picture of it first, the live viewer only when tapped, one at a time
+  var thumbs = {};
+  function setupMedia(w) {
+    var stage = $('m3stage'); if (!stage || !w.m3) return;
+    var cur = 0;
+    function poster(uid) {
+      var put = function (src) { var b = stage.querySelector('.m3play'); if (b && src && stage.dataset.uid === uid) { b.style.backgroundImage = 'url("' + src + '")'; b.classList.add('has'); } };
+      if (uid in thumbs) return put(thumbs[uid]);
+      fetch('https://api.sketchfab.com/v3/models/' + uid).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+        var im = j && j.thumbnails ? j.thumbnails.images.filter(function (x) { return x.width >= 640; }).sort(function (a, b) { return a.width - b.width; })[0] : null;
+        thumbs[uid] = im ? im.url : ''; put(thumbs[uid]);
+      }).catch(function () { thumbs[uid] = ''; });
+    }
+    function show(i) {
+      cur = i; var m = w.m3[i], label = modelLabel(w, m, i);
+      stage.dataset.uid = m[0];
+      stage.innerHTML = '<button type="button" class="m3play" aria-label="Load the 3D model' + (w.m3.length > 1 ? ': ' + esc(label) : '') + '"><span class="m3go">' + CUBE + 'Load the 3D model</span></button>';
+      stage.firstChild.addEventListener('click', function () {
+        stage.innerHTML = '<iframe title="3D model of the ' + esc(w.n.replace(/\?$/, '')) + (w.m3.length > 1 ? ': ' + esc(label) : '') + '" src="' + embedUrl(m[0]) + '" allow="autoplay; fullscreen; xr-spatial-tracking" allowfullscreen></iframe>';
+      });
+      var about = modelAbout(w, m);
+      $('m3about').innerHTML = (about ? about + ' ' : '') + 'Once it’s loaded, drag to turn it; pinch or scroll to zoom.';
+      $('m3cred').innerHTML = modelCredit(m);
+      Array.prototype.forEach.call(document.querySelectorAll('.m3tab'), function (t) { t.setAttribute('aria-pressed', String(+t.dataset.i === i)); });
+      poster(m[0]);
+    }
+    Array.prototype.forEach.call(document.querySelectorAll('.m3tab'), function (t) { t.addEventListener('click', function () { show(+t.dataset.i); }); });
+    $('m3full').addEventListener('click', function () {
+      var m = w.m3[cur];
+      stage.innerHTML = '';   // one live viewer at a time
+      open3d(m, w.n.replace(/\?$/, '') + (w.m3.length > 1 ? ': ' + modelLabel(w, m, cur) : ''), function () { if (sel === w.id && $('m3stage') === stage) show(cur); });
+    });
+    show(0);
+  }
+  var m3dlg = $('m3dlg'), m3frame = $('m3frame'), m3H = null, m3after = null;
+  function open3d(m, title, after) {
+    m3frame.src = embedUrl(m[0]);
+    m3frame.title = '3D model of ' + title;
+    $('m3title').textContent = title; $('m3open').href = 'https://sketchfab.com/3d-models/' + m[0];
+    $('m3dcred').innerHTML = modelCredit(m);
+    m3after = after || null;
+    if (m3dlg.showModal) m3dlg.showModal(); else m3dlg.setAttribute('open', '');
+    m3H.push();
   }
   /* ---------- links to other wreck sites ---------- */
   var IWO = 'https://irishwrecksonline.net/';
@@ -509,6 +626,7 @@
   function further(w) {
     var nm = searchName(w), q = nm ? '“' + esc(nm) + '”' : '', h = '', m = /^(\w+?)List([A-G]?)$/.exec(w.iw || '');
     var county = w.co ? 'Co. ' + w.co.replace('/', ' and ') : '';
+    if (w.wk) h += xlink('https://en.wikipedia.org/wiki/' + encodeURIComponent(w.wk.replace(/ /g, '_')), 'Wikipedia', 'The ship’s article');
     if (w.rp) h += xlink(w.rp, 'Investigation report', 'The official report from the ' + esc(w.rb || 'investigators'));
     if (w.iw && !m) h += xlink(IWO + 'details/' + w.iw + '.htm', 'Irish Wrecks On-Line', 'Its own page on their site');
     else if (m) h += xlink(IWO + 'Lists/' + w.iw + '.htm', 'Irish Wrecks On-Line',
@@ -545,6 +663,7 @@
       if (navigator.share) navigator.share({ title: w.n + ' – Shotline', url: url }).catch(function () {});
       else (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(function () { toast('Link copied'); }, function () { toast(url); });
     };
+    setupMedia(w);
     Array.prototype.forEach.call(dv.querySelectorAll('a[data-copy]'), function (a) {
       a.addEventListener('click', function () {
         var t = a.dataset.copy;
@@ -672,12 +791,14 @@
     if (i === -1) state.lens.push(b.dataset.len); else state.lens.splice(i, 1); refresh(); });
   $('o-show').addEventListener('change', function (e) {
     if (e.target.matches('input[data-dv]')) { state.dv = e.target.checked; return refresh(); }
+    if (e.target.matches('input[data-m3]')) { state.m3 = e.target.checked; return refresh(); }
     var c = e.target.closest('input[data-show]'); if (!c) return; state.show[c.dataset.show] = c.checked; refresh(); });
   $('active').addEventListener('click', function (e) {
     var b = e.target.closest('button[data-clear]'); if (!b) return; var c = b.dataset.clear;
     if (c === 'era' || c === 'all') state.eras = [];
     if (c === 'len' || c === 'all') state.lens = [];
     if (c === 'dv' || c === 'all') state.dv = false;
+    if (c === 'm3' || c === 'all') state.m3 = false;
     if (c === 'all') state.show = { w: true, u: false, r: false, s: false, i: false };
     else if (c.indexOf('show-') === 0) state.show[c.slice(5)] = c === 'show-w';
     refresh();
@@ -693,7 +814,7 @@
   $('fopen').addEventListener('click', function () { renderFilters(); if (fd.showModal) fd.showModal(); else fd.setAttribute('open', ''); fdH.push(); });
   $('fclose').addEventListener('click', function () { fd.close(); });
   $('fapply').addEventListener('click', function () { fd.close(); if (mobile.matches && sheetState === 'peek') setSheet('half'); });
-  $('fclear').addEventListener('click', function () { state.eras = []; state.lens = []; state.max = 999; state.dv = false; state.show = { w: true, u: false, r: false, s: false, i: false }; refresh(); });
+  $('fclear').addEventListener('click', function () { state.eras = []; state.lens = []; state.max = 999; state.dv = false; state.m3 = false; state.show = { w: true, u: false, r: false, s: false, i: false }; refresh(); });
   fd.addEventListener('click', function (e) { if (e.target === fd) fd.close(); });
   $('depth').addEventListener('keydown', function (e) {
     if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
@@ -719,9 +840,12 @@
   });
   var dlg = $('about');
   var dlgH = sheetHistory(dlg, 'a');
+  m3H = sheetHistory(m3dlg, 'm');
+  m3dlg.addEventListener('close', function () { m3frame.src = 'about:blank'; var f = m3after; m3after = null; if (f) f(); });   // stop the 3D viewer when it closes
+  $('m3close').addEventListener('click', function () { m3dlg.close ? m3dlg.close() : m3dlg.removeAttribute('open'); });
   function openAbout(e) { if (e) e.preventDefault(); if (dlg.open) return; if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', ''); dlgH.push(); }
   window.addEventListener('popstate', function () {
-    if (fdH.pop() || dlgH.pop()) return;
+    if (m3H.pop() || fdH.pop() || dlgH.pop()) return;
     map.closePopup();
     if (sel && !/^#w/.test(location.hash)) closeDetail(true);
   });

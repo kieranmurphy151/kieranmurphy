@@ -13,12 +13,16 @@ A map of the wrecks charted around Ireland, filtered by depth for diving. Plain 
   records by name, year and position, adding the written history, place of loss and sources where the inventory
   has them. Inventory wrecks with a position that the UKHO doesn't chart are added as `s: "i"` (hidden until
   someone turns on "Other recorded wrecks").
+- INFOMAR shipwrecks (Geological Survey Ireland & Marine Institute, CC BY 4.0): 608 surveyed wrecks from GSI's ArcGIS service `Marine/IE_GSI_MI_Shipwrecks_IE_Waters_WGS84_LAT` (Dec 2026), matched to the charted wrecks by position (386 matches) with every one of the 236 3D models placed; required credit: "Contains Irish Public Sector Data (Geological Survey Ireland & Marine Institute) licensed under a Creative Commons Attribution 4.0 International (CC BY 4.0) licence".
 - `manifest.webmanifest`, `sw.js`, `icon-*.png`: lets phones add Shotline to the home screen; the service worker keeps the page, code and data for use without signal (network first, so updates show straight away).
 - `data/land.json`: county borders (Ordnance Survey Ireland, CC BY 4.0, and OSNI, OGL, via Brendan O'Dowd's boundary files), county names, and towns and villages of 500 people or more (GeoNames, CC BY 4.0). Drawn over the seabed map; the street map has its own.
-- `data/coast.json`: the backup coastline used if map tiles fail to load. Ireland's comes from the same survey boundaries.
 - `data/records/r0.json` to `r15.json`: each record's longer text (UKHO survey history and remarks, Wreck
   Inventory history and sources), split into 16 files (`ch` in the record) so it loads only when someone opens it.
-- `data/coast.json`: a plain outline of the coast (GSHHG), drawn only if the map tiles can't load.
+- `data/coast.json`: a plain outline of the coast (GSHHG, Wessel & Smith, LGPL), drawn only if the map tiles can't load.
+- Northern Ireland Historic Environment Record (Historic Environment Division, Department for Communities; OpenDataNI, OGL v3): its 461 ship and 13 aircraft wrecks, from the HED ArcGIS service (Dec 2026). Matched to the UKHO records by UKHO number for condition notes (`hc`), record numbers (`hr`) and designations (`hd`); the 61 it records that the UKHO doesn't chart are added as `s: "i"`, `src: "hed"`.
+- Other 3D models on Sketchfab (Dec 2026 search): HMS Audacious, Empire Heritage, U-2511, the Guillemot and Leinster reconstructions and the Cara na Mara (Bád Eddie). Each `m3` entry for these carries the maker and licence; models with no licence are shown only in Sketchfab's embed player.
+- Wikidata (CC0): ships with an English Wikipedia article (`wk`) and a Wikimedia Commons photo (`ph`: file, photographer, licence, licence link), matched by name within 60 km.
+- `data/places.txt`: 469 coastal place names (© OpenStreetMap contributors, ODbL 1.0), the nearest one to each wreck, weighted towards headlands and islands. Used for `nr` and search; towns of 500+ people (GeoNames) for `tw`.
 
 Keys in `wrecks.json`:
 
@@ -47,6 +51,12 @@ Keys in `wrecks.json`:
 | `ps` | Where an inventory-only position came from |
 | `ch` | Which `records/rN.json` file holds the longer text |
 | `co` | The coastal county the wreck lies off |
+| `nr` | Nearest coastal place: [name, km, compass point from it] (OpenStreetMap) |
+| `tw` | Nearest town of 500+ people, when it isn't the `nr` place (GeoNames) |
+| `hr`, `hc`, `hd` | Northern Ireland Historic Environment Record: record number, condition note, designation (`PWA`, `HMAOO`, `PMRA`) |
+| `src` | `hed` for wrecks added from the Northern Ireland record |
+| `wk`, `wq` | English Wikipedia article title; Wikidata item |
+| `ph` | Wikimedia Commons photo: [file, photographer, licence, licence link] |
 | `iw` | Its page on Irish Wrecks On-Line: a page name under `details/`, or the county list it appears in (`Lists/…List.htm`). Links only: nothing from that site is copied |
 | `iwn` | Irish Wrecks On-Line's spelling of the name, where it differs |
 | `dv` | Known dive site: on Irish Wrecks On-Line's list of dived wrecks, or named in dive guides |
@@ -58,6 +68,14 @@ Keys in `wrecks.json`:
 | `nd` | Diving prohibited: inside an archaeological exclusion zone |
 | `iq` | The identity isn't confirmed: `probably` or `possibly`. The name then ends in a question mark |
 | `rp`, `rb` | The official investigation report for a recent loss, and who published it (MCIB or MAIB) |
+| `m3` | 3D models: `[uid, part]` for INFOMAR's (CC BY 4.0), or `[uid, part, maker, licence, Sketchfab user, title]` for anyone else's (licence `''` = all rights reserved). They play inside the wreck's panel through Sketchfab's embed, one at a time |
+| `gi`, `gp` | INFOMAR multibeam image file(s) and wreck sheet PDF, under `https://gsi.geodata.gov.ie/downloads/Marine/Data/Shipwrecks/Image/` and `/PDF/` |
+| `gr` | INFOMAR (GSI) wreck reference number(s) |
+| `gl` | Found by INFOMAR's survey where the UKHO had it as not found, or the inventory only had a rough position |
+| `gpos` | INFOMAR's surveyed position where it's more than 100 m from the charted one: `[[lat, lon, metres, part]]` |
+| `gid`, `gn`, `gnp` | INFOMAR confirms the identity; or gives a different one (`gn`, with `gnp` = only possibly) |
+| `nf: gsi` / `gsi2` | Named from INFOMAR's survey (charted unnamed) / renamed because INFOMAR and the inventory agree against the UKHO |
+| `s: g` | Not charted by the UKHO: an INFOMAR-surveyed wreck (ids starting `G` are INFOMAR wreck numbers) |
 | `d` starting `about` | A recent loss the UKHO logged without a date: the month of its first report |
 | `al` with `lx` | Where the Wreck Inventory gives a different identity for the same charted wreck, `al` holds that name and `lx` says so |
 

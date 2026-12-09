@@ -1,0 +1,472 @@
+# Coastal place names used for each wreck's "Near" line and for place search.
+# © OpenStreetMap contributors. Extracted December 2026; available under the Open Database Licence (ODbL 1.0): https://opendatacommons.org/licenses/odbl/1-0/
+# name|latitude|longitude|type (t town, v village, h hamlet, l locality, c headland/cape, i island or rock, p peninsula)
+Achill Sound|53.9296|-9.9275|t
+Achillbeg Island|53.8654|-9.9555|i
+Acres Point|52.1235|-10.0951|c
+Adam's Island|51.5407|-9.1008|i
+Aghada Lower|51.8436|-8.2100|v
+Aldergrove|54.6449|-6.2429|v
+An t-Oileán Leathan|54.9997|-8.4577|i
+Annagassan|53.8825|-6.3433|v
+Annagh Head|54.2422|-10.1086|c
+Annalong|54.1076|-5.8972|v
+Annestown|52.1407|-7.2748|v
+Ardagh|51.6391|-9.8351|h
+Ardboline|54.3467|-8.6924|i
+Ardfert|52.3272|-9.7810|v
+Ardmore Point|52.9251|-6.0207|i
+Ardmore|51.9508|-7.7255|v
+Arklow|52.7982|-6.1540|t
+Baginbun Head|52.1735|-6.8289|c
+Balbriggan|53.6085|-6.1829|t
+Ballast Bank|52.3378|-6.4555|i
+Ballinspittle|51.6667|-8.5956|v
+Ballyallaght|55.2213|-6.4848|h
+Ballycastle|55.2007|-6.2503|t
+Ballycotton Island|51.8257|-7.9848|i
+Ballycotton|51.8305|-8.0132|v
+Ballyheigue|52.3893|-9.8352|v
+Ballyhenry Island|54.3926|-5.5767|i
+Ballyhoorisky Island|55.2470|-7.7605|i
+Ballykelly|55.0448|-7.0167|v
+Ballykinler|54.2580|-5.7938|v
+Ballylumford|54.8474|-5.7889|v
+Ballymartin|54.0808|-5.9501|v
+Ballynakilla|51.6385|-9.8598|v
+Ballyquintin Point|54.3317|-5.5043|c
+Ballywalter|54.5439|-5.4868|v
+Baltimore|51.4833|-9.3732|v
+Baltray|53.7372|-6.2672|v
+Barna|53.2519|-9.1514|t
+Barndarrig|52.9118|-6.1150|v
+Barrack South|54.1644|-10.0769|h
+Barranagh Island|54.1636|-10.0418|i
+Bartragh Island|54.2115|-9.1685|i
+Beal Point|52.5810|-9.6168|c
+Belderg|54.2964|-9.5464|v
+Bettystown|53.6983|-6.2444|v
+Big Stag|51.4684|-9.2243|i
+Bird Island|51.5138|-9.7721|i
+Bird Island|53.2361|-8.9516|i
+Black Point|52.1979|-6.9042|c
+Black Point|53.4829|-6.0230|c
+Black Rock|51.6578|-10.0876|i
+Black Rock|51.8785|-10.4006|i
+Black Rock|52.1319|-7.0334|i
+Blackhead|54.7667|-5.6886|c
+Blackrock|53.3019|-6.1788|v
+Blackwater|52.4469|-6.3475|v
+Blue Man's Rock|51.7690|-10.5397|i
+Bolus Head|51.7839|-10.3433|c
+Bracklagh Island|51.6409|-9.8874|i
+Brandies|52.0989|-6.5838|i
+Brandon Head|52.2757|-10.2430|c
+Bray|53.2015|-6.1105|t
+Breaghy Head|55.1908|-7.9134|l
+Brohogue Rock|51.7919|-8.1932|i
+Brow Head|51.4477|-9.7741|c
+Brown’s Point|55.0845|-7.4903|c
+Bught Point|54.4557|-5.6162|c
+Bull Point|55.2935|-6.2858|c
+Bull Rock|51.5922|-10.3008|i
+Bunbeg|55.0597|-8.3003|v
+Buncrana|55.1354|-7.4531|t
+Bunmahon Head|52.1335|-7.3749|c
+Burial Island|54.4890|-5.4274|i
+Burr Point|54.4888|-5.4345|c
+Cabin Point|51.9423|-7.7957|c
+Caher Point|52.2620|-10.1461|c
+Cahore|52.5662|-6.2029|v
+Calf Island West|51.4745|-9.5179|i
+Canduff|52.0725|-10.5811|c
+Canglass Point|51.9916|-10.2559|c
+Canknock|52.0977|-10.5138|c
+Cantruan|55.3061|-6.1944|c
+Cape Clear Island|51.4370|-9.4943|i
+Cape Clear|51.4199|-9.5140|c
+Capel Island|51.8822|-7.8528|i
+Carlingford|54.0411|-6.1865|t
+Carnlough|54.9929|-5.9900|v
+Carntullagh Head|54.6137|-8.4375|c
+Carrichnacleara|52.7425|-9.6123|c
+Carrickabrown|54.0601|-10.3502|i
+Carrickagile|55.2885|-6.1750|c
+Carrickakista|55.1823|-7.9437|i
+Carrickarede Island|55.2401|-6.3314|i
+Carrickbane|55.3908|-7.3078|i
+Carrickderrish|53.4961|-5.9973|i
+Carrickduff|54.0689|-10.3403|i
+Carrickfergus|54.7136|-5.8073|t
+Carricklea More|54.9880|-8.4938|i
+Carriganeen|51.5893|-10.0427|i
+Carrigatrough|51.4674|-9.3445|i
+Carrigduff|51.5422|-8.9301|i
+Carrigheal|52.6757|-8.9161|i
+Carrowclare|55.0861|-7.0049|h
+Carrowmore Point|52.7696|-9.5022|c
+Castlegregory|52.2556|-10.0216|v
+Castlerock|55.1648|-6.7884|v
+Castletownbere|51.6514|-9.9105|t
+Castletown|52.7224|-6.1891|v
+Ceann na Faochana|53.0491|-9.5562|c
+Chain|52.1646|-6.8654|i
+Chapel Island|51.6901|-9.4760|i
+Chapel Island|51.6926|-9.4711|i
+Church Bay|55.2929|-6.1938|v
+Cloghan Point|54.7390|-5.7249|c
+Clogherhead|53.7917|-6.2391|v
+Cloghy|54.4283|-5.4809|v
+Clonmass Island|55.1745|-7.8755|i
+Cloughan Head|54.2717|-5.5787|c
+Cockle Rock|55.2152|-6.9471|i
+Coleraine|55.1316|-6.6719|t
+Collack|51.6119|-9.7030|i
+Coney Island|54.5167|-6.5514|i
+Coningbeg|52.0694|-6.6428|i
+Coningmore|52.0869|-6.6234|i
+Connors Island|54.4158|-8.5242|i
+Cooanmore Point|54.2931|-8.9312|c
+Cooley Point|53.9809|-6.1406|c
+Coonnaluinga|53.6123|-9.8552|h
+Cora an Chaisleáin|53.2268|-9.4729|c
+Corlis Point|52.6182|-9.6038|c
+Corrilaun Islands|51.6378|-9.9225|i
+Courtmacsherry|51.6333|-8.7001|v
+Courtown|52.6448|-6.2278|v
+Cow Rock|51.5787|-8.7664|i
+Cow and Calf Rocks|51.7916|-8.2551|i
+Crab Island|53.0163|-9.4124|i
+Craigstown Meadow|54.8094|-5.7784|v
+Craigthomas|54.3171|-5.5256|c
+Cranagh Island|55.2173|-6.1477|i
+Cranes' Corner|54.3699|-5.5652|c
+Cranfield Point|54.0231|-6.0631|c
+Cromwell Point|51.9340|-10.3217|c
+Cruit Island|55.0329|-8.4224|i
+Cuddoo Rock|53.5687|-10.2011|i
+Culmore|55.0499|-7.2667|v
+Cunnigar Point|52.0852|-7.6109|c
+Curlane|51.5507|-9.7931|i
+Curracloe|52.3930|-6.3882|v
+Curraghbinny Point|51.8100|-8.2928|c
+Curravaniheen Island|51.7686|-9.8725|i
+Cusheen Point|52.6162|-9.5242|c
+Cushendall|55.0808|-6.0641|v
+Cushendun|55.1252|-6.0423|v
+Deelick Point|52.2909|-10.1778|c
+Derginan Point|55.3035|-6.2756|c
+Derkmore Point|54.2708|-8.6572|c
+Dinish Island|51.6484|-9.9016|i
+Dobbin's Point|54.0999|-6.2315|c
+Dognose|51.8148|-8.2643|p
+Donagh|54.2660|-8.8558|c
+Donegal Point|52.7284|-9.6337|c
+Doolic Rock|51.5253|-8.9643|i
+Dooneen Island|51.4845|-9.4923|i
+Dooneen Point|52.5706|-9.6463|c
+Doonguddle|53.2539|-9.9901|i
+Doornoge|52.1304|-6.9352|c
+Douglas|55.3923|-7.3134|i
+Downhill|55.1659|-6.8229|h
+Downings|55.1949|-7.8351|v
+Drains Bay|54.8791|-5.8358|v
+Drogheda|53.7150|-6.3524|t
+Drumanoo Head|54.6047|-8.4836|c
+Drumbanan Island|54.6104|-8.4578|i
+Duck Island|55.2018|-7.9419|i
+Dunagree Point|55.2268|-6.9248|c
+Dunaldragh|55.3834|-7.3718|i
+Duncannon|52.2211|-6.9335|v
+Dundalk|54.0046|-6.4009|t
+Dundawoona Point|54.6185|-8.6213|c
+Dundrum|54.2582|-5.8426|v
+Dunmore East|52.1488|-6.9947|v
+Dunmore Head|52.5547|-9.8918|c
+Dunnarealt Fort|54.8373|-8.3729|i
+Dunree Head|55.1975|-7.5547|c
+Dunworly Point|51.5701|-8.7497|c
+Dursey Head|51.5799|-10.2359|c
+Dún Laoghaire|53.2923|-6.1360|t
+Eagle Point|51.7156|-9.4618|c
+East Maiden|54.9291|-5.7278|i
+East Town|55.2579|-8.2077|h
+Emlagh Point|52.8234|-9.4564|c
+Erris Head|54.3088|-9.9972|c
+Eve Island|51.5496|-9.1100|i
+Falskirt Rock|52.1295|-7.0347|i
+Fanad Head|55.2764|-7.6304|c
+Farganlack|55.3105|-6.2561|c
+Farsid-Rostellan|51.8446|-8.1906|v
+Fastnet Rock|51.3893|-9.6027|i
+Fenit|52.2766|-9.8644|v
+Findale Rock|52.1834|-6.3418|i
+Fodry|52.5768|-9.8865|h
+Foilateevedotia|52.1922|-10.4142|c
+Four Heads Point|51.7130|-9.5496|c
+Foynes Island|52.6216|-9.1133|i
+Freaghillaun South|53.5780|-10.0448|i
+Frehill Island|53.6619|-9.9562|i
+Gauge Point|53.4969|-6.0228|c
+George's Head|52.6925|-9.6593|c
+Glashedy Island|55.3190|-7.3987|i
+Glenarm|54.9686|-5.9523|v
+Glúin an Chinn|52.1456|-10.4723|c
+Goat Island|51.8823|-8.4290|i
+Goat Island|52.3020|-7.0005|i
+Gob an Chloiginn|54.1825|-9.9846|c
+Gokane Point|51.4840|-9.2710|c
+Gormanston|53.6401|-6.2349|h
+Great Blasket Island|52.0916|-10.5438|i
+Great Copeland Island|54.6753|-5.5327|i
+Great Saltee|52.1159|-6.6146|i
+Great Sovereign Island|51.6758|-8.4498|i
+Green Island|51.4908|-9.6314|i
+Green Island|51.7677|-9.7942|i
+Green Island|54.4491|-5.4376|i
+Greenore Point|54.0348|-6.1323|c
+Grey Point|54.6777|-5.7407|c
+Grey Rock|53.2456|-9.1202|i
+Greystones|53.1449|-6.0632|t
+Groomsport|54.6749|-5.6180|v
+Gubbaun Point|53.8800|-9.8104|c
+Gull Island|52.1214|-7.4462|i
+Gull Island|54.6635|-8.8338|i
+Gull Island|54.7785|-8.6033|i
+Gull Island|55.4339|-7.2221|i
+Guns Island|54.2942|-5.5466|i
+Hare Island|53.2588|-9.0250|i
+Haulbowline|51.8412|-8.3012|i
+Helvick Head|52.0530|-7.5365|c
+Hen Island|53.3820|-10.0951|i
+High Island|53.5458|-10.2556|i
+Holywood|54.6404|-5.8362|t
+Hook Point|54.9742|-8.4665|c
+Horse Island|51.7008|-9.4698|i
+Horse Island|54.4704|-5.5375|i
+Howth|53.3858|-6.0651|t
+Illaunamuck|51.6085|-10.1596|i
+Illaunbaun|51.5781|-8.6992|i
+Illaunboudane|51.6531|-9.8634|i
+Illaungraffanavrankagh|53.1337|-9.1778|i
+Illaunmore|51.5491|-9.0667|i
+Illaunnacaheragh|51.4611|-9.8201|i
+Illaunshaunog|51.5974|-10.2136|i
+Inis Míl|54.9714|-8.4350|i
+Inishbeg|55.2043|-8.1624|i
+Inishduff|54.5982|-8.5449|i
+Inisheane|54.9464|-8.3977|i
+Inishgort|53.8288|-9.6663|i
+Inishkeel|54.8477|-8.4566|i
+Inishlackan|53.3709|-9.9274|i
+Inishnagor|54.4041|-8.5309|i
+Inishsirrer|55.1189|-8.3389|i
+Inishtrahull|55.4321|-7.2338|i
+Inish|52.2018|-6.3911|i
+Inver|54.2450|-9.8655|v
+Ireland's Eye|53.4045|-6.0645|i
+Islandbane Point|54.4470|-5.6330|c
+Islandmagee|54.7783|-5.7084|v
+Islandoo|55.2113|-6.1165|i
+Isle of Muck|54.8483|-5.7186|i
+Jennys Island|54.6803|-5.6346|i
+Kearney|54.3885|-5.4609|h
+Kedge Island|51.4630|-9.3437|i
+Kelly's Point|53.4984|-6.0057|c
+Kilcoole|53.1054|-6.0644|v
+Kilcredaun Point|52.5842|-9.6964|c
+Kilkeel|54.0627|-6.0060|t
+Kilkerin Point|52.5995|-9.3385|c
+Killard Point|54.3142|-5.5228|c
+Killarney Rock|51.7150|-8.3740|i
+Killiney|53.2642|-6.1148|v
+Killybegs|54.6362|-8.4443|t
+Kilmuckridge|52.5127|-6.2842|v
+Kilronan|53.1202|-9.6695|v
+Kinsale|51.7057|-8.5230|t
+Knightstown|51.9256|-10.2884|v
+Knockavelish Head|52.1846|-6.9733|c
+Knockshanbo|54.2500|-9.9286|h
+Lahinch|52.9321|-9.3459|v
+Lambay Island|53.4906|-6.0145|i
+Lamb|51.5158|-9.1291|i
+Large Skerries|55.2235|-6.6274|i
+Larne|54.8508|-5.8183|t
+Laytown|53.6819|-6.2392|v
+League Point|51.6548|-9.5651|c
+Leenan Fort|55.2467|-7.5309|h
+Lighthouse Island|54.6951|-5.5252|i
+Little Island|52.2488|-7.0537|h
+Little Saltee|52.1371|-6.5864|i
+Little Skellig|51.7816|-10.5077|i
+Little Skerries|55.2222|-6.6435|i
+Little Sovereign Island|51.6826|-8.4378|i
+Lonehort Point|51.6471|-9.7817|c
+Long Island|51.8793|-10.4036|i
+Long Plate|54.2452|-5.6358|c
+Long Point|51.5524|-9.1133|c
+Long Point|51.8346|-8.2426|c
+Long Rock|51.7595|-10.1528|i
+Louisburgh|53.7635|-9.8085|t
+Lurga Point|52.8090|-9.4925|c
+Macamish Point|55.1396|-7.5214|c
+Maddygalla|55.2672|-6.1805|c
+Magrath's Point|52.7452|-9.5282|c
+Maiden Rock|53.2779|-6.0917|i
+Malahide|53.4508|-6.1537|t
+Mangabey Island|53.3597|-6.3086|i
+Maoinis|53.3008|-9.8557|i
+Mealbeg Point|51.5830|-10.2381|c
+Mew Island|54.6969|-5.5155|i
+Milepost Village|52.2757|-7.0814|h
+Millbay|54.8232|-5.7483|v
+Millisle|54.6078|-5.5285|v
+Minane Island|51.6275|-8.5289|i
+Minane Island|51.6486|-9.8866|i
+Minnaun Rock|52.0414|-10.5981|i
+Mionnán an Dúna|52.1083|-10.4716|c
+Mizen Head|51.4501|-9.8198|c
+Monkstown|51.8484|-8.3334|v
+Mornington|53.7214|-6.2826|v
+Moville|55.1889|-7.0405|t
+Mucallach|51.4674|-9.2242|i
+Muckros Head|54.6088|-8.5926|c
+Muff|55.0675|-7.2692|v
+Mullaghboy|54.8333|-5.7238|v
+Mullartown Point|54.1211|-5.8858|c
+Mutton Island|53.2548|-9.0534|i
+New Ross|52.3956|-6.9446|t
+Newcastle|53.0711|-6.0639|v
+Newcastle|54.2118|-5.8897|t
+Newtownabbey|54.6779|-5.9249|t
+North Head|54.8506|-5.7215|c
+Old Parish|52.0066|-7.6383|v
+Owenahincha|51.5678|-9.0020|h
+Phennick Point|54.2606|-5.5956|c
+Pillars|52.1268|-6.9162|i
+Pointaweelaun|51.7746|-10.5363|c
+Pointe Ros Fhearaíl|54.6571|-8.7745|c
+Pointe Thaidhg|55.2641|-8.2470|c
+Portaferry|54.3815|-5.5475|v
+Portahack|55.3008|-7.1607|v
+Portavogie|54.4613|-5.4434|v
+Portballintrae|55.2151|-6.5444|v
+Portmarnock|53.4220|-6.1358|v
+Portrush|55.2045|-6.6529|t
+Portsalon|55.2089|-7.6223|v
+Portstewart|55.1829|-6.7187|t
+Potatoe Island|51.8020|-9.8989|i
+Quay Village|54.1277|-9.1396|h
+Querrin Point|52.6276|-9.5858|c
+Rabbit Island|51.6850|-9.4914|i
+Ram's Island|54.5887|-6.3015|i
+Rathlee Head|54.2801|-9.0585|c
+Rathlin Island|55.2858|-6.2272|i
+Rathmullan|55.0939|-7.5403|v
+Rathnew|52.9949|-6.0821|v
+Reaghillan|55.3665|-7.2773|i
+Redcross|52.8901|-6.1451|v
+Reenacusheen|52.0398|-10.6037|c
+Reenagough Point|51.7165|-9.5021|c
+Reenbeg Point|51.6888|-9.4599|c
+Reenrour Point|51.6831|-9.4609|c
+Rerrin|51.6353|-9.8165|v
+Rinevella Point|52.5803|-9.7419|c
+Ringaskiddy|51.8302|-8.3208|v
+Ringmore Point|54.2441|-5.7145|c
+Rinn Allt|54.6614|-8.8292|c
+Rinn na Muiríní|55.2676|-8.2534|c
+Rinnaun Point|54.2243|-9.2072|c
+Rinrawros Point|55.0151|-8.5615|c
+Roancarrigbeg|51.6587|-9.7499|i
+Roancarrigmore|51.6530|-9.7477|i
+Roaninish|54.8699|-8.5311|i
+Robert's Cove|51.7443|-8.3135|v
+Roche's Point|51.7930|-8.2551|c
+Rock Island|53.1481|-9.8582|i
+Rockabill|53.5975|-6.0035|i
+Rodger's Island|51.5397|-9.1691|i
+Roeillaun|53.5656|-9.9914|i
+Roney Rock|52.6028|-6.2076|i
+Rosses Point|54.3059|-8.5589|v
+Rosslare Harbour|52.2497|-6.3401|v
+Rosslare|52.2736|-6.3869|v
+Rossmore Island|51.8247|-9.8000|i
+Rough Island|55.0206|-7.2629|i
+Rough Island|55.2401|-7.8079|i
+Rough Point|52.3167|-10.0163|c
+Rue Point|55.2588|-6.1909|c
+Ruecallan|55.3068|-6.2690|c
+Ruenascarrive|55.2834|-6.1758|c
+Russells Point|54.0989|-5.9031|c
+Saint Patricks Rock|52.1737|-6.5723|i
+Salk Point|54.7031|-8.7982|c
+Saltmills|52.2260|-6.8331|v
+Samphire Island Little|52.2709|-9.8817|i
+Samphire Island|52.2705|-9.8617|i
+Sandy Island|54.3594|-5.5487|i
+Scotch Point|53.4992|-6.0268|c
+Scullane Point|51.4873|-9.2100|c
+Seal Rock West|51.5155|-9.1374|i
+Shankill|53.2302|-6.1242|v
+Shark Head|53.5996|-10.2971|l
+Sheep Islands|51.6396|-9.8996|i
+Shenick Island|53.5726|-6.0837|i
+Sherkin Point|51.4619|-9.4388|c
+Sigginstown Island (Great)|52.1954|-6.4468|i
+Sigginstown Island (Little)|52.1936|-6.4501|i
+Skerriagh|55.3121|-6.2382|c
+Skerries|53.5806|-6.1067|t
+Skiddy Island|51.5143|-9.1700|i
+Skildrenmore|55.3782|-7.3970|i
+Skull Point|51.5104|-9.5443|l
+Slade|52.1340|-6.9109|v
+Sligo|54.2721|-8.4751|t
+Soldiers' Point|54.0075|-6.3480|c
+Sound Rock|51.5291|-8.9518|i
+South Head|54.8463|-5.7154|c
+Spanish Island|51.4929|-9.3920|i
+Spike Island|51.8342|-8.2858|i
+Sroanderrig|55.2901|-6.2606|c
+Sroannamaddy|55.2916|-6.2756|c
+St John's Point|54.2254|-5.6611|c
+Stackaboy|55.2431|-6.3495|i
+Steillthún|51.4807|-9.2296|c
+Strathfoyle|55.0326|-7.2643|v
+Streedagh|54.4034|-8.5664|h
+Stroanlea|55.2919|-6.2502|c
+Sturrall|54.7377|-8.7465|c
+Stíallóg|51.4665|-9.2244|i
+Sutton|53.3894|-6.1098|v
+Swan Island|54.3726|-5.5535|i
+Tearaght Rocks|52.0742|-10.6690|i
+The Bill|53.5982|-6.0032|i
+The Heifer|51.5712|-10.2468|i
+The Maidens|54.8778|-5.7544|i
+The Muglins|53.2756|-6.0757|i
+The Nose|53.4941|-5.9943|c
+The Tongue|54.3437|-5.4932|c
+Thomsons Island|54.0525|-6.0938|i
+Thulla|53.4004|-6.0598|i
+Tiknock|52.8071|-6.1464|h
+Toome|54.7551|-6.4621|v
+Tor Beg|55.4500|-7.2428|i
+Tor More|55.4463|-7.2521|i
+Tory Island|55.2644|-8.2219|i
+Tramore|52.1607|-7.1494|t
+Trawkeera Point|53.0561|-9.5015|c
+Turk Island|51.6394|-9.8184|i
+Tuskar Rock|52.2029|-6.2068|i
+Waterfoot|55.0604|-6.0583|v
+Waterville|51.8271|-10.1718|v
+West Maiden|54.9288|-5.7304|i
+West Town|55.2650|-8.2273|v
+Wexford|52.3368|-6.4601|t
+Whiddy Point East|51.7065|-9.4795|c
+Whiddy Point West|51.6788|-9.5351|c
+Whitechurch|52.3207|-6.9614|v
+Whitemare|51.4678|-9.2239|i
+Wicklow|52.9802|-6.0414|t
+Wilson's Point|54.6690|-5.6790|c
+Winkle Island|55.2234|-6.6397|i
+Wolf Rock|52.9186|-6.0220|i
