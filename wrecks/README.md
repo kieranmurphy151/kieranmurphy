@@ -22,6 +22,7 @@ A map of the wrecks charted around Ireland, filtered by depth for diving. Plain 
 - Northern Ireland Historic Environment Record (Historic Environment Division, Department for Communities; OpenDataNI, OGL v3): its 461 ship and 13 aircraft wrecks, from the HED ArcGIS service (Dec 2026). Matched to the UKHO records by UKHO number for condition notes (`hc`), record numbers (`hr`) and designations (`hd`); the 61 it records that the UKHO doesn't chart are added as `s: "i"`, `src: "hed"`.
 - Other 3D models on Sketchfab (Dec 2026 search): HMS Audacious, Empire Heritage, U-2511, the Guillemot and Leinster reconstructions and the Cara na Mara (Bád Eddie). Each `m3` entry for these carries the maker and licence; models with no licence are shown only in Sketchfab's embed player.
 - Wikidata (CC0): ships with an English Wikipedia article (`wk`) and a Wikimedia Commons photo (`ph`: file, photographer, licence, licence link), matched by name within 60 km.
+- `data/bathy/`: seabed models (`.model.json`, self-contained glTF) and shaded-relief pictures (`.jpg`) made by `scripts/make_bathy.py` for wrecks with no other survey model, from two sources (both Geological Survey Ireland & Marine Institute, CC BY 4.0): the Joint Irish Bathymetric Survey 4 m grid off the north coast (2007-08, MCA and Marine Institute; sampled from GSI's JIBS map service in a browser), and INFOMAR's survey-leg bathymetry grids (1-5 m GeoTIFFs from GSI's Marine Download service). For the survey legs, the browser worked out which legs cover candidate wrecks; `Get survey files.command` downloaded them on the Mac and `crop.py` cut a 300 m window around each wreck (`bathy/infomar/crops`). A wreck gets a model only if a shape at least 96 m² stands 2 m off the seabed near its charted position, the ground around isn't rocky, and the shape isn't round; every one was then checked by eye on a contact sheet (`scripts/bathy_sheet.py`) and rocks, sand waves and data spikes went into `REJECT`. `bathy/batch/skipped.json` says why each other wreck didn't get one. Their `m3` entry is `["shotline:<id>", part]`; they play in Google's model-viewer (`../vendor/model-viewer`, Apache 2.0), loaded only when opened.
 - `data/places.txt`: 469 coastal place names (© OpenStreetMap contributors, ODbL 1.0), the nearest one to each wreck, weighted towards headlands and islands. Used for `nr` and search; towns of 500+ people (GeoNames) for `tw`.
 
 Keys in `wrecks.json`:
@@ -57,6 +58,8 @@ Keys in `wrecks.json`:
 | `src` | `hed` for wrecks added from the Northern Ireland record |
 | `wk`, `wq` | English Wikipedia article title; Wikidata item |
 | `ph` | Wikimedia Commons photo: [file, photographer, licence, licence link] |
+| `si` | `[survey, grid in metres]`: has a Shotline seabed model and shaded-relief picture (`data/bathy/<id>.jpg`) made from that survey |
+| `vd` | Link to an underwater survey video: [url, description] |
 | `iw` | Its page on Irish Wrecks On-Line: a page name under `details/`, or the county list it appears in (`Lists/…List.htm`). Links only: nothing from that site is copied |
 | `iwn` | Irish Wrecks On-Line's spelling of the name, where it differs |
 | `dv` | Known dive site: on Irish Wrecks On-Line's list of dived wrecks, or named in dive guides |

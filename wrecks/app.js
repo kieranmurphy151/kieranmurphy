@@ -523,11 +523,34 @@
   function nearText(nr) { return nr[1] + ' km ' + nr[2] + ' of ' + nr[0]; }
   // A model entry is [Sketchfab id, part] for INFOMAR's, or [id, part, creator, licence ('' = all rights reserved), Sketchfab user, title] for anyone else's
   function modelLabel(w, m, i) { return m[1] || (w.m3.length > 1 ? 'Model ' + (i + 1) : '3D model'); }
+  var MV = '../vendor/model-viewer/model-viewer.min.js', mvReady = null;
+  function isLocal(m) { return m[0].indexOf('shotline:') === 0; }
+  function localId(m) { return m[0].slice(9); }
+  function viewer3d(m, title) {   // Shotline's own seabed models play in Google's model-viewer, loaded the first time one is opened
+    mvReady = mvReady || import(MV);
+    var el = document.createElement('model-viewer');
+    el.setAttribute('src', 'data/bathy/' + localId(m) + '.model.json');
+    el.setAttribute('alt', '3D model of the seabed around the ' + title);
+    ['camera-controls', 'autoplay'].forEach(function (a) { el.setAttribute(a, ''); });
+    el.setAttribute('touch-action', 'pan-y'); el.setAttribute('camera-orbit', '-35deg 60deg 80%'); el.setAttribute('interaction-prompt', 'none');
+    el.setAttribute('exposure', '1.05'); el.setAttribute('shadow-intensity', '0');
+    mvReady.catch(function () { el.outerHTML = '<p class="m3err">The 3D viewer couldn’t load. Check your connection and try again.</p>'; });
+    return el;
+  }
+  function siSurvey(w) { return Array.isArray(w.si) ? w.si[0] : 'the 2007–08 Joint Irish Bathymetric Survey'; }
+  function siRes(w) { return Array.isArray(w.si) ? w.si[1] : 4; }
+  function siRough(w) {
+    var r = siRes(w);
+    return r >= 4 ? 'It’s rough: the survey grid is ' + r + ' m, so the shape is softened and the ends look shorter than they are.'
+      : 'The survey grid is ' + r + ' m, so the shape is a little softened and small fittings don’t show.';
+  }
   function modelAbout(w, m) {
+    if (isLocal(m)) return 'Made by Shotline from ' + esc(siSurvey(w)) + ', at true scale. ' + siRough(w);
     if (!m[2]) return 'From INFOMAR’s multibeam sonar survey: the wreck’s shape as sound sees it, not a photograph.';
     return w.m3.length === 1 && m[1] ? esc(m[1]) + '.' : '';
   }
   function modelCredit(m) {
+    if (isLocal(m)) return 'Seabed model made by Shotline from ' + (siSurvey(byId[sel] || {}) === 'the 2007–08 Joint Irish Bathymetric Survey' ? 'the Joint Irish Bathymetric Survey (Maritime and Coastguard Agency and Marine Institute)' : esc(siSurvey(byId[sel] || {}))) + '. Contains Irish Public Sector Data (Geological Survey Ireland &amp; Marine Institute) licensed under ' + ext(CCBY, 'CC BY 4.0') + '.';
     var page = 'https://sketchfab.com/3d-models/' + m[0];
     if (!m[2]) return '3D model by ' + ext('https://sketchfab.com/infomar', 'INFOMAR') + ' (Geological Survey Ireland &amp; Marine Institute), licensed ' +
       ext(CCBY, 'CC BY 4.0') + '. ' + ext(page, 'View it on Sketchfab');
@@ -557,6 +580,12 @@
         (w.gp ? '<a class="svy-pdf" href="' + esc(gsiUrl('PDF', w.gp)) + '" target="_blank" rel="noopener">INFOMAR wreck sheet (PDF)</a>' : '') +
         '<p class="svy-credit">' + (w.gi ? 'Sonar image' : 'Wreck sheet') + ': Geological Survey Ireland &amp; Marine Institute (INFOMAR), licensed ' + ext(CCBY, 'CC BY 4.0') + '.</p></div></section>';
     }
+    if (w.si) {
+      var src = 'data/bathy/' + w.id + '.jpg';
+      h += '<section class="svy" aria-label="Seabed survey picture"><a class="svy-img" href="' + src + '" target="_blank" rel="noopener"><img src="' + src + '" alt="Shaded relief of the seabed and the wreck, north up" loading="lazy" decoding="async" width="410" height="410"></a>' +
+        '<div class="svy-body"><h2>Seabed survey</h2><p class="dsub">The wreck on the seabed, north up, from ' + esc(siSurvey(w)) + ', on a ' + siRes(w) + ' m grid. Lighter is shallower.</p>' +
+        '<p class="svy-credit">Picture made by Shotline. Contains Irish Public Sector Data (Geological Survey Ireland &amp; Marine Institute) licensed under ' + ext(CCBY, 'CC BY 4.0') + '.</p></div></section>';
+    }
     if (w.ph) {
       var f = w.ph[0], alt = f.replace(/\.[a-z]+$/i, '').replace(/ - geograph\.org\.uk - \d+$/, '').replace(/\s+/g, ' ');
       h += '<figure class="photo"><a href="' + esc(commonsPage(f)) + '" target="_blank" rel="noopener"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/' + esc(encodeURIComponent(f)) + '?width=640" alt="' + esc(alt) + '" loading="lazy" decoding="async" onerror="this.closest(\'figure\').hidden=true"></a>' +
@@ -571,6 +600,7 @@
     var cur = 0;
     function poster(uid) {
       var put = function (src) { var b = stage.querySelector('.m3play'); if (b && src && stage.dataset.uid === uid) { b.style.backgroundImage = 'url("' + src + '")'; b.classList.add('has'); } };
+      if (uid.indexOf('shotline:') === 0) return put('data/bathy/' + uid.slice(9) + '.jpg');
       if (uid in thumbs) return put(thumbs[uid]);
       fetch('https://api.sketchfab.com/v3/models/' + uid).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
         var im = j && j.thumbnails ? j.thumbnails.images.filter(function (x) { return x.width >= 640; }).sort(function (a, b) { return a.width - b.width; })[0] : null;
@@ -582,6 +612,7 @@
       stage.dataset.uid = m[0];
       stage.innerHTML = '<button type="button" class="m3play" aria-label="Load the 3D model' + (w.m3.length > 1 ? ': ' + esc(label) : '') + '"><span class="m3go">' + CUBE + 'Load the 3D model</span></button>';
       stage.firstChild.addEventListener('click', function () {
+        if (isLocal(m)) { stage.innerHTML = ''; stage.appendChild(viewer3d(m, w.n.replace(/\?$/, ''))); return; }
         stage.innerHTML = '<iframe title="3D model of the ' + esc(w.n.replace(/\?$/, '')) + (w.m3.length > 1 ? ': ' + esc(label) : '') + '" src="' + embedUrl(m[0]) + '" allow="autoplay; fullscreen; xr-spatial-tracking" allowfullscreen></iframe>';
       });
       var about = modelAbout(w, m);
@@ -600,7 +631,10 @@
   }
   var m3dlg = $('m3dlg'), m3frame = $('m3frame'), m3H = null, m3after = null;
   function open3d(m, title, after) {
-    m3frame.src = embedUrl(m[0]);
+    var local = isLocal(m), old = m3dlg.querySelector('model-viewer');
+    if (old) old.remove();
+    m3frame.hidden = local; $('m3open').hidden = local;
+    if (local) m3frame.insertAdjacentElement('afterend', viewer3d(m, title)); else m3frame.src = embedUrl(m[0]);
     m3frame.title = '3D model of ' + title;
     $('m3title').textContent = title; $('m3open').href = 'https://sketchfab.com/3d-models/' + m[0];
     $('m3dcred').innerHTML = modelCredit(m);
@@ -627,6 +661,7 @@
     var nm = searchName(w), q = nm ? '“' + esc(nm) + '”' : '', h = '', m = /^(\w+?)List([A-G]?)$/.exec(w.iw || '');
     var county = w.co ? 'Co. ' + w.co.replace('/', ' and ') : '';
     if (w.wk) h += xlink('https://en.wikipedia.org/wiki/' + encodeURIComponent(w.wk.replace(/ /g, '_')), 'Wikipedia', 'The ship’s article');
+    if (w.vd) h += xlink(w.vd[0], 'Survey video', esc(w.vd[1]));
     if (w.rp) h += xlink(w.rp, 'Investigation report', 'The official report from the ' + esc(w.rb || 'investigators'));
     if (w.iw && !m) h += xlink(IWO + 'details/' + w.iw + '.htm', 'Irish Wrecks On-Line', 'Its own page on their site');
     else if (m) h += xlink(IWO + 'Lists/' + w.iw + '.htm', 'Irish Wrecks On-Line',
@@ -635,6 +670,7 @@
     h += nm ? xlink('https://www.irishwrecks.ie/ByName', 'Irish Wrecks', 'Search their database for ' + q, nm)
       : xlink('https://www.irishwrecks.ie/Grid_Search', 'Irish Wrecks', 'Search their database by area');
     var y = w.y || 0, GQ = 'https://www.google.com/search?q=';
+    if (nm) h += xlink(GQ + encodeURIComponent('site:wrecksite.eu "' + nm + '"'), 'Wrecksite', 'The worldwide wreck database (some detail is for members). Searches it for ' + q, nm);
     if (nm && ((y >= 1914 && y <= 1918) || (y >= 1939 && y <= 1945)))
       h += xlink(GQ + encodeURIComponent('site:uboat.net "' + nm + '"'), 'uboat.net', 'Ships hit by U-boats in both world wars, and the U-boats lost. Searches it for ' + q);
     if (nm && y >= 1960) h += xlink(GQ + encodeURIComponent('"' + nm + '" ' + y + ' sank OR sinking'), 'News reports', 'Searches the web for reports of her loss in ' + y);
@@ -841,7 +877,7 @@
   var dlg = $('about');
   var dlgH = sheetHistory(dlg, 'a');
   m3H = sheetHistory(m3dlg, 'm');
-  m3dlg.addEventListener('close', function () { m3frame.src = 'about:blank'; var f = m3after; m3after = null; if (f) f(); });   // stop the 3D viewer when it closes
+  m3dlg.addEventListener('close', function () { m3frame.src = 'about:blank'; var mv = m3dlg.querySelector('model-viewer'); if (mv) mv.remove(); var f = m3after; m3after = null; if (f) f(); });   // stop the 3D viewer when it closes
   $('m3close').addEventListener('click', function () { m3dlg.close ? m3dlg.close() : m3dlg.removeAttribute('open'); });
   function openAbout(e) { if (e) e.preventDefault(); if (dlg.open) return; if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', ''); dlgH.push(); }
   window.addEventListener('popstate', function () {
@@ -853,7 +889,7 @@
   $('about-link').addEventListener('click', openAbout);
   $('about-close').addEventListener('click', function () { dlg.close ? dlg.close() : dlg.removeAttribute('open'); });
   dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && sel && !(dlg.open)) closeDetail(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && sel && !document.querySelector('dialog[open]')) closeDetail(); });   // Escape in a dialog closes only the dialog
   mobile.addEventListener('change', function () { setSheet(sheetState); map.invalidateSize(); });
   window.addEventListener('resize', function () { setSheet(sheetState); });
   window.addEventListener('hashchange', function () { var m = location.hash.match(/^#w([A-Za-z0-9]+)$/); if (m && m[1] !== sel) select(m[1], { from: 'link' }); });
